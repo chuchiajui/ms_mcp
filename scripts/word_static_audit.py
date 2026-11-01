@@ -55,6 +55,10 @@ WORD_SOURCE = [
     "WordEquationEditTools.cs",
     "WordAdvancedListTools.cs",
     "WordAdvancedContentControlTools.cs",
+    "WordNativeChartTools.cs",
+    "WordCommentThreadTools.cs",
+    "WordAttachedTemplateTools.cs",
+    "WordViewVisibilityTools.cs",
 ]
 errors = []
 
