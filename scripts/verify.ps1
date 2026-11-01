@@ -29,6 +29,9 @@ if ($python) {
     Write-Host 'MSMCP | Local public-source baseline audit'
     & python (Join-Path $root 'scripts/prepublish_audit.py')
     if ($LASTEXITCODE -ne 0) { throw 'Prepublication audit failed' }
+    Write-Host 'MSMCP | Word capability consistency and safety audit'
+    & python (Join-Path $root 'scripts/word_static_audit.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Word source audit failed' }
     & python (Join-Path $root 'scripts/smoke.py')
     if ($LASTEXITCODE -ne 0) { throw 'MCP smoke test failed' }
 } else {
