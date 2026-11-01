@@ -51,6 +51,8 @@ WORD_SOURCE = [
     "WordCompareEssentialTools.cs",
     "WordLegacyFormTools.cs",
     "WordInspectionAndLanguageTools.cs",
+    "WordListNavigationEssentials.cs",
+    "WordEquationEditTools.cs",
 ]
 errors = []
 
@@ -346,6 +348,21 @@ check(all(x in inspection_source for x in (
     "d.Permission", "d.BuiltInDocumentProperties",
     "SynonymInfo(", "f.Result = newResult", "t.Default = newDefault")),
       "Word diagnostic and legacy text tools must use native COM operations")
+check(all(name in tools for name in (
+    "WordSetListLevelIndents", "WordSetNavigationPane",
+    "WordReplaceEquationExpression")),
+      "List/navigation/equation tools missing from registered Word surface")
+list_nav_source = (CODE_DIR / "WordListNavigationEssentials.cs").read_text(encoding="utf-8")
+math_edit_source = (CODE_DIR / "WordEquationEditTools.cs").read_text(encoding="utf-8")
+check("WordContext.Apply" in list_nav_source and
+      "WordContext.Write" in list_nav_source and
+      "ListLevels" in list_nav_source,
+      "List indentation/navigation must be scoped and read-back checked")
+check("WordContext.Approve" in math_edit_source and
+      "WordContext.IsWritableTarget" in math_edit_source and
+      "partial_failure" in math_edit_source and
+      "BuildUp()" in math_edit_source,
+      "Equation replacement must be consented with partial-failure reporting")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
