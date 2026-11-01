@@ -46,6 +46,7 @@ WORD_SOURCE = [
     "WordAcademicReferencesTools.cs",
     "WordDocumentStructureTools.cs",
     "WordPageAndProofingTools.cs",
+    "WordPictureReplacementTools.cs",
 ]
 errors = []
 
@@ -277,6 +278,15 @@ check("WordContext.Apply" in line_source and
       "LineNumbering" in line_source and
       "ReadabilityStatistics" in line_source,
       "Line numbering/readability implementation missing or unguarded")
+check("WordReplaceInlinePicture" in tools,
+      "Embedded Word picture replacement must be registered")
+picture_source = (CODE_DIR / "WordPictureReplacementTools.cs").read_text(encoding="utf-8")
+check("WordCoreTools.ApprovedImagePath" in picture_source and
+      "WordCoreTools.ImageHash" in picture_source and
+      "WordContext.Approve" in picture_source and
+      "WordContext.IsWritableTarget" in picture_source and
+      "InlineShapes.AddPicture" in picture_source,
+      "Image replacement must be exact-allowlisted, content-bound and consent gated")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
