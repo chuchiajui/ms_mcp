@@ -81,6 +81,31 @@ internal static class WordContext
     internal static bool WriteEnabled() =>
         Environment.GetEnvironmentVariable("MSMCP_ENABLE_WRITES") == "1";
 
+    // Re-validate the exact object after the local Yes/No dialog. A user may
+    // have changed, renamed, moved, protected or closed the file meanwhile.
+    internal static bool IsWritableTarget(dynamic document, string expectedName, string initialPath)
+    {
+        if (!WriteEnabled() || !DocumentAccessPolicy.HasAllowlist)
+            return false;
+        try
+        {
+            string name = (string)document.Name;
+            string path = (string)document.FullName;
+            return string.Equals(name, expectedName, StringComparison.Ordinal) &&
+                string.Equals(Path.GetFullPath(path), Path.GetFullPath(initialPath),
+                    StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(Path.GetExtension(path), ".docx",
+                    StringComparison.OrdinalIgnoreCase) &&
+                DocumentAccessPolicy.IsAllowed(path) &&
+                !(bool)document.ReadOnly &&
+                (int)document.ProtectionType == -1;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     internal static bool Approve(string action, string target, string before, string after)
     {
         string summary =
@@ -95,8 +120,10 @@ internal static class WordContext
             MessageBoxDefaultButton.Button2) == DialogResult.Yes;
     }
 
-    internal static string Apply(CancellationToken ct, string action, string target,
-        string expected, string next, Func<string> read, Action write)
+    internal static string Apply(CancellationToken ct, dynamic document,
+        string expectedDocumentName, string originalFullPath,
+        string action, string target, string expected, string next,
+        Func<string> read, Action write)
     {
         if (expected.Length > 20000 || next.Length > 20000)
             return Error("too_large", "This single operation is limited to 20,000 characters.");
@@ -108,6 +135,8 @@ internal static class WordContext
         if (!Approve(action, target, before, next))
             return Error("cancelled", "User declined the local Windows confirmation.");
         ct.ThrowIfCancellationRequested();
+        if (!IsWritableTarget(document, expectedDocumentName, originalFullPath))
+            return Error("scope_changed", "File identity, permission or write opt-in changed during confirmation.");
         if (read() != expected)
             return Error("edit_conflict", "Word changed during confirmation; nothing was written.");
         write();
