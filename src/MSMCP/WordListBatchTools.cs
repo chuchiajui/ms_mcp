@@ -22,7 +22,7 @@ public static class WordListBatchTools
             if (direction is not ("indent" or "outdent") ||
                 paragraphIndex < 1 || paragraphIndex > (int)d.Paragraphs.Count ||
                 string.IsNullOrWhiteSpace(expectedParagraphText) || expectedParagraphText.Length > 5000 ||
-                expectedListType is < 1 or > 5 || expectedLevel is < 1 or > 9 ||
+                expectedListType is < 2 or > 5 || expectedLevel is < 1 or > 9 ||
                 (direction == "indent" && expectedLevel == 9) ||
                 (direction == "outdent" && expectedLevel == 1))
                 return WordContext.Error("invalid_list_level", "Use indent or outdent, an existing list paragraph, level 1–9 and an available neighboring level.");
@@ -78,7 +78,7 @@ public static class WordListBatchTools
             if (paragraphIndex < 1 || paragraphIndex > (int)d.Paragraphs.Count ||
                 string.IsNullOrWhiteSpace(expectedParagraphText) || expectedParagraphText.Length > 5000 ||
                 expectedListValue < 1 || expectedListLevel is < 1 or > 9 ||
-                expectedContinueState is < 0 or > 2)
+                expectedContinueState is < 1 or > 2)
                 return WordContext.Error("invalid_numbering", "Invalid numbered-list paragraph or old numbering state.");
 
             object? paragraph = null, range = null, listObject = null, template = null;
@@ -89,10 +89,9 @@ public static class WordListBatchTools
                 dynamic r = range;
                 listObject = r.ListFormat;
                 dynamic lf = listObject;
-                if ((int)lf.ListType is not (2 or 3 or 4))
+                if ((int)lf.ListType is not (3 or 4 or 5))
                     return WordContext.Error("not_numbered_list", "This operation only supports Word numbered or outline-numbered paragraphs.");
                 template = lf.ListTemplate;
-                dynamic tpl = template;
                 int start = (int)r.Start, end = (int)r.End;
                 int paraCount = (int)d.Paragraphs.Count;
                 bool Matches()
