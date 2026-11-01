@@ -54,7 +54,8 @@ individually approved edits in many Word domains.
 - Inspect text spans, paragraphs, tables, section setup, styles, bookmarks,
   hyperlinks, fields, footnotes, endnotes, comments, revisions, equations,
   headers/footers, shapes, content controls, proofing and view state.
-- Controlled edits: text span, character/paragraph formatting, style, table
+- Controlled edits (saved local **.docx** only; .docm/.doc/legacy write operations
+  explicitly refused): text span, character/paragraph formatting, style, table
   cell text, section size/orientation, bookmarks, review comments,
   change-tracking state, table of contents, simple lists, header/footer text,
   inline image alternative text, content controls, proofing language and zoom.
