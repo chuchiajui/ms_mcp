@@ -4,7 +4,10 @@
 
 - Added 280-row, 16-domain Word capability coverage matrix with official source references.
 - Added built-in document property and protection/write-state read tools.
-- Added 115 source-only Word tools for structured document inspection and consent-gated edits.
+- Added 125 source-only Word tools for structured document inspection and consent-gated edits.
+- Added fourth 10-tool batch: list level/restart, four content-control types,
+  content-control metadata/locks, reviewer metadata and controlled comment delete.
+  Threaded comments with replies are explicitly rejected.
 - Added ten window/view, reading order, proofing language, binding gutter,
   Unicode symbol and hyperlink-removal tools with explicit consent and read-back.
 - Added section page-layout controls for vertical alignment, section start mode and equal-width text column count.
