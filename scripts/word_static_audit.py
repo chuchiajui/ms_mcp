@@ -45,6 +45,7 @@ WORD_SOURCE = [
     "WordTableConversionTools.cs",
     "WordAcademicReferencesTools.cs",
     "WordDocumentStructureTools.cs",
+    "WordPageAndProofingTools.cs",
 ]
 errors = []
 
@@ -267,6 +268,15 @@ check("WordContext.Approve" in structure_source and
       "style_base_depth" in structure_source and
       "CanContinuePreviousList" in structure_source,
       "Table sort, style inheritance and list continuation guards missing")
+check(all(name in tools for name in (
+    "WordConfigureSectionLineNumbering", "WordReadabilityStatistics")),
+    "Line numbering/readability tools not registered")
+line_source = (CODE_DIR / "WordPageAndProofingTools.cs").read_text(encoding="utf-8")
+check("WordContext.Apply" in line_source and
+      "WordContext.Read" in line_source and
+      "LineNumbering" in line_source and
+      "ReadabilityStatistics" in line_source,
+      "Line numbering/readability implementation missing or unguarded")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
