@@ -95,6 +95,8 @@ For **each** write tool:
       names; inspect cascading formatting changes in all affected paragraphs.
 - [ ] Rename a style in use and verify all paragraphs, TOC/outline references
       and style based-on relationships remain intact.
+- [ ] Verify all three table AutoFit modes and resulting preferred width,
+      column geometry, wrapping and pagination.
 - [ ] Verify table row/column dimension changes do not silently mutate another
       table after a reorder; merged-cell tables must refuse dimension writes.
 - [ ] Verify repeating header row on a multi-page table and verify it does not
@@ -164,6 +166,7 @@ For **each** write tool:
 | WordInspectTableCellFormatting | Verify cell visible text, table range, cell range and WdColor |
 | WordSetTableCellShadingColor | Change only selected cell shading; reject changed table/cell range or text |
 | WordSetTableCellBorderStyle | Change only selected top/left/bottom/right line style; preserve width/color |
+| WordSetTableAutoFitBehavior | Exercise fixed/content/window modes and inspect width, wrapping and pagination |
 | WordSetParagraphBorderLineStyle | Change selected paragraph edge style; preserve width/color |
 
 ## Publication / completion gates
