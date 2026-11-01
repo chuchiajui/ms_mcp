@@ -51,8 +51,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **200 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**207 MCP tools total**). They include structured reads and limited,
+The Word extension contains **201 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**208 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
