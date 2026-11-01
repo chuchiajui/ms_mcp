@@ -312,12 +312,15 @@ public static class WordReferenceTools
 
                 field.Unlink();
                 int observedCount = (int)d.Fields.Count;
-                object? verificationRange = null;
+                object? verificationRange = null, verificationContent = null;
                 try
                 {
-                    int verifyStart = Math.Min(expectedResultStart, (int)((dynamic)d.Content).End);
-                    int verifyEnd = Math.Min(verifyStart + expectedResult.Length,
-                        (int)((dynamic)d.Content).End - 1);
+                    verificationContent = d.Content;
+                    int contentEnd = (int)((dynamic)verificationContent).End;
+                    int verifyStart = Math.Min(expectedResultStart, contentEnd);
+                    int verifyEnd = Math.Min(verifyStart + expectedResult.Length, contentEnd - 1);
+                    if (verifyEnd < verifyStart)
+                        return WordContext.Error("verification_failed", "Unlinked result range could not be resolved.");
                     verificationRange = d.Range(verifyStart, verifyEnd);
                     string observed = (string)((dynamic)verificationRange).Text;
                     bool verified = observedCount == expectedDocumentFieldCount - 1 &&
@@ -328,7 +331,11 @@ public static class WordReferenceTools
                         savedByMsmcp = false, automaticRollback = false
                     });
                 }
-                finally { OfficeCom.Release(verificationRange); }
+                finally
+                {
+                    OfficeCom.Release(verificationRange);
+                    OfficeCom.Release(verificationContent);
+                }
             }
             catch
             {
