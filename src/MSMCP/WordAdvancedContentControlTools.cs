@@ -251,7 +251,7 @@ public static class WordAdvancedContentControlTools
                     var after = Options(options);
                     // Check the intended item/relative ordering, not only
                     // the collection Count, which cannot prove a rename/move.
-                    bool correct = after is not null && action switch
+                    bool correct = after is not null && (action switch
                     {
                         "add" => after.Count == expectedCount + 1 &&
                             after[^1].Text == nextText && after[^1].Value == nextValue,
@@ -271,7 +271,7 @@ public static class WordAdvancedContentControlTools
                             after[entryIndex].Text == expectedText &&
                             after[entryIndex].Value == expectedValue,
                         _ => false
-                    };
+                    });
                     return Json(new {
                         status = !correct ? "verification_failed" :
                             action == "select" ? "invoked_unverified" : "applied",
