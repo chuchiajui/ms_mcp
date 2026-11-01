@@ -16,7 +16,7 @@
 
 - [ ] Execute docs/WORD_LOCAL_ACCEPTANCE.md with actual desktop Word.
 - [ ] Review docs/WORD_CAPABILITY_MATRIX.csv and link test evidence to each verified capability.
-- [ ] Resolve the 151 not_implemented Word items or explicitly narrow the announced
+- [ ] Resolve the 149 not_implemented Word items or explicitly narrow the announced
       v1.0 scope. Do not advertise complete Word parity.
 - [ ] Inspect export PDF privacy, graphics, tracked changes and rich-text preservation.
 - [ ] No GitHub Actions used.
