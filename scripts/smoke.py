@@ -93,6 +93,18 @@ def main():
         denied_write = response(4)
         assert "write_disabled" in json.dumps(denied_write), (
             "Undo must fail closed with writes disabled")
+        word_edit = next(x["name"] for x in tools
+                         if re.sub("[^a-z0-9]", "", x["name"].lower()) ==
+                         "wordsettrackchanges")
+        send({"jsonrpc": "2.0", "id": 5, "method": "tools/call",
+              "params": {"name": word_edit, "arguments": {
+                  "documentIndex": 1,
+                  "expectedDocumentName": "example.docx",
+                  "expectedEnabled": False, "newEnabled": True
+              }}})
+        denied_word = response(5)
+        assert "write_disabled" in json.dumps(denied_word), (
+            "Word mutation must be refused by default")
         print("PASS: MCP handshake, 51 tools, read and write default-deny")
     finally:
         proc.terminate()
