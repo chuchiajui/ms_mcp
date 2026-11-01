@@ -213,6 +213,15 @@ These are unexecuted manual acceptance cases, not passed test results.
 
 None of these new tools is marked as passing until tested on desktop Word.
 
+## List indentation, navigation and native equation editing
+
+- [ ] WordSetListLevelIndents refuses changed list type, level or paragraph text, and rechecks template indent positions. Inspect all other paragraphs sharing the list template for unintended changes.
+- [ ] WordSetNavigationPane reads actual Navigation pane visibility before and after toggling. Decline approval to confirm no UI state change.
+- [ ] WordReplaceEquationExpression refuses stale range/text/count, modifies an existing OMath formula only with native approval, and reports partial failures rather than assuming rollback. Inspect the normalized equation, its display, and nearby content.
+- [ ] No action automatically saves the underlying DOCX.
+
+All new operations remain unverified until Windows Word acceptance.
+
 ## Fixture A — document.docx
 
 Prepare a file manually in Word with:
