@@ -67,7 +67,10 @@ individually approved edits in many Word domains.
 There are [269 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
 across 16 domains; 73 have source mappings and 196 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
-linked from [Word audit](docs/WORD_FEATURE_AUDIT.md).
+linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
+includes a **local importer for every row of the official Word control list**;
+see that audit for instructions. It does not turn every UI command into a
+supported MCP feature.
 
 The newer Word operations use Word's own Undo where appropriate;
 OfficeUndoLastEdit covers only edits made through the older Office edit tools.
