@@ -86,11 +86,16 @@ def main():
             "wordsetparagraphborderlinestyle", "wordrenamecustomparagraphstyle",
             "wordinsertpagenumberfield", "wordreaddocumentproperties",
             "wordreaddocumentprotection", "wordsetsectionheaderfootermode",
-            "wordsetheaderfooterlinktoprevious", "wordsettableautofitbehavior"
+            "wordsetheaderfooterlinktoprevious", "wordsettableautofitbehavior",
+            "wordsetrangehighlightcolor", "wordsetfontstrikethrough",
+            "wordsetfontdoublestrikethrough", "wordsetfontsuperscript",
+            "wordsetfontsubscript", "wordsetfontcharacterspacing",
+            "wordsetfontscaling", "wordsetfontsmallcaps",
+            "wordsetfontallcaps", "wordseteastasianfont"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 86, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 96, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -123,7 +128,7 @@ def main():
         denied_word = response(5)
         assert "write_disabled" in json.dumps(denied_word), (
             "Word mutation must be refused by default")
-        print("PASS: MCP handshake, 86 tools, read and write default-deny")
+        print("PASS: MCP handshake, 96 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
