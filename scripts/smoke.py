@@ -1,6 +1,8 @@
 """Local MCP handshake/tool-list smoke test. Does not require Office to be open."""
 import json
+import os
 import pathlib
+import platform
 import queue
 import re
 import subprocess
@@ -12,7 +14,10 @@ PROJECT = ROOT / "src" / "MSMCP" / "MSMCP.csproj"
 COMMAND = ["dotnet", "run", "--no-build", "--configuration", "Release", "--project", str(PROJECT)]
 
 def main():
-    proc = subprocess.Popen(COMMAND, cwd=ROOT, stdin=subprocess.PIPE,
+    environment = os.environ.copy()
+    # The handshake test must not inherit permission to read personal files.
+    environment.pop("MSMCP_ALLOWED_FILES", None)
+    proc = subprocess.Popen(COMMAND, cwd=ROOT, env=environment, stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             text=True, encoding="utf-8", bufsize=1)
     responses = queue.Queue()
@@ -57,7 +62,17 @@ def main():
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
         assert len(tools) == 3, f"Unexpected tools exposed: {tools!r}"
-        print("PASS: MCP handshake and exactly three read-only tools")
+        if platform.system() == "Windows":
+            # Must deny document discovery when the user has allowed no files.
+            list_name = next(x["name"] for x in tools
+                             if re.sub("[^a-z0-9]", "", x["name"].lower()) ==
+                             "officelistdocuments")
+            send({"jsonrpc": "2.0", "id": 3, "method": "tools/call",
+                  "params": {"name": list_name, "arguments": {"application": "word"}}})
+            denied = response(3)
+            assert "scope_required" in json.dumps(denied), (
+                "Document discovery was not denied without an allowlist")
+        print("PASS: MCP handshake, tool listing and fail-closed document scope")
     finally:
         proc.terminate()
         try:
