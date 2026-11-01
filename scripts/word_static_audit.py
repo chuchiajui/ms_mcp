@@ -239,13 +239,13 @@ check(all(name in tools for name in (
       "XPS/rich-text/table-conversion tools must be registered")
 rich_source = (CODE_DIR / "WordRichTextEssentialTools.cs").read_text(encoding="utf-8")
 check("FormattedText" in rich_source and
-      not re.search(r"\\bClipboard\\s*\\.", rich_source),
+      not re.search(r"\bClipboard\s*\.", rich_source),
       "Rich-text copying must not use system clipboard")
 xps_source = (CODE_DIR / "WordExportEssentialTools.cs").read_text(encoding="utf-8")
 check("ExportAsFixedFormat" in xps_source and
       "File.Move(temp, destination, overwrite: false)" in xps_source and
       "WordContext.IsWritableTarget" in xps_source and
-      not re.search(r"\\.\\s*(?:Save|SaveAs|SaveAs2|Run)\\s*\\(", xps_source),
+      not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", xps_source),
       "XPS export must be scope-gated, no-overwrite and never save source DOCX")
 table_conversion_source = (CODE_DIR / "WordTableConversionTools.cs").read_text(encoding="utf-8")
 check("WordContext.Approve" in table_conversion_source and
