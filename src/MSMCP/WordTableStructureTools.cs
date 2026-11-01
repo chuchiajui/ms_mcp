@@ -14,6 +14,14 @@ public static class WordTableStructureTools
 {
     private static string Json(object value) => JsonSerializer.Serialize(value);
 
+    private static string StyleName(object? style)
+    {
+        if (style is null) return "";
+        if (style is string name) return name;
+        try { return (string)((dynamic)style).NameLocal; }
+        catch { return Convert.ToString(style) ?? ""; }
+    }
+
     [McpServerTool, Description(
         "Inspect a Word table's range identity, rectangular row/column counts, existing style and title. " +
         "Use the returned values as preconditions for structural changes.")]
@@ -39,7 +47,7 @@ public static class WordTableStructureTools
                 {
                     tableIndex, rangeStart = (int)r.Start, rangeEnd = (int)r.End,
                     rows, columns, rectangular = rows.HasValue && columns.HasValue,
-                    styleName = (string)st.NameLocal,
+                    styleName = StyleName(style),
                     title = WordContext.Short(Convert.ToString(t.Title), 250)
                 });
             }
@@ -188,8 +196,7 @@ public static class WordTableStructureTools
                         try
                         {
                             current = t.Style;
-                            dynamic cs = current;
-                            return (string)cs.NameLocal;
+                            return StyleName(current);
                         }
                         finally { OfficeCom.Release(current); }
                     }
