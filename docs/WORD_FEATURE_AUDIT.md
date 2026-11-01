@@ -2,8 +2,8 @@
 
 Source-of-truth catalog: [WORD_CAPABILITY_MATRIX.csv](WORD_CAPABILITY_MATRIX.csv) (280 fine-grained capability records, in 16 product domains).
 
-- **171** rows have an MSMCP implementation **in source only**, not Windows/Word verified.
-- **109** rows are not yet implemented.
+- **178** rows have an MSMCP implementation **in source only**, not Windows/Word verified.
+- **102** rows are not yet implemented.
 - The first 3 document-discovery / preview tools are shared Office functions and are not separately counted as Word-only features.
 - This is a **curated implementation backlog**, not a verbatim transcription of every Excel row in Microsoft's command-ID workbook.
 - Word Fluent UI command IDs identify controls, **not guarantees of equivalent public COM automation**.
@@ -55,13 +55,13 @@ Official primary data:
 4. For mutations require opt-in and local Yes/No confirmation (default No).
 5. Compare expected state, apply once, read back, handle non-atomic failure.
 6. Test with empty, rich-formatted, tracked-change and protected document fixtures where relevant.
-7. Ensure no unintended Save/SaveAs, macro execution or hidden secondary side effects. The only optional Save tool requires a separate file-I/O opt-in plus native consent.
+7. Ensure no unintended Save/SaveAs, macro execution or hidden secondary side effects. The optional Save and creation/copy tools require separate file-I/O opt-in, exact file allowlists and native consent.
 8. Record Windows/Office version, build, and acceptance evidence.
 9. Only then change the CSV row to locally_verified or release_verified.
 
 ## Major gaps still outstanding
 
-Creating/opening/printing Word documents, SaveAs, rich text clipboard preservation,
+Printing Word documents, true SaveAs of an open modified document, rich text clipboard preservation,
 global Undo/Redo, list numbering, sections, headers/footers, table structural
 edits, inline images, SmartArt, equations, citations, index, mail merge,
 collaboration, accessibility and view/protection settings.
