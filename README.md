@@ -47,7 +47,7 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **70 Word-specific tool definitions** beyond the
+The Word extension contains **71 Word-specific tool definitions** beyond the
 seven pre-existing Office tools. They include structured reads and limited,
 individually approved edits in many Word domains.
 
@@ -71,8 +71,9 @@ individually approved edits in many Word domains.
   settings, while refusing to modify built-in Word style definitions.
 - Inspect paragraph tab stops, add a single tab stop with alignment/leader, and
   set paragraph shading background color using Word WdColor values.
-- Inspect table cell ranges/text/shading and change one cell's background color
-  with old-value and stable-range checks. No arbitrary
+- Inspect table cell ranges/text/shading/borders, change one cell's background
+  color, and set a single edge's border line style while preserving width/color.
+  All edits use old-value and stable-range checks. No arbitrary
   picture-file import is exposed in this branch.
 - Consent-gated creation of a bounded table and export to a **new** PDF file.
   PDF export additionally requires MSMCP_EXPORT_DIRECTORY to name an existing
@@ -80,7 +81,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 108 have source mappings and 172 remain not implemented.
+across 16 domains; 109 have source mappings and 171 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
