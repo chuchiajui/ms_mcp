@@ -174,8 +174,9 @@ public static class WordTableStructureTools
                 return Json(new {
                     tableIndex, rowIndex, tableRangeStart = (int)((dynamic)tableRange).Start,
                     rangeStart = (int)r.Start, rangeEnd = (int)r.End,
-                    heightPt = (double)rr.Height, heightRule = (int)rr.HeightRule,
-                    repeatHeader = (int)rr.HeadingFormat
+                    heightPt = (int)rr.HeightRule == 0 ? (double?)null : (double)rr.Height,
+                    heightValue = (int)rr.HeightRule == 0 ? "auto" : F((double)rr.Height),
+                    heightRule = (int)rr.HeightRule, repeatHeader = (int)rr.HeadingFormat
                 });
             }
             catch
@@ -235,15 +236,22 @@ public static class WordTableStructureTools
     public static string WordSetTableRowHeight(int documentIndex, string expectedDocumentName,
         int tableIndex, int expectedTableRangeStart, int rowIndex,
         int expectedRowRangeStart, int expectedRowRangeEnd,
-        int expectedRows, int expectedColumns, double expectedHeightPt, double newHeightPt) =>
+        int expectedRows, int expectedColumns, int expectedHeightRule,
+        string expectedHeightValue, double newHeightPt) =>
         WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
         {
             if (tableIndex < 1 || tableIndex > (int)d.Tables.Count ||
                 expectedTableRangeStart < 0 || rowIndex < 1 ||
                 expectedRows is < 1 or > 200 || expectedColumns is < 1 or > 50 ||
-                !double.IsFinite(expectedHeightPt) || !double.IsFinite(newHeightPt) ||
-                expectedHeightPt < 0 || expectedHeightPt > 2000 ||
-                newHeightPt is < 1 or > 1000)
+                expectedHeightRule is < 0 or > 2 ||
+                expectedHeightValue is null ||
+                (expectedHeightRule == 0
+                    ? expectedHeightValue != "auto"
+                    : !double.TryParse(expectedHeightValue,
+                        System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture, out double expectedHeight) ||
+                      !double.IsFinite(expectedHeight) || expectedHeight is < 0 or > 2000) ||
+                !double.IsFinite(newHeightPt) || newHeightPt is < 1 or > 1000)
                 return WordContext.Error("invalid_row_height", "Invalid table row or point values.");
             object? table = null, row = null, range = null, tableRange = null;
             try
@@ -262,12 +270,17 @@ public static class WordTableStructureTools
                 bool Matches() => (int)((dynamic)tableRange).Start == expectedTableRangeStart &&
                     (int)r.Start == expectedRowRangeStart && (int)r.End == expectedRowRangeEnd &&
                     (int)t.Rows.Count == expectedRows && (int)t.Columns.Count == expectedColumns &&
-                    Math.Abs((double)rr.Height - expectedHeightPt) <= 0.1;
+                    (int)rr.HeightRule == expectedHeightRule &&
+                    (expectedHeightRule == 0 ||
+                        Math.Abs((double)rr.Height -
+                            double.Parse(expectedHeightValue,
+                                System.Globalization.CultureInfo.InvariantCulture)) <= 0.1);
                 if (!Matches()) return WordContext.Error("edit_conflict", "Row identity or height changed.");
                 string originalPath = (string)d.FullName;
                 if (!WordContext.Approve("Set Word table row minimum height",
                     $"table {tableIndex}, row {rowIndex}",
-                    $"{F(expectedHeightPt)} pt", $"{F(newHeightPt)} pt (minimum)"))
+                    expectedHeightValue == "auto" ? "automatic height" : $"{expectedHeightValue} pt",
+                    $"{F(newHeightPt)} pt (minimum)"))
                     return WordContext.Error("cancelled", "User declined row height change.");
                 ct.ThrowIfCancellationRequested();
                 if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
