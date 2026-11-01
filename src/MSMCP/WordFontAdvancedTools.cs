@@ -169,7 +169,7 @@ public static class WordFontAdvancedTools
                 }
 
                 string originalPath = (string)document.FullName;
-                return WordContext.Apply(ct, document, expectedDocumentName, originalPath,
+                return WordContext.Apply(ct, (object)document, expectedDocumentName, originalPath,
                     "Set Word character formatting: " + property, target,
                     oldValue, nextValue, Read, Write);
             }
