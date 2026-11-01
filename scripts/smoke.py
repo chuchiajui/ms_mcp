@@ -20,6 +20,7 @@ def main():
     environment.pop("MSMCP_ENABLE_WRITES", None)
     environment.pop("MSMCP_ENABLE_FILE_IO", None)
     environment.pop("MSMCP_ALLOWED_ASSETS", None)
+    environment.pop("MSMCP_ALLOWED_NEW_FILES", None)
     environment.pop("MSMCP_EXPORT_DIRECTORY", None)
     proc = subprocess.Popen(COMMAND, cwd=ROOT, env=environment, stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -114,11 +115,16 @@ def main():
             "wordsetcontentcontroltitletag", "wordsetcontentcontrollocks",
             "worddeletecomment", "wordinspectreviewerinfo",
             "wordsavedocument", "wordinsertinlinepicture",
-            "wordmergeadjacentcells", "wordconverttexttoequation"
+            "wordmergeadjacentcells", "wordconverttexttoequation",
+            "wordopendocument", "wordcreatedocument",
+            "wordclosesaveddocument", "wordcopysaveddocument",
+            "wordinspecttablesnapshot", "worddeletetable",
+            "worddeletetablerow", "worddeletetablecolumn",
+            "wordsplittablecell"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 136, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 145, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -162,7 +168,17 @@ def main():
         core_denied = response(6)
         assert "write_disabled" in json.dumps(core_denied), (
             "Core save must be refused with writes disabled")
-        print("PASS: MCP handshake, 136 tools, read and write default-deny")
+        file_tool_name = next(x["name"] for x in tools
+                              if re.sub("[^a-z0-9]", "", x["name"].lower()) ==
+                              "wordcreatedocument")
+        send({"jsonrpc": "2.0", "id": 7, "method": "tools/call",
+              "params": {"name": file_tool_name, "arguments": {
+                  "fullPath": "C:\\\\MSMCP-Test\\\\never-created.docx", "initialText": "smoke"
+              }}})
+        denied_new = response(7)
+        assert "file_io_disabled" in json.dumps(denied_new), (
+            "File creation must be refused without BOTH explicit opt-ins")
+        print("PASS: MCP handshake, 145 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
