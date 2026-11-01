@@ -23,6 +23,7 @@ WORD_SOURCE = [
     "WordShapeTools.cs",
     "WordStyleTools.cs",
     "WordFontAdvancedTools.cs",
+    "WordTextOperationTools.cs",
     "WordContext.cs",
 ]
 errors = []
@@ -52,6 +53,14 @@ advanced_font_tools = {
     "WordSetEastAsianFont",
 }
 check(advanced_font_tools <= tools, "One or more advanced font tools are missing")
+text_operation_tools = {
+    "WordFindTextWithWildcards", "WordReplaceAllOccurrences",
+    "WordInsertTextBefore", "WordInsertTextAfter",
+    "WordDeleteSelectedText", "WordSelectCursorRange",
+    "WordSplitParagraph", "WordMergeParagraphs",
+    "WordInsertPageBreak", "WordInsertSectionBreak",
+}
+check(text_operation_tools <= tools, "One or more guarded text-operation tools are missing")
 check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", source),
       "Unexpected direct save or macro-run invocation in Word tool sources")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
