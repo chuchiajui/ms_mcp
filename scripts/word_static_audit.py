@@ -49,6 +49,7 @@ WORD_SOURCE = [
     "WordPictureReplacementTools.cs",
     "WordStylePageEssentials.cs",
     "WordCompareEssentialTools.cs",
+    "WordLegacyFormTools.cs",
 ]
 errors = []
 
@@ -315,6 +316,18 @@ check("WordContext.Approve" in compare_source and
       ".Saved" in compare_source and
       not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", compare_source),
       "Native comparison must use a NEW result and protect both allowlisted originals")
+check(all(name in tools for name in (
+    "WordListLegacyFormFields", "WordInsertLegacyCheckbox",
+    "WordInsertLegacyTextInput", "WordSetLegacyCheckboxState")),
+      "Legacy form tools must be discoverable as MCP methods")
+legacy_source = (CODE_DIR / "WordLegacyFormTools.cs").read_text(encoding="utf-8")
+check("WordContext.Read" in legacy_source and
+      "WordContext.Apply" in legacy_source and
+      "WordContext.Approve" in legacy_source and
+      "WordContext.IsWritableTarget" in legacy_source and
+      "Type: fieldType" in legacy_source and
+      "InsertLegacyField(" in legacy_source,
+      "Legacy form tools must use one consent-gated insertion path")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
