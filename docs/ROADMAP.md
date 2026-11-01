@@ -18,6 +18,7 @@ It is not affiliated with or endorsed by Microsoft.
 - [x] Serialize Office operations on STA with a timeout
 - [x] No write, Save, macro, UI automation or arbitrary command execution tools
 - [x] Local-only verification instructions; no GitHub Actions
+- [x] Documented a step-by-step manual Windows acceptance checklist
 - [ ] Restore and compile on Windows with .NET 10
 - [ ] Execute local allowlist policy tests
 - [ ] Verify MCP initialize, tools/list and tool calls locally
