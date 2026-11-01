@@ -36,6 +36,54 @@ public static class WordAdvancedReadTools
             finally { OfficeCom.Release(range); OfficeCom.Release(hf); OfficeCom.Release(section); }
         });
 
+    [McpServerTool, Description("List tab stops for one paragraph, including position in points, alignment and leader. Use exact range and text for subsequent edits.")]
+    public static string WordListParagraphTabStops(int documentIndex,
+        string expectedDocumentName, int paragraphIndex) =>
+        WordContext.Read(documentIndex, expectedDocumentName, d =>
+        {
+            if (paragraphIndex < 1 || paragraphIndex > (int)d.Paragraphs.Count)
+                return WordContext.Error("invalid_index", "Invalid paragraph index.");
+            object? paragraph = null, range = null, format = null, tabs = null;
+            try
+            {
+                paragraph = d.Paragraphs.Item(paragraphIndex);
+                dynamic p = paragraph;
+                range = p.Range;
+                dynamic r = range;
+                format = r.ParagraphFormat;
+                dynamic pf = format;
+                tabs = pf.TabStops;
+                dynamic collection = tabs;
+                int count = (int)collection.Count;
+                if (count > 100) return WordContext.Error("too_many_tab_stops", "Refusing to enumerate more than 100 tab stops.");
+                var result = new List<object>();
+                for (int i = 1; i <= count; i++)
+                {
+                    object? item = null;
+                    try
+                    {
+                        item = collection.Item(i);
+                        dynamic tab = item;
+                        result.Add(new {
+                            index = i, positionPt = (double)tab.Position,
+                            alignment = (int)tab.Alignment, leader = (int)tab.Leader
+                        });
+                    }
+                    finally { OfficeCom.Release(item); }
+                }
+                return Json(new {
+                    paragraphIndex, start = (int)r.Start, end = (int)r.End,
+                    text = WordContext.CleanText((string)r.Text, 3000),
+                    tabStops = result, count
+                });
+            }
+            finally
+            {
+                OfficeCom.Release(tabs); OfficeCom.Release(format);
+                OfficeCom.Release(range); OfficeCom.Release(paragraph);
+            }
+        });
+
     [McpServerTool, Description("Inspect paragraph font, style, list and paragraph layout to supply exact expected values for subsequent edits.")]
     public static string WordInspectParagraph(int documentIndex, string expectedDocumentName,
         int paragraphIndex) =>
