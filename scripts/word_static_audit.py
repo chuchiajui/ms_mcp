@@ -24,6 +24,7 @@ WORD_SOURCE = [
     "WordStyleTools.cs",
     "WordFontAdvancedTools.cs",
     "WordTextOperationTools.cs",
+    "WordViewLayoutTools.cs",
     "WordContext.cs",
 ]
 errors = []
@@ -71,6 +72,20 @@ section_layout_tools = {
     "WordSetSectionColumnCount",
 }
 check(section_layout_tools <= tools, "One or more section layout tools are missing")
+third_batch_tools = {
+    "WordSetViewPrintLayout", "WordSetViewOutline", "WordSetViewDraft",
+    "WordSetShowFormattingMarks", "WordSetShowFieldCodes",
+    "WordSetParagraphReadingDirection", "WordSetRangeProofingLanguage",
+    "WordSetPageGutter", "WordInsertUnicodeSymbol", "WordRemoveHyperlink",
+}
+check(third_batch_tools <= tools, "Word view/language/layout batch is incomplete")
+third_batch_source = (CODE_DIR / "WordViewLayoutTools.cs").read_text(encoding="utf-8")
+check("WordContext.Apply" in third_batch_source and
+      "WordContext.Approve" in third_batch_source and
+      "WordContext.IsWritableTarget" in third_batch_source,
+      "Third batch must use approval and post-consent identity checks")
+check(not re.search(r"\b(?:Shell|Process|Clipboard)\s*\.", third_batch_source),
+      "Third batch must not use shell, process or clipboard commands")
 text_source = (CODE_DIR / "WordTextOperationTools.cs").read_text(encoding="utf-8")
 check("MaxDocumentScan = 400_000" in text_source and "MaxMatches = 100" in text_source,
       "Word text search/replace bounds are missing")
