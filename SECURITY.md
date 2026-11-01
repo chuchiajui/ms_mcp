@@ -1,0 +1,66 @@
+# MSMCP security policy
+
+**Current status: public-source v1 candidate; not yet validated with real Office on Windows.**
+Do not use this software on confidential documents until you have evaluated it
+in your own environment.
+
+## Trust boundaries
+
+MSMCP is a locally launched **stdio** server and is designed for interactive
+Windows desktop Office. Its MCP host and locally running Office applications
+are part of the trusted environment.
+
+- **Default deny:** MSMCP_ALLOWED_FILES must name each saved local file explicitly.
+  No wildcard, folder-level or remote URL access is supported.
+- Listing and document reads both re-check the allowed path.
+- **Writes disabled:** MSMCP_ENABLE_WRITES must be exactly 1 to expose a
+  successful write operation. Even then, writing requires a **local native Windows
+  confirmation dialog** with "No" as the default response.
+- Write tools compare expected content to the current Office object immediately
+  before modification. A mismatch fails closed.
+- Word edits target paragraph text without its paragraph delimiter; PPT edits
+  target one shape; Excel edits target one cell.
+- Undo supports only the most recent edit and refuses if text changed afterward.
+- MSMCP does **not** call Save, SaveAs, launch Office, execute shell commands
+  or invoke macros. The user must save or discard changes in Office.
+- Logs are sent to stderr, not MCP stdio stdout. No intentional logging of
+  document contents.
+- No public network listener; stdio only.
+- No GitHub Actions or hosted Actions-based CI.
+
+## Residual risks
+
+- The MCP client receives requested content and may send it to an external AI
+  service. Allowlisting is not data loss prevention.
+- A sufficiently privileged program can manipulate the local Windows desktop,
+  including the confirmation prompt. The prompt is a user-consent safeguard,
+  not an anti-malware boundary.
+- Office COM access may cause Office background actions. An application can
+  recalculate, trigger prompts, or process document-side features.
+- Office COM calls cannot be forcibly interrupted safely. A request timeout
+  does not prove that a mutation failed. Inspect the document before retrying.
+- The allowlist compares normalized path strings, not a volume/file identity.
+  NTFS junctions/reparse points and filesystem races are **not** defended
+  against as a hostile security boundary.
+- Word paragraph replacement and PowerPoint shape replacement may lose
+  inline text formatting. Excel formulas can coerce or reformat values.
+- Undo is not durable. Power loss, app crash or an Office restart removes the
+  in-memory undo state, and a best-effort rollback may fail.
+- Unsaved files and cloud URLs are intentionally outside this v1 backend.
+- There is no guarantee that the first matching Office ROT instance is the
+  intended one if multiple Office instances are running. Full name and exact
+  path are checked before all edits.
+
+## Local verification
+
+Run scripts/verify.ps1 on your Windows machine and manually execute
+docs/LOCAL_ACCEPTANCE.md. Only publish a stable release after the
+docs/RELEASE_CHECKLIST.md gates are satisfied.
+
+Do not upload real personal files as bug reports or tests.
+
+## Reporting a vulnerability
+
+Report it privately via GitHub's private vulnerability reporting mechanism if
+enabled on the repository. If unavailable, request a private communication
+channel in a public issue **without disclosing exploit details or secrets**.

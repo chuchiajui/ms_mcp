@@ -1,1 +1,174 @@
-# ms_mcp
+# MSMCP
+
+**MSMCP** is an open-source, local-first Model Context Protocol (MCP) server for
+**Microsoft Word, Excel, and PowerPoint** on an interactive Windows desktop.
+
+> **Public-source release candidate — not an accepted stable v1.0 build.**
+> The implementation has **not yet passed an actual Windows/.NET/Office integration
+> test**. See [release gates](docs/RELEASE_CHECKLIST.md) and
+> [manual acceptance](docs/LOCAL_ACCEPTANCE.md).
+> Not affiliated with or endorsed by Microsoft.
+
+## What it does
+
+MSMCP attaches to Microsoft Office processes **already open** in your current
+Windows user session. It never launches an Office instance or opens a file.
+
+| Tool | Default | Description |
+| --- | --- | --- |
+| OfficeListApplications | Available | Detect accessible running Office applications (no document contents) |
+| OfficeListDocuments | Scoped read | List **only** approved, saved local documents |
+| OfficeReadDocument | Scoped read | Bounded preview of an approved open document |
+| OfficeSetExcelCell | Off | Compare-and-set one Excel cell or formula; local human approval |
+| OfficeReplaceWordParagraph | Off | Replace one paragraph's content (not its paragraph mark) |
+| OfficeReplacePowerPointShapeText | Off | Replace one slide shape's text |
+| OfficeUndoLastEdit | Off | Revert only the latest MSMCP edit if it still matches |
+
+Write tools **never automatically save** a file. Review, save or discard
+changes inside Microsoft Office. One-step undo is in-memory only and disappears
+when MSMCP restarts.
+
+### Core safety properties
+
+1. Document access is **default-deny**. Only exact absolute file paths listed
+   in MSMCP_ALLOWED_FILES may be read or edited.
+2. Editing is disabled unless MSMCP_ENABLE_WRITES=1 is provided **locally**.
+3. Every edit requires a native Windows Yes/No dialog. Default button is **No**.
+   An MCP host cannot confirm that dialog by simply calling a tool.
+4. Every edit checks the expected existing content before changing it, and
+   reads back the result afterwards.
+5. No shell, PowerShell, VBA/macro, Save, SaveAs, remote HTTP, or cloud API
+   tools are implemented.
+6. **No GitHub Actions.** This is a project policy.
+
+This is not a Windows sandbox. An MCP client receiving a document preview can
+see its contents. Only connect trusted clients. Read
+[SECURITY.md](SECURITY.md).
+
+## System requirements
+
+- Windows 10/11, signed-in **interactive desktop**, supported Office desktop apps
+- .NET 10 SDK for building from source
+- A local MCP host with stdio support
+- Optional Python 3 for the MCP protocol smoke test
+
+macOS, Office Online and remote Microsoft 365/Graph are **not supported** by
+the current COM backend.
+
+## Build and verify locally
+
+Clone the repository and open PowerShell from the project root:
+
+~~~powershell
+dotnet restore .\src\MSMCP\MSMCP.csproj
+dotnet build .\src\MSMCP\MSMCP.csproj -c Release
+.\scripts\verify.ps1
+~~~
+
+Verification runs locally, including a policy test program and an MCP handshake
+smoke test if Python is installed. **No GitHub Actions are required or allowed.**
+
+A passing build alone is not sufficient for release: test with actual desktop
+Office and harmless fixtures using
+[docs/LOCAL_ACCEPTANCE.md](docs/LOCAL_ACCEPTANCE.md).
+
+## Configure an MCP client
+
+Example of a common stdio MCP configuration (client syntax may vary):
+
+~~~json
+{
+  "mcpServers": {
+    "msmcp": {
+      "command": "dotnet",
+      "args": [
+        "C:\\YOUR\\PATH\\ms_mcp\\src\\MSMCP\\bin\\Release\\net10.0-windows\\MSMCP.dll"
+      ],
+      "env": {
+        "MSMCP_ALLOWED_FILES": "C:\\MSMCP-Test\\demo.xlsx|C:\\MSMCP-Test\\report.docx|C:\\MSMCP-Test\\slides.pptx"
+      }
+    }
+  }
+}
+~~~
+
+Replace paths with your own local **saved test documents**. Office must be opened
+by you first. The pipe character (|) separates allowlisted file paths;
+directory entries and wildcard grants are not supported.
+
+At startup, the write features remain disabled. To **opt in**, add the
+following per-server environment variable:
+
+~~~json
+"MSMCP_ENABLE_WRITES": "1"
+~~~
+
+No tool exposed by MSMCP can bypass the local Windows confirmation dialog.
+If you can't see a dialog, do not use write tools. Restart MSMCP when changing
+environment variables.
+
+**Important:** Do not put sensitive production documents in the allowlist when
+testing with a cloud-hosted AI model; the model-hosting client may receive
+the returned document content.
+
+## Sample use
+
+Read-only:
+
+1. Open a harmless local Word/Excel/PPT file in Office.
+2. Call OfficeListApplications.
+3. Call OfficeListDocuments("excel").
+4. Call OfficeReadDocument using the returned one-based document index and
+   exact name. Preview output is deliberately bounded.
+
+Excel editing (only after enabling writes):
+
+1. First inspect the workbook via OfficeReadDocument.
+2. Call OfficeSetExcelCell with its document index, exact name, worksheet name,
+   single A1 address, current formula/text, and desired replacement formula/text.
+3. Verify the **Windows native confirmation dialog**, then approve or decline.
+4. Check the returned status. Inspect the changed Excel workbook.
+5. Call OfficeUndoLastEdit if needed, or save/discard in Excel yourself.
+
+Word edits affect one paragraph and may change **inline text formatting**.
+PowerPoint text replacement may change **formatting inside the chosen shape**.
+Excel Formula can coerce strings to numbers or dates. Verify visual output,
+formulas and styles before saving.
+
+MSMCP does not currently provide full-document editing, transactions across
+several Office applications, binary releases, Outlook tools, Graph integration,
+or screen-based validation.
+
+## Privacy, limitations and support
+
+- Exact local-path allowlist only; no unsaved/cloud document previews.
+- No guarantee that Office has no background activity from COM property reads.
+- COM ROT attachment can be delayed or incomplete with multiple Office instances.
+- A slow Office COM call can time out while the underlying STA operation is
+  still blocked; **inspect Office before retrying**.
+- Undo is only one step and only while this server process remains running.
+- Release acceptance is manual and documented, not CI-backed.
+
+To create a local Windows release-candidate ZIP **after completing manual
+Office acceptance**, run:
+
+~~~powershell
+.\scripts\release-local.ps1 -ManualAcceptanceCompleted
+~~~
+
+This does not use GitHub Actions. It creates a local ZIP and prints its SHA-256
+hash; it does not publish or upload artifacts on your behalf.
+
+Further docs:
+[Security](SECURITY.md) ·
+[Roadmap](docs/ROADMAP.md) ·
+[Acceptance](docs/LOCAL_ACCEPTANCE.md) ·
+[Release checklist](docs/RELEASE_CHECKLIST.md) ·
+[Changelog](CHANGELOG.md).
+
+## License
+
+MIT License — see [LICENSE](LICENSE).
+
+**Repository policy: GitHub Actions are prohibited.**
+No .github/workflows files, hosted Actions builds or releases.

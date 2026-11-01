@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+TestResults/
+dist/
+*.log
+*.pdb
+.DS_Store
+.env
+.env.*
+!.env.example
