@@ -32,6 +32,9 @@ if ($python) {
     Write-Host 'MSMCP | Word capability consistency and safety audit'
     & python (Join-Path $root 'scripts/word_static_audit.py')
     if ($LASTEXITCODE -ne 0) { throw 'Word source audit failed' }
+    Write-Host 'MSMCP | Word UI command importer fixture'
+    & python (Join-Path $root 'tests/test_word_command_importer.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Word command importer test failed' }
     & python (Join-Path $root 'scripts/smoke.py')
     if ($LASTEXITCODE -ne 0) { throw 'MCP smoke test failed' }
 } else {
