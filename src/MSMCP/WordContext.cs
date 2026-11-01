@@ -114,7 +114,8 @@ internal static class WordContext
             "Target: " + Short(target, 250) + "\n\n" +
             "Before:\n" + Short(before, 900) + "\n\nAfter:\n" +
             Short(after, 900) + "\n\n" +
-            "No automatic Save/SaveAs is performed. Confirm this change?";
+            "Only the action described above is requested. Normal edit tools do not auto-save; " +
+            "explicit Save/Save As/file operations may write to disk. Confirm this action?";
         return MessageBox.Show(summary, "MSMCP – Approve Word change",
             MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
             MessageBoxDefaultButton.Button2) == DialogResult.Yes;
