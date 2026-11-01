@@ -118,6 +118,7 @@ def main():
             "wordmergeadjacentcells", "wordconverttexttoequation",
             "wordopendocument", "wordcreatedocument",
             "wordclosesaveddocument", "wordcopysaveddocument",
+            "wordsaveasnewdocx",
             "wordinspecttablesnapshot", "worddeletetable",
             "worddeletetablerow", "worddeletetablecolumn",
             "wordsplittablecell",
@@ -127,7 +128,7 @@ def main():
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 150, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 151, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -181,7 +182,7 @@ def main():
         denied_new = response(7)
         assert "file_io_disabled" in json.dumps(denied_new), (
             "File creation must be refused without BOTH explicit opt-ins")
-        print("PASS: MCP handshake, 150 tools, read and write default-deny")
+        print("PASS: MCP handshake, 151 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
