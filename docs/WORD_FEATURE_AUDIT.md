@@ -9,6 +9,26 @@ Source-of-truth catalog: [WORD_CAPABILITY_MATRIX.csv](WORD_CAPABILITY_MATRIX.csv
 - Word Fluent UI command IDs identify controls, **not guarantees of equivalent public COM automation**.
 - Some features may require Office UI automation, Office.js, service APIs or will remain explicitly unsupported.
 
+## Reproduce the COMPLETE upstream Ribbon command list
+
+The 269-row capability matrix is manually curated for engineering.
+To preserve **every row** of the upstream Microsoft 365 Current Channel
+`wordcontrols.xlsx` without manually transcribing a possibly incomplete list,
+download that file directly from the official OfficeDev repository and run:
+
+~~~powershell
+python .\scripts\refresh_word_commands.py --xlsx .\wordcontrols.xlsx --output .\docs\WORD_UPSTREAM_COMMANDS.csv
+~~~
+
+This local-only importer uses Python's standard library and retains original
+worksheet names, row numbers and all nonempty cell values. To prevent
+spreadsheet formula execution, cells starting with =, +, - or @ gain an
+apostrophe in the exported CSV.
+
+**Do not conflate raw UI identifiers with COM API availability.**
+The imported command CSV is a separate upstream reference; the engineering
+matrix and its verification statuses remain authoritative for MSMCP.
+
 Official primary data:
 - Ribbon UI control IDs: https://github.com/OfficeDev/office-fluent-ui-command-identifiers/blob/main/Microsoft%20365/Current%20Channel/wordcontrols.xlsx
 - Word COM/VBA object model: https://learn.microsoft.com/en-us/office/vba/api/overview/word/object-model
