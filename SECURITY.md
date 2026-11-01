@@ -20,11 +20,18 @@ are part of the trusted environment.
   before modification. A mismatch fails closed.
 - Word edits target paragraph text without its paragraph delimiter; PPT edits
   target one shape; Excel edits target one cell.
-- Undo supports only the most recent edit and refuses if text changed afterward.
+- The original OfficeUndoLastEdit supports only the most recent edit made through
+  the original Office edit tools. New Word operations use native Word UI Undo;
+  there is **no reliable MSMCP-wide undo stack**.
 - MSMCP does **not** call Save, SaveAs, launch Office, execute shell commands
   or invoke macros. The user must save or discard changes in Office.
 - Logs are sent to stderr, not MCP stdio stdout. No intentional logging of
   document contents.
+- Word PDF export writes only a new file inside an explicitly configured
+  MSMCP_EXPORT_DIRECTORY; it refuses existing files and does not Save/SaveAs
+  the original Word document. Output is not automatically scanned for private
+  comments or tracked-change information; inspect PDFs before sharing.
+- Newly added Word COM operations are not yet verified with a real Windows Word installation.
 - No public network listener; stdio only.
 - No GitHub Actions or hosted Actions-based CI.
 
