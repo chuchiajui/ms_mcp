@@ -173,11 +173,36 @@ def main():
             "wordinspectlegacytextinputoptions",
             "wordsetlegacytextinputdefault",
             "wordinspectlistlevelindents", "wordsetlistlevelindents", "wordsetnavigationpane",
-            "wordreplaceequationexpression"
+            "wordreplaceequationexpression",
+            "wordinspectdocumentlisttemplates",
+            "wordinspectdocumentlistlevel",
+            "wordcreateoutlinelisttemplate",
+            "wordapplydocumentlisttemplate",
+            "wordsetlistlevelnumberformat",
+            "wordsetlistlevelnumberstyle",
+            "wordsetlistleveltrailingcharacter",
+            "wordsetlistlevelstartat",
+            "wordsetlistleveltabposition",
+            "wordsetlistlevelnumberalignment",
+            "wordinspectcontentcontroloptions",
+            "wordaddcontentcontroloption",
+            "wordrenamecontentcontroloption",
+            "wordsetcontentcontroloptionvalue",
+            "worddeletecontentcontroloption",
+            "wordclearcontentcontroloptions",
+            "wordselectcontentcontroloption",
+            "wordmovecontentcontroloptionup",
+            "wordmovecontentcontroloptiondown",
+            "wordinspectadvancedcontrolsettings",
+            "wordsetcontentcontrolappearance",
+            "wordsetcontentcontrolcolor",
+            "wordsetdatecontroldisplayformat",
+            "wordsetdatecontrolstorageformat",
+            "wordsetdatecontrollocale"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 208, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 233, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -303,6 +328,28 @@ def main():
                 "documentIndex": 1, "expectedDocumentName": "example.docx",
                 "fieldIndex": 1, "expectedFieldName": "TestInput",
                 "expectedDefault": "", "newDefault": "x"
+            }),
+            (22, "wordcreateoutlinelisttemplate", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "templateName": "TestOutline", "expectedTemplateCount": 0
+            }),
+            (23, "wordsetlistlevelnumberformat", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "templateIndex": 1, "expectedTemplateName": "TestOutline",
+                "levelIndex": 1, "expectedFormat": "%1.",
+                "newFormat": "%1)"
+            }),
+            (24, "wordaddcontentcontroloption", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "controlIndex": 1, "expectedControlId": "123",
+                "expectedCount": 0,
+                "expectedHash": "A" * 64,
+                "newText": "Option", "newValue": "value"
+            }),
+            (25, "wordsetdatecontroldisplayformat", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "controlIndex": 1, "expectedId": "123",
+                "expectedFormat": "M/d/yyyy", "newFormat": "yyyy-MM-dd"
             })
         ):
             chosen_name = next(x["name"] for x in tools
@@ -313,7 +360,7 @@ def main():
             denied = response(ident)
             assert "write_disabled" in json.dumps(denied), (
                 normalized_name + " must refuse without local write opt-in")
-        print("PASS: MCP handshake, 208 tools, read and write default-deny")
+        print("PASS: MCP handshake, 233 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
