@@ -243,7 +243,7 @@ individual MCP method names and a detailed manual acceptance matrix.
       and color edits all require an exact ID, prior value and native approval.
 - [ ] A control mapped to Custom XML is refused before mutation, regardless
       of the intended option/value change.
-- [ ] `MSMCP_ENABLE_WRITES` unset/0 rejects all 20 mutation endpoints; no
+- [ ] `MSMCP_ENABLE_WRITES` unset/0 rejects all 21 mutation endpoints; no
       new method writes a source DOCX implicitly.
 - [ ] No tooling or CI uses GitHub Actions.
 
