@@ -42,9 +42,16 @@ public static class WordTextOperationTools
                 return WordContext.Error("invalid_find_range",
                     "Word Find returned a zero-length, backward or out-of-scope range.");
 
+            var previews = matches.Select(m => new
+            {
+                start = m.Start,
+                end = m.End,
+                text = WordContext.Short(m.Text, 300),
+                textTruncated = m.Text.Length > 300
+            });
             return JsonSerializer.Serialize(new
             {
-                matches,
+                matches = previews,
                 scannedWordPositionEnd = scannedEnd,
                 scanTruncated,
                 resultLimited,
