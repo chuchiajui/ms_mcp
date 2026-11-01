@@ -189,6 +189,30 @@ All cases remain UNVERIFIED until exercised in native desktop Word.
 
 These are unexecuted manual acceptance cases, not passed test results.
 
+## Document diagnostics, local language tools and legacy text fields
+
+- [ ] `WordInspectCompatibilityMode`: compare reported compatibility and
+      save format to Word File > Info, across current and legacy DOCX fixtures.
+- [ ] `WordInspectRangeProofingLanguage`: test a fixed English span, a
+      Traditional Chinese span and a mixed-language span; reject stale offsets.
+      Do not claim inferred language identification.
+- [ ] `WordInspectPermissionStatus`: compare normal/protected/read-only
+      fixtures. Verify absent IRM support returns unknown rather than false.
+- [ ] `WordInspectPrivacyMetadata`: read an unset built-in property and
+      known Author/Last Saved By fields without throwing. The values can
+      contain private information; never print them to a public log.
+- [ ] `WordThesaurusSuggestions`: test an installed proofing language and
+      a missing dictionary. Word dictionary results must not change the file.
+- [ ] `WordInspectLegacyTextInputOptions`: validate type, default, result,
+      format and width against a disposable Word legacy form.
+- [ ] `WordSetLegacyTextInputResult` and `WordSetLegacyTextInputDefault`:
+      refuse stale old values, wrong field types, changed names, protected
+      documents and cancelled approval. Compare actual result/default in Word.
+- [ ] Confirm ordinary edit approval wording and explicit save consent
+      wording accurately explain whether disk files may change.
+
+None of these new tools is marked as passing until tested on desktop Word.
+
 ## Fixture A — document.docx
 
 Prepare a file manually in Word with:
