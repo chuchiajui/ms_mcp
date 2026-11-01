@@ -268,6 +268,95 @@ public static class WordFileLifecycleTools
                 note = "The new copy is not automatically opened." });
         });
 
+    [McpServerTool, Description(
+        "Save an already-open DOCX (including its unsaved edits) AS a new, explicitly " +
+        "allowlisted .docx without overwriting any file. Word is redirected to the new " +
+        "document path. Requires native approval, both file/write opt-ins and new-target " +
+        "allowlists. If the publication/reopen step fails, inspect Word and temp files.")]
+    public static string WordSaveAsNewDocx(int documentIndex, string expectedDocumentName,
+        bool expectedSaved, string newPath) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, doc) =>
+        {
+            if (Environment.GetEnvironmentVariable("MSMCP_ENABLE_FILE_IO") != "1")
+                return WordContext.Error("file_io_disabled",
+                    "Save As requires MSMCP_ENABLE_FILE_IO=1.");
+            string originalPath = (string)doc.FullName;
+            if (!AllowedNewPath(newPath, out string destination) ||
+                File.Exists(destination) || Directory.Exists(destination) ||
+                string.Equals(originalPath, destination, StringComparison.OrdinalIgnoreCase) ||
+                (bool)doc.Saved != expectedSaved)
+                return WordContext.Error("invalid_saveas",
+                    "Use an unused, exactly allowlisted new DOCX path and correct prior Saved state.");
+            string temporary = Path.Combine(Path.GetDirectoryName(destination)!,
+                ".msmcp-saveas-" + Guid.NewGuid().ToString("N") + ".docx");
+            bool Matches()
+            {
+                try
+                {
+                    return WordContext.IsWritableTarget(doc, expectedDocumentName, originalPath) &&
+                        Environment.GetEnvironmentVariable("MSMCP_ENABLE_FILE_IO") == "1" &&
+                        AllowedNewPath(destination, out _) &&
+                        !File.Exists(destination) && !Directory.Exists(destination) &&
+                        (bool)doc.Saved == expectedSaved &&
+                        string.Equals((string)doc.FullName, originalPath,
+                            StringComparison.OrdinalIgnoreCase);
+                }
+                catch { return false; }
+            }
+            if (!Matches())
+                return WordContext.Error("edit_conflict", "Document or output permission changed.");
+            if (!WordContext.Approve("Save Word document AS new DOCX",
+                originalPath, "Current Word document: " +
+                    (expectedSaved ? "saved" : "has unsaved edits"),
+                "Write new file: " + destination +
+                    "; keep original disk file unchanged; reopen new file"))
+                return WordContext.Error("cancelled", "User declined Save As.");
+            ct.ThrowIfCancellationRequested();
+            if (!Matches())
+                return WordContext.Error("scope_changed",
+                    "Source, Saved state or destination changed during approval.");
+
+            object? app = null, docs = null, reopened = null;
+            bool published = false;
+            try
+            {
+                app = doc.Application;
+                docs = ((dynamic)app).Documents;
+                doc.SaveAs2(FileName: temporary, FileFormat: 16,
+                    AddToRecentFiles: false);
+                doc.Close(SaveChanges: 0);
+                File.Move(temporary, destination, overwrite: false);
+                published = true;
+                reopened = ((dynamic)docs).Open(FileName: destination,
+                    ConfirmConversions: false, ReadOnly: false,
+                    AddToRecentFiles: false);
+                return Json(new {
+                    status = "applied", saved = (bool)((dynamic)reopened).Saved,
+                    originalPath, newPath = (string)((dynamic)reopened).FullName,
+                    note = "Original disk file was not overwritten; list Word documents for a new index."
+                });
+            }
+            catch
+            {
+                return Json(new {
+                    status = "partial_failure", originalPath,
+                    requestedDestination = destination,
+                    outputPublished = published,
+                    possibleTemporaryFile = File.Exists(temporary) ? temporary : (string?)null,
+                    saved = published,
+                    note = "Word may have changed the active document identity. Inspect Word and disk files before retrying."
+                });
+            }
+            finally
+            {
+                // Never remove a failed temp file: it may contain the only
+                // copy of unsaved edits if Word SaveAs2 completed before failure.
+                OfficeCom.Release(reopened);
+                OfficeCom.Release(docs);
+                OfficeCom.Release(app);
+            }
+        });
+
     private static string Run(Func<CancellationToken, dynamic, string> op)
     {
         if (!Enabled())
