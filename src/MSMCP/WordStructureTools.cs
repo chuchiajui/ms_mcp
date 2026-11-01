@@ -32,10 +32,13 @@ public static class WordStructureTools
                 content = d.Content;
                 int end = (int)((dynamic)content).End;
                 position = d.Range(end - 1, end - 1);
+                string originalFullPath = (string)d.FullName;
                 if (!WordContext.Approve("Insert Word table", "end of document",
                     $"{expectedTableCount} existing tables", $"{rows} rows × {columns} columns"))
                     return WordContext.Error("cancelled", "User declined table insertion.");
                 ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalFullPath))
+                    return WordContext.Error("scope_changed", "Word document identity, permission or write opt-in changed during local confirmation.");
                 if ((int)d.Tables.Count != expectedTableCount || (int)((dynamic)content).End != end)
                     return WordContext.Error("edit_conflict", "Document changed during confirmation.");
                 table = d.Tables.Add(position, rows, columns);
@@ -74,7 +77,7 @@ public static class WordStructureTools
                 duplicate = full.Duplicate;
                 dynamic r = duplicate;
                 if ((int)r.End > (int)r.Start) r.End = (int)r.End - 1;
-                return WordContext.Apply(ct, "Replace Word " + kind, $"section {sectionIndex}, {variant}",
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Replace Word " + kind, $"section {sectionIndex}, {variant}",
                     expectedText, newText, () => (string)r.Text, () => r.Text = newText);
             }
             finally {
@@ -103,10 +106,13 @@ public static class WordStructureTools
                 if (WordContext.CleanText((string)r.Text, 20000) != expectedParagraphText ||
                     (int)l.ListType != expectedListType)
                     return WordContext.Error("edit_conflict", "Paragraph or list type changed.");
+                string originalFullPath = (string)d.FullName;
                 if (!WordContext.Approve("Change Word list formatting", $"paragraph {paragraphIndex}",
                     $"list type {expectedListType}", newListKind))
                     return WordContext.Error("cancelled", "User declined list formatting.");
                 ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalFullPath))
+                    return WordContext.Error("scope_changed", "Word document identity, permission or write opt-in changed during local confirmation.");
                 if ((int)l.ListType != expectedListType ||
                     WordContext.CleanText((string)r.Text, 20000) != expectedParagraphText)
                     return WordContext.Error("edit_conflict", "List target changed during confirmation.");
@@ -139,7 +145,7 @@ public static class WordStructureTools
                     return WordContext.Error("control_not_editable", "Only unlocked plain/rich text controls may be edited.");
                 range = c.Range;
                 dynamic r = range;
-                return WordContext.Apply(ct, "Set Word content control",
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word content control",
                     $"control {controlIndex}, ID {expectedControlId}",
                     expectedText, newText, () => (string)r.Text, () => r.Text = newText);
             }
@@ -160,7 +166,7 @@ public static class WordStructureTools
             {
                 shape = d.InlineShapes.Item(shapeIndex);
                 dynamic s = shape;
-                return WordContext.Apply(ct, "Set Word image alternative text",
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word image alternative text",
                     $"inline shape {shapeIndex}", expectedAlternativeText, newAlternativeText,
                     () => (string)s.AlternativeText,
                     () => s.AlternativeText = newAlternativeText);
@@ -185,7 +191,7 @@ public static class WordStructureTools
                 dynamic r = range;
                 if (WordContext.CleanText((string)r.Text, 20000) != expectedParagraphText)
                     return WordContext.Error("edit_conflict", "Paragraph text changed.");
-                return WordContext.Apply(ct, "Set Word proofing language", $"paragraph {paragraphIndex}",
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word proofing language", $"paragraph {paragraphIndex}",
                     expectedLanguageId.ToString(), newLanguageId.ToString(),
                     () => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
                         ? Convert.ToString((int)r.LanguageID) ?? "" : "[paragraph changed]",
@@ -210,7 +216,7 @@ public static class WordStructureTools
                 dynamic v = view;
                 zoom = v.Zoom;
                 dynamic z = zoom;
-                return WordContext.Apply(ct, "Change Word view zoom", "active Word window",
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Change Word view zoom", "active Word window",
                     expectedPercent.ToString(), newPercent.ToString(),
                     () => Convert.ToString((int)z.Percentage) ?? "",
                     () => z.Percentage = newPercent);
@@ -236,10 +242,13 @@ public static class WordStructureTools
             var info = new DirectoryInfo(root);
             if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
                 return WordContext.Error("reparse_directory", "Symlink/reparse export directories are unsupported.");
-            if (!WordContext.Approve("Export Word as PDF", expectedDocumentName,
+            string originalFullPath = (string)d.FullName;
+                if (!WordContext.Approve("Export Word as PDF", expectedDocumentName,
                 "No output file", path))
                 return WordContext.Error("cancelled", "User declined PDF export.");
             ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalFullPath))
+                    return WordContext.Error("scope_changed", "Word document identity, permission or write opt-in changed during local confirmation.");
             if (File.Exists(path))
                 return WordContext.Error("output_conflict", "A file appeared at the requested destination.");
             // wdExportFormatPDF = 17. Does not call Document.Save or SaveAs.
