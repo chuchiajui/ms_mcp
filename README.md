@@ -47,8 +47,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **79 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**86 MCP tools total**). They include structured reads and limited,
+The Word extension contains **89 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**96 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -73,6 +73,10 @@ individually approved edits in many Word domains.
   to the previous section with explicit content preview.
 - Create, rename and modify a limited subset of custom paragraph styles,
   while refusing to modify built-in Word style definitions.
+- Advanced character formatting: range highlight, single/double strikethrough,
+  superscript/subscript, character spacing, horizontal scaling, small/all caps,
+  and East Asian font family. All ten operations require exact range text and
+  expected old values; mixed-format state is explicit.
 - Inspect paragraph tab stops, add a single tab stop with alignment/leader,
   set paragraph shading background color using Word WdColor values, and set
   individual paragraph/table-cell border line styles while preserving width/color.
@@ -86,7 +90,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 118 have source mappings and 162 remain not implemented.
+across 16 domains; 128 have source mappings and 152 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
