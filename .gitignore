@@ -8,3 +8,6 @@ TestResults/
 *.log
 *.pdb
 .DS_Store
+.env
+.env.*
+!.env.example
