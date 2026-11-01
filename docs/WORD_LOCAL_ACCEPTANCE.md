@@ -161,6 +161,9 @@ For **each** write tool:
 | WordSetTableCellText | Regular 3×3 table, check end-of-cell marker |
 | WordSetPageDimension | Margins and paper dimensions in points |
 | WordSetPageOrientation | Portrait / landscape in selected section |
+| WordSetSectionVerticalAlignment | Top/center/justify/bottom; verify only the selected section changes |
+| WordSetSectionStartMode | Change section 2+ start mode; verify new-page/continuous/even/odd behavior and reject section 1 |
+| WordSetSectionColumnCount | Set 1–12 equal-width columns; inspect width, gutter, pagination and neighboring sections |
 | WordSetTrackChanges | Toggle document-level revision tracking |
 | WordAddBookmark | Unique name and expected range |
 | WordAddComment | Correct anchor and author identity |
