@@ -249,12 +249,32 @@ public static class WordAdvancedContentControlTools
                         case "down": e.MoveDown(); break;
                     }
                     var after = Options(options);
-                    bool correct = after is not null &&
-                        (action == "add" ? after.Count == expectedCount + 1 :
-                        action == "delete" ? after.Count == expectedCount - 1 :
-                        action == "clear" ? after.Count == 0 : after.Count == expectedCount);
+                    // Check the intended item/relative ordering, not only
+                    // the collection Count, which cannot prove a rename/move.
+                    bool correct = after is not null && action switch
+                    {
+                        "add" => after.Count == expectedCount + 1 &&
+                            after[^1].Text == nextText && after[^1].Value == nextValue,
+                        "rename" => after.Count == expectedCount &&
+                            after[entryIndex-1].Text == nextText &&
+                            after[entryIndex-1].Value == expectedValue,
+                        "value" => after.Count == expectedCount &&
+                            after[entryIndex-1].Text == expectedText &&
+                            after[entryIndex-1].Value == nextValue,
+                        "delete" => after.Count == expectedCount - 1,
+                        "clear" => after.Count == 0,
+                        "select" => after.Count == expectedCount,
+                        "up" => after.Count == expectedCount &&
+                            after[entryIndex-2].Text == expectedText &&
+                            after[entryIndex-2].Value == expectedValue,
+                        "down" => after.Count == expectedCount &&
+                            after[entryIndex].Text == expectedText &&
+                            after[entryIndex].Value == expectedValue,
+                        _ => false
+                    };
                     return Json(new {
-                        status = correct ? "applied" : "verification_failed",
+                        status = !correct ? "verification_failed" :
+                            action == "select" ? "invoked_unverified" : "applied",
                         action, controlIndex, optionCount = after?.Count,
                         optionSha256 = after is null ? null : Hash(after),
                         saved = false, automaticRollback = false,
