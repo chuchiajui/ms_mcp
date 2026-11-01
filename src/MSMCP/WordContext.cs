@@ -21,10 +21,10 @@ internal static class WordContext
     {
         if (index is < 1 or > 100 || string.IsNullOrWhiteSpace(name))
             return Error("invalid_target", "Use a 1-based document index (1–100) and its exact name.");
-        if (!DocumentAccessPolicy.HasAllowlist)
-            return Error("scope_required", "Configure MSMCP_ALLOWED_FILES before accessing Word documents.");
         if (write && !WriteEnabled())
             return Error("write_disabled", "Editing is disabled unless MSMCP_ENABLE_WRITES=1.");
+        if (!DocumentAccessPolicy.HasAllowlist)
+            return Error("scope_required", "Configure MSMCP_ALLOWED_FILES before accessing Word documents.");
         try
         {
             return OfficeCom.RunInSta(ct =>
@@ -62,7 +62,7 @@ internal static class WordContext
         {
             return Error("cancelled", "The operation expired before applying a change.");
         }
-        catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
+        catch (ArgumentException)
         {
             return Error("invalid_selection", "Invalid document object or parameter.");
         }
