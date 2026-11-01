@@ -180,6 +180,7 @@ public static class WordDocumentStructureTools
                 {
                     current = targetBase;
                     var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    bool terminated = false;
                     for (int i = 0; i < 30; i++)
                     {
                         dynamic node = current;
@@ -195,6 +196,7 @@ public static class WordDocumentStructureTools
                         {
                             OfficeCom.Release(next);
                             current = null;
+                            terminated = true;
                             break;
                         }
                         object? resolved = null;
@@ -210,6 +212,9 @@ public static class WordDocumentStructureTools
                     }
                     if (current is not null && !ReferenceEquals(current, targetBase))
                         OfficeCom.Release(current);
+                    if (!terminated)
+                        return WordContext.Error("style_base_depth",
+                            "Style ancestry exceeds 30 levels; refusing an unverified inheritance change.");
                 }
                 finally { /* The targetBase COM object is released at outer exit. */ }
 
