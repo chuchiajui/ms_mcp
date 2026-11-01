@@ -206,6 +206,34 @@ def main():
         denied_new = response(7)
         assert "file_io_disabled" in json.dumps(denied_new), (
             "File creation must be refused without BOTH explicit opt-ins")
+        for ident, normalized_name, arguments in (
+            (8, "wordprintonecopy", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "expectedPrinterName": "DO-NOT-PRINT", "expectedSaved": True
+            }),
+            (9, "wordacceptallrevisions", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "expectedRevisionCount": 1, "expectedRevisionHash": "A" * 64
+            }),
+            (10, "wordconverttabletotext", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "tableIndex": 1, "expectedRangeStart": 0,
+                "expectedRows": 1, "expectedColumns": 2,
+                "expectedTableTextSha256": "A" * 64
+            }),
+            (11, "wordexportxps", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "outputFileName": "must-not-export.xps"
+            })
+        ):
+            chosen_name = next(x["name"] for x in tools
+                               if re.sub("[^a-z0-9]", "", x["name"].lower()) ==
+                               normalized_name)
+            send({"jsonrpc": "2.0", "id": ident, "method": "tools/call",
+                  "params": {"name": chosen_name, "arguments": arguments}})
+            denied = response(ident)
+            assert "write_disabled" in json.dumps(denied), (
+                normalized_name + " must refuse without local write opt-in")
         print("PASS: MCP handshake, 176 tools, read and write default-deny")
     finally:
         proc.terminate()
