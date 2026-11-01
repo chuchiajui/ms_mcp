@@ -18,6 +18,7 @@ WORD_SOURCE = [
     "WordAdvancedReadTools.cs",
     "WordWriteTools.cs",
     "WordStructureTools.cs",
+    "WordReferenceTools.cs",
 ]
 errors = []
 
@@ -39,6 +40,9 @@ check(len(tools) >= 40, "Word MCP tool count unexpectedly low")
 check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", source),
       "Unexpected direct save or macro-run invocation in Word tool sources")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
+check("File.Move(temporary, path, overwrite: false)" in source,
+      "Safe, no-overwrite PDF export commit is missing")
+check("IsWritableTarget(d, " in source, "Post-confirmation document identity gate missing")
 check("WordContext.Write" in source, "Write entrypoint missing")
 check("WordContext.Read" in source, "Read entrypoint missing")
 
