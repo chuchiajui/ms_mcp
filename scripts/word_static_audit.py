@@ -32,6 +32,7 @@ WORD_SOURCE = [
     "WordCoreTools.cs",
     "WordFileLifecycleTools.cs",
     "WordTableEssentialTools.cs",
+    "WordLayoutEssentialTools.cs",
 ]
 errors = []
 
@@ -165,6 +166,17 @@ check("Fingerprint(contents)" in source and
           (CODE_DIR / "WordTableEssentialTools.cs").read_text(encoding="utf-8"),
       "Destructive table edits must revalidate the snapshot and document scope")
 
+check(all(name in tools for name in (
+    "WordInsertTableAtPosition", "WordSetPaperSizePreset",
+    "WordInsertTextBox", "WordSetTextBoxText",
+    "WordSetFloatingShapeWrap")),
+      "A core Word layout tool is missing")
+layout_source = (CODE_DIR / "WordLayoutEssentialTools.cs").read_text(encoding="utf-8")
+check("WordContext.IsWritableTarget" in layout_source and
+      "WordContext.Approve" in layout_source and
+      "WordContext.Apply" in layout_source and
+      not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", layout_source),
+      "Word layout tools must use scope and local consent without direct save")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
