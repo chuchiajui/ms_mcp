@@ -279,7 +279,8 @@ public static class WordStructureTools
                 return WordContext.Error("invalid_header_link", "Invalid section or header/footer target; section 1 cannot link to a previous section.");
             int type = variant switch { "primary" => 1, "first" => 2, "even" => 3, _ => 0 };
             if (type == 0) return WordContext.Error("invalid_variant", "Use primary, first or even.");
-            object? section = null, current = null, previousSection = null, previous = null;
+            object? section = null, current = null, previousSection = null, previous = null,
+                currentRange = null, previousRange = null;
             try
             {
                 section = d.Sections.Item(sectionIndex);
@@ -288,27 +289,55 @@ public static class WordStructureTools
                 dynamic hf = current;
                 if (!(bool)hf.Exists)
                     return WordContext.Error("header_not_enabled", "The selected header/footer variant does not exist.");
-                string currentText = WordContext.CleanText((string)((dynamic)hf.Range).Text, 1000);
+                currentRange = hf.Range;
+                string currentText = WordContext.CleanText((string)((dynamic)currentRange).Text, 1000);
                 string previousText = "";
                 if (sectionIndex > 1)
                 {
                     previousSection = d.Sections.Item(sectionIndex - 1);
                     dynamic prevSec = previousSection;
                     previous = kind == "header" ? prevSec.Headers.Item(type) : prevSec.Footers.Item(type);
-                    previousText = (bool)((dynamic)previous).Exists
-                        ? WordContext.CleanText((string)((dynamic)previous).Range.Text, 1000)
-                        : "[previous variant missing]";
+                    if ((bool)((dynamic)previous).Exists)
+                    {
+                        previousRange = ((dynamic)previous).Range;
+                        previousText = WordContext.CleanText((string)((dynamic)previousRange).Text, 1000);
+                    }
+                    else previousText = "[previous variant missing]";
                 }
-                string Read() => (bool)hf.LinkToPrevious ? "true" : "false";
+                bool Matches() =>
+                    (bool)hf.Exists &&
+                    (bool)hf.LinkToPrevious == expectedLinked &&
+                    WordContext.CleanText((string)((dynamic)currentRange).Text, 1000) == currentText &&
+                    (sectionIndex == 1 ||
+                        (bool)((dynamic)previous).Exists &&
+                        WordContext.CleanText((string)((dynamic)previousRange).Text, 1000) == previousText);
+                if (!Matches())
+                    return WordContext.Error("edit_conflict", "Header/footer link state or content changed.");
                 string originalPath = (string)d.FullName;
-                return WordContext.Apply(ct, d, expectedDocumentName, originalPath,
-                    "Change Word header/footer link",
-                    $"section {sectionIndex}, {kind} {variant}; current={WordContext.Short(currentText, 300)}; previous={WordContext.Short(previousText, 300)}",
-                    expectedLinked ? "true" : "false", newLinked ? "true" : "false",
-                    Read, () => hf.LinkToPrevious = newLinked);
+                if (!WordContext.Approve("Change Word header/footer link",
+                    $"section {sectionIndex}, {kind} {variant}",
+                    $"linked={expectedLinked}; current={WordContext.Short(currentText, 300)}",
+                    $"linked={newLinked}; previous={WordContext.Short(previousText, 300)}"))
+                    return WordContext.Error("cancelled", "User declined header/footer linking change.");
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
+                    return WordContext.Error("scope_changed", "Document identity or permission changed.");
+                if (!Matches())
+                    return WordContext.Error("edit_conflict", "Header/footer changed during confirmation.");
+                hf.LinkToPrevious = newLinked;
+                bool verified = (bool)hf.LinkToPrevious == newLinked;
+                string observedText = WordContext.CleanText((string)((dynamic)hf.Range).Text, 1000);
+                return Json(new {
+                    status = verified ? "applied" : "verification_failed",
+                    sectionIndex, kind, variant, linked = (bool)hf.LinkToPrevious,
+                    resultingText = observedText, savedByMsmcp = false,
+                    automaticRollback = false,
+                    note = "Linking may replace this section's independent content with the previous section's header/footer."
+                });
             }
             finally
             {
+                OfficeCom.Release(previousRange); OfficeCom.Release(currentRange);
                 OfficeCom.Release(previous); OfficeCom.Release(previousSection);
                 OfficeCom.Release(current); OfficeCom.Release(section);
             }
