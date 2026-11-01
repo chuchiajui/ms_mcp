@@ -30,6 +30,8 @@ WORD_SOURCE = [
     "WordReviewBatchTools.cs",
     "WordContext.cs",
     "WordCoreTools.cs",
+    "WordFileLifecycleTools.cs",
+    "WordTableEssentialTools.cs",
 ]
 errors = []
 
@@ -128,23 +130,41 @@ check("WordContext.Approve" in text_source and
       "Text mutations must require local approval, post-consent scope recheck and cancellation")
 check(not re.search(r"\bClipboard\s*\.", text_source),
       "Text operation tools must not access the global clipboard")
-# Only WordCoreTools.WordSaveDocument may call Save(), and only following
-# the separate file-I/O opt-in, native approval and post-consent scope check.
-non_core_source = "\n".join((CODE_DIR / f).read_text(encoding="utf-8")
-                            for f in WORD_SOURCE if f != "WordCoreTools.cs")
+# File operations must be confined to the two reviewed classes. Existing tools
+# may neither Save/SaveAs nor run macros. All file I/O remains opt-in.
+non_file_source = "\n".join((CODE_DIR / f).read_text(encoding="utf-8")
+                            for f in WORD_SOURCE
+                            if f not in {"WordCoreTools.cs", "WordFileLifecycleTools.cs"})
 core_source = (CODE_DIR / "WordCoreTools.cs").read_text(encoding="utf-8")
-check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", non_core_source),
-      "Unexpected save or macro-run invocation in existing Word tools")
+lifecycle_source = (CODE_DIR / "WordFileLifecycleTools.cs").read_text(encoding="utf-8")
+check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", non_file_source),
+      "Unexpected direct save/SaveAs or macro-run outside reviewed file-I/O tools")
 check(len(re.findall(r"\bd\.Save\(\)", core_source)) == 1 and
       not re.search(r"\.\s*(?:SaveAs|SaveAs2|Run)\s*\(", core_source) and
-      "MSMCP_ENABLE_FILE_IO" in core_source and
-      "WordContext.Approve" in core_source and
-      "WordContext.IsWritableTarget" in core_source,
-      "Core Word save must require separate file opt-in, native consent and scope recheck")
+      all(x in core_source for x in (
+          "MSMCP_ENABLE_FILE_IO", "WordContext.Approve",
+          "WordContext.IsWritableTarget")),
+      "Core Word Save must require a separate opt-in, consent, and scope recheck")
+check(len(re.findall(r"\.SaveAs2\s*\(", lifecycle_source)) == 1 and
+      not re.search(r"\.\s*(?:SaveAs|Run)\s*\(", lifecycle_source) and
+      all(x in lifecycle_source for x in (
+          "MSMCP_ALLOWED_NEW_FILES", "MSMCP_ENABLE_FILE_IO",
+          "MSMCP_ENABLE_WRITES", "WordContext.Approve",
+          "File.Move(temporary, path, overwrite: false)",
+          "File.Copy(source, destination, overwrite: false)")),
+      "File lifecycle must use explicit creation permission and no-overwrite publication")
 check(all(name in tools for name in (
     "WordSaveDocument", "WordInsertInlinePicture",
-    "WordMergeAdjacentCells", "WordConvertTextToEquation")),
-      "A core Word document tool is missing")
+    "WordMergeAdjacentCells", "WordConvertTextToEquation",
+    "WordOpenDocument", "WordCreateDocument", "WordCloseSavedDocument",
+    "WordCopySavedDocument", "WordInspectTableSnapshot", "WordDeleteTable",
+    "WordDeleteTableRow", "WordDeleteTableColumn", "WordSplitTableCell")),
+      "A core Word editing or file workflow tool is missing")
+check("Fingerprint(contents)" in source and
+      "WordContext.IsWritableTarget" in
+          (CODE_DIR / "WordTableEssentialTools.cs").read_text(encoding="utf-8"),
+      "Destructive table edits must revalidate the snapshot and document scope")
+
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
