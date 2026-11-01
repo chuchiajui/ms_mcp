@@ -59,6 +59,8 @@ Create a separate protected and read-only test document.
       inspect whether content is hidden/revealed and whether links are preserved.
 - [ ] Link and unlink individual header/footer variants; verify that linking
       can replace independent text with previous-section content.
+- [ ] Safe field update must refuse the entire range if any field type is not
+      allowlisted; verify partial failure reporting and no automatic save.
 - [ ] Document properties must tolerate unset/unavailable built-in properties;
       do not expose password values. Verify protection type mapping.
 - [ ] WordFindText returns Word-native Range.Start and Range.End offsets; verify Unicode
@@ -162,6 +164,7 @@ For **each** write tool:
 | WordStatistics | Compare Word native words/characters/pages/lines with Word UI and Far East text |
 | WordReadDocumentProperties | Compare built-in property values to Word File > Info; handle unset properties without failing |
 | WordReadDocumentProtection | Check no-protection, comments, forms, revisions, read-only, open-password and write-reserved states |
+| WordUpdateSafeFields | Update allowlisted PAGE/DATE/metadata fields; refuse external, DDE, database, INCLUDETEXT and merge fields |
 | WordInspectTable | Read table index/range start/rows/columns/style for a rectangular and merged table |
 | WordAppendTableRow | Append blank row; verify row count +1, no content changes, decline and stale-range rejection |
 | WordAppendTableColumn | Append blank column; verify column count +1, no content changes, decline and stale-range rejection |
