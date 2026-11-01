@@ -58,10 +58,14 @@ def main():
         listing = response(2)
         tools = listing["tools"]
         normalized = {re.sub("[^a-z0-9]", "", x["name"].lower()) for x in tools}
-        required = {"officelistapplications", "officelistdocuments", "officereaddocument"}
+        required = {
+            "officelistapplications", "officelistdocuments", "officereaddocument",
+            "officesetexcelcell", "officereplacewordparagraph",
+            "officereplacepowerpointshapetext", "officeundolastedit"
+        }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 3, f"Unexpected tools exposed: {tools!r}"
+        assert len(tools) == 7, f"Unexpected tools exposed: {tools!r}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -72,7 +76,17 @@ def main():
             denied = response(3)
             assert "scope_required" in json.dumps(denied), (
                 "Document discovery was not denied without an allowlist")
-        print("PASS: MCP handshake, tool listing and fail-closed document scope")
+        # Write tools must refuse even on machines without Office when the
+        # local process has not opted into writes.
+        edit_name = next(x["name"] for x in tools
+                         if re.sub("[^a-z0-9]", "", x["name"].lower()) ==
+                         "officeundolastedit")
+        send({"jsonrpc": "2.0", "id": 4, "method": "tools/call",
+              "params": {"name": edit_name, "arguments": {}}})
+        denied_write = response(4)
+        assert "write_disabled" in json.dumps(denied_write), (
+            "Undo must fail closed with writes disabled")
+        print("PASS: MCP handshake, seven tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
