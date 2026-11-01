@@ -164,7 +164,7 @@ public static class WordFormBatchTools
                         return "[control identity, text or lock changed]";
                     return property == "title" ? (string)c.Title : (string)c.Tag;
                 }
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Set Word content control " + property,
                     $"control {controlIndex}, ID {expectedControlId}",
                     expectedValue, newValue, Read,
@@ -201,7 +201,7 @@ public static class WordFormBatchTools
                         (bool)c.LockContents : (bool)c.LockContentControl;
                     return locked ? "true" : "false";
                 }
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Set Word content control " + property,
                     $"control {controlIndex}, ID {expectedControlId}",
                     expectedLocked ? "true" : "false", newLocked ? "true" : "false",
