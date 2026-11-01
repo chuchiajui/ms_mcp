@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Repository-only Word MCP catalog consistency checks; does NOT test Microsoft Word.
+
+All operations are read-only local file checks. GitHub Actions must never run.
+"""
+from __future__ import annotations
+
+import csv
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+CODE_DIR = ROOT / "src" / "MSMCP"
+CATALOG = ROOT / "docs" / "WORD_CAPABILITY_MATRIX.csv"
+WORD_SOURCE = [
+    "WordReadTools.cs",
+    "WordAdvancedReadTools.cs",
+    "WordWriteTools.cs",
+    "WordStructureTools.cs",
+]
+errors = []
+
+def check(condition: bool, message: str) -> None:
+    if not condition:
+        errors.append(message)
+
+check(not (ROOT / ".github" / "workflows").exists(),
+      "GitHub Actions workflows are forbidden")
+rows = list(csv.DictReader(CATALOG.open(encoding="utf-8-sig", newline="")))
+check(len(rows) >= 260, "Word capability catalog unexpectedly short")
+check(len({r["ID"] for r in rows}) == len(rows), "Duplicate Word capability ID")
+check(len({r["Category"] for r in rows}) == 16, "Catalog must cover 16 Word domains")
+
+source = "\n".join((CODE_DIR / f).read_text(encoding="utf-8")
+                   for f in WORD_SOURCE)
+tools = set(re.findall(r"public static string\s+(Word\w+)\s*\(", source))
+check(len(tools) >= 40, "Word MCP tool count unexpectedly low")
+check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", source),
+      "Unexpected direct save or macro-run invocation in Word tool sources")
+check("ExportAsFixedFormat" in source, "PDF export API missing")
+check("WordContext.Write" in source, "Write entrypoint missing")
+check("WordContext.Read" in source, "Read entrypoint missing")
+
+mapped = {r["MCP tool"] for r in rows if r["MCP tool"]}
+for name in sorted(mapped - tools):
+    errors.append("Catalog maps to non-existent Word tool: " + name)
+for row in rows:
+    check(row["MSMCP status"] in {
+        "not_implemented", "code_present_unverified",
+        "locally_verified", "release_verified", "unsupported"},
+        "Unknown catalog status at " + row["ID"])
+    if row["MSMCP status"] == "code_present_unverified":
+        check(bool(row["MCP tool"]), "Source-mapped row has no tool: " + row["ID"])
+    if row["MSMCP status"] in {"locally_verified", "release_verified"}:
+        errors.append("Verified status has no attached Windows/Word acceptance proof: " + row["ID"])
+
+context = (CODE_DIR / "WordContext.cs").read_text(encoding="utf-8")
+check("DocumentAccessPolicy.IsAllowed" in context, "Word path scope gate missing")
+check("MSMCP_ENABLE_WRITES" in context, "Word write opt-in gate missing")
+check("MessageBoxDefaultButton.Button2" in context, "Local confirmation must default to No")
+check("ct.ThrowIfCancellationRequested()" in context, "Cancellation gate missing")
+check("edit_conflict" in context, "Conflict detection missing")
+check("verification_failed" in context, "Read-after-write verification missing")
+check("OfficeCom.RunInSta" in context, "COM calls must be serialized")
+
+if errors:
+    for error in errors:
+        print("FAIL:", error, file=sys.stderr)
+    raise SystemExit(1)
+
+impl = sum(r["MSMCP status"] == "code_present_unverified" for r in rows)
+print(f"PASS: {len(rows)} catalog entries / 16 domains, "
+      f"{impl} code-present (UNVERIFIED), {len(tools)} Word tool methods.")
+print("This is a source audit only. Compile and real Word tests remain required.")
