@@ -116,10 +116,14 @@ public static class WordStyleTools
                         default: throw new ArgumentException("Unsupported style font property.");
                     }
                 }
+                string canonicalNext = property == "Size"
+                    ? double.Parse(newValue, CultureInfo.InvariantCulture)
+                        .ToString("0.##", CultureInfo.InvariantCulture)
+                    : newValue;
                 return WordContext.Apply(ct, doc, expectedDocumentName, (string)doc.FullName,
                     "Update custom Word style font " + property,
                     $"style {styleName} (affects all text using it)", expectedValue,
-                    newValue, Read, Write);
+                    canonicalNext, Read, Write);
             }
             finally { OfficeCom.Release(font); OfficeCom.Release(selected); }
         });
