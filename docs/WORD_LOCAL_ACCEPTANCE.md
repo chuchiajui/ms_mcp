@@ -63,6 +63,8 @@ Create a separate protected and read-only test document.
       allowlisted field at the requested before/after position.
 - [ ] Safe field update must refuse the entire range if any field type is not
       allowlisted; verify partial failure reporting and no automatic save.
+- [ ] Unlink a field with exact type/code/result/range; verify field count -1 and
+      unchanged visible result; refuse while Track Changes is enabled.
 - [ ] Document properties must tolerate unset/unavailable built-in properties;
       do not expose password values. Verify protection type mapping.
 - [ ] WordFindText returns Word-native Range.Start and Range.End offsets; verify Unicode
@@ -168,6 +170,7 @@ For **each** write tool:
 | WordReadDocumentProtection | Check no-protection, comments, forms, revisions, read-only, open-password and write-reserved states |
 | WordInsertSafeField | Insert allowlisted PAGE/DATE/metadata fields before/after exact body anchor; reject unsafe field kinds |
 | WordUpdateSafeFields | Update allowlisted PAGE/DATE/metadata fields; refuse external, DDE, database, INCLUDETEXT and merge fields |
+| WordUnlinkField | Convert exact selected field to its current result; refuse when Track Changes is enabled |
 | WordInspectTable | Read table index/range start/rows/columns/style for a rectangular and merged table |
 | WordAppendTableRow | Append blank row; verify row count +1, no content changes, decline and stale-range rejection |
 | WordAppendTableColumn | Append blank column; verify column count +1, no content changes, decline and stale-range rejection |
