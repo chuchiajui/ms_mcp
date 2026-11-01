@@ -22,6 +22,7 @@ WORD_SOURCE = [
     "WordTableStructureTools.cs",
     "WordShapeTools.cs",
     "WordStyleTools.cs",
+    "WordTableStructureTools.cs",
 ]
 errors = []
 
@@ -45,6 +46,8 @@ check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", source),
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
+check("WordSetTableRowHeight" in source and "WordSetTableColumnWidth" in source and
+      "WordSetFirstRowRepeatHeader" in source, "Word table dimension tools missing")
 check("WordCreateParagraphStyle" in source and "WordSetCustomParagraphStyleFont" in source,
       "Word custom style editing tools missing")
 check("WordResizeInlineShapeWidth" in source and "WordSetFloatingShapeAltText" in source,
