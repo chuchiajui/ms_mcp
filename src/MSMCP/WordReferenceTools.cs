@@ -1,0 +1,186 @@
+using System.ComponentModel;
+using System.Text.Json;
+using ModelContextProtocol.Server;
+
+namespace MSMCP;
+
+/// <summary>
+/// Explicit Word reference operations grounded in Microsoft's Word COM object
+/// model. All insertion/deletion operations require a saved allowlisted .docx,
+/// opt-in writes and local Windows confirmation. Nothing is auto-saved.
+/// </summary>
+[McpServerToolType]
+public static class WordReferenceTools
+{
+    private static string Json(object item) => JsonSerializer.Serialize(item);
+
+    [McpServerTool, Description("Read Word's native word, character (with and without spaces), line, page and Far East character statistics. May trigger repagination.")]
+    public static string WordStatistics(int documentIndex, string expectedDocumentName) =>
+        WordContext.Read(documentIndex, expectedDocumentName, d =>
+            Json(new {
+                words = (int)d.ComputeStatistics(0),
+                lines = (int)d.ComputeStatistics(1),
+                pages = (int)d.ComputeStatistics(2),
+                characters = (int)d.ComputeStatistics(3),
+                charactersWithSpaces = (int)d.ComputeStatistics(5),
+                farEastCharacters = (int)d.ComputeStatistics(6),
+                note = "Statistics may differ from other applications and change when Word repaginates."
+            }));
+
+    [McpServerTool, Description("Insert an automatically numbered footnote at an exact Word text offset. Requires original text, existing count and native Windows confirmation.")]
+    public static string WordInsertFootnote(int documentIndex, string expectedDocumentName,
+        int start, string expectedText, string footnoteText, int expectedFootnoteCount) =>
+        InsertNote(documentIndex, expectedDocumentName, "footnote",
+            start, expectedText, footnoteText, expectedFootnoteCount);
+
+    [McpServerTool, Description("Insert an automatically numbered endnote at an exact Word text offset. Requires original text, existing count and native Windows confirmation.")]
+    public static string WordInsertEndnote(int documentIndex, string expectedDocumentName,
+        int start, string expectedText, string endnoteText, int expectedEndnoteCount) =>
+        InsertNote(documentIndex, expectedDocumentName, "endnote",
+            start, expectedText, endnoteText, expectedEndnoteCount);
+
+    private static string InsertNote(int documentIndex, string name, string kind,
+        int start, string expectedText, string noteText, int expectedCount) =>
+        WordContext.Write(documentIndex, name, (ct, d) =>
+        {
+            if (start < 0 || expectedText is null || expectedText.Length > 2000 ||
+                string.IsNullOrWhiteSpace(noteText) || noteText.Length > 3000 ||
+                noteText.Contains('\a') || expectedCount < 0)
+                return WordContext.Error("invalid_note", "Invalid anchor, note text or count.");
+            object? content = null, anchor = null, note = null;
+            try
+            {
+                content = d.Content;
+                int docEnd = (int)((dynamic)content).End;
+                if (start + expectedText.Length >= docEnd)
+                    return WordContext.Error("invalid_range", "Footnote anchor extends beyond document text.");
+                anchor = d.Range(start, start + expectedText.Length);
+                dynamic a = anchor;
+                dynamic collection = kind == "footnote" ? d.Footnotes : d.Endnotes;
+                try
+                {
+                    if ((string)a.Text != expectedText || (int)collection.Count != expectedCount)
+                        return WordContext.Error("edit_conflict", "Word note anchor or count changed.");
+                    string initialPath = (string)d.FullName;
+                    if (!WordContext.Approve("Insert " + kind, $"offset {start}",
+                        expectedText + $" | {expectedCount} existing notes", noteText))
+                        return WordContext.Error("cancelled", "User declined note insertion.");
+                    ct.ThrowIfCancellationRequested();
+                    if (!WordContext.IsWritableTarget(d, name, initialPath) ||
+                        (string)a.Text != expectedText || (int)collection.Count != expectedCount)
+                        return WordContext.Error("edit_conflict", "Document target or anchor changed during confirmation.");
+                    // Word Footnotes/Endnotes.Add(Range, Reference, Text).
+                    note = collection.Add(anchor, Type.Missing, noteText);
+                    int observed = (int)collection.Count;
+                    return Json(new { status = observed == expectedCount + 1 ? "applied" : "verify_manually",
+                        kind, count = observed, saved = false, automaticRollback = false });
+                }
+                finally { OfficeCom.Release(collection); }
+            }
+            finally
+            {
+                OfficeCom.Release(note); OfficeCom.Release(anchor); OfficeCom.Release(content);
+            }
+        });
+
+    [McpServerTool, Description("Attach an HTTPS hyperlink to an existing exact Word text range. Refuses file, mailto and script URLs; approval required.")]
+    public static string WordInsertHttpsHyperlink(int documentIndex, string expectedDocumentName,
+        int start, string expectedText, string url, int expectedHyperlinkCount) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (start < 0 || string.IsNullOrEmpty(expectedText) || expectedText.Length > 2000 ||
+                expectedHyperlinkCount < 0 || !Uri.TryCreate(url, UriKind.Absolute, out Uri? parsed) ||
+                parsed.Scheme != Uri.UriSchemeHttps || parsed.UserInfo.Length > 0 ||
+                url.Length > 2000 || url.Any(char.IsControl))
+                return WordContext.Error("invalid_hyperlink", "Only an HTTPS URL without embedded credentials is allowed.");
+            object? content = null, anchor = null, link = null;
+            try
+            {
+                content = d.Content;
+                if (start + expectedText.Length >= (int)((dynamic)content).End)
+                    return WordContext.Error("invalid_range", "Hyperlink anchor exceeds Word content.");
+                anchor = d.Range(start, start + expectedText.Length);
+                dynamic r = anchor;
+                if ((string)r.Text != expectedText || (int)d.Hyperlinks.Count != expectedHyperlinkCount)
+                    return WordContext.Error("edit_conflict", "Hyperlink text/count changed.");
+                string initialPath = (string)d.FullName;
+                if (!WordContext.Approve("Insert HTTPS hyperlink", $"offset {start}",
+                    expectedText, parsed.AbsoluteUri))
+                    return WordContext.Error("cancelled", "User declined hyperlink creation.");
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, initialPath) ||
+                    (string)r.Text != expectedText || (int)d.Hyperlinks.Count != expectedHyperlinkCount)
+                    return WordContext.Error("edit_conflict", "Word content changed during confirmation.");
+                link = d.Hyperlinks.Add(anchor, parsed.AbsoluteUri);
+                int count = (int)d.Hyperlinks.Count;
+                return Json(new { status = count == expectedHyperlinkCount + 1 ? "applied" : "verify_manually",
+                    count, saved = false, automaticRollback = false });
+            }
+            finally { OfficeCom.Release(link); OfficeCom.Release(anchor); OfficeCom.Release(content); }
+        });
+
+    [McpServerTool, Description("Delete one named Word bookmark without deleting its contents. Checks bookmark range and exact text before local approval.")]
+    public static string WordDeleteBookmark(int documentIndex, string expectedDocumentName,
+        string bookmarkName, int expectedStart, string expectedText) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (string.IsNullOrWhiteSpace(bookmarkName) || expectedStart < 0 ||
+                expectedText is null || expectedText.Length > 5000)
+                return WordContext.Error("invalid_bookmark", "Invalid bookmark parameters.");
+            if (!(bool)d.Bookmarks.Exists(bookmarkName))
+                return WordContext.Error("missing_bookmark", "Bookmark does not exist.");
+            object? bookmark = null, anchor = null;
+            try
+            {
+                bookmark = d.Bookmarks.Item(bookmarkName);
+                dynamic b = bookmark;
+                anchor = b.Range;
+                dynamic r = anchor;
+                if ((int)r.Start != expectedStart || (string)r.Text != expectedText)
+                    return WordContext.Error("edit_conflict", "Bookmark range/text changed.");
+                string initialPath = (string)d.FullName;
+                if (!WordContext.Approve("Delete Word bookmark", bookmarkName,
+                    expectedText, "Remove bookmark marker; preserve document text"))
+                    return WordContext.Error("cancelled", "User declined bookmark removal.");
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, initialPath) ||
+                    !(bool)d.Bookmarks.Exists(bookmarkName) ||
+                    (int)r.Start != expectedStart || (string)r.Text != expectedText)
+                    return WordContext.Error("edit_conflict", "Bookmark target changed during confirmation.");
+                b.Delete();
+                return Json(new { status = !(bool)d.Bookmarks.Exists(bookmarkName) ? "applied" : "verify_manually",
+                    bookmarkName, saved = false });
+            }
+            finally { OfficeCom.Release(anchor); OfficeCom.Release(bookmark); }
+        });
+
+    [McpServerTool, Description("Insert a Word table of contents at the document start using built-in heading styles (levels 1–3), after a native Windows confirmation. No automatic rollback.")]
+    public static string WordInsertTocAtStart(int documentIndex, string expectedDocumentName,
+        int expectedTocCount) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (expectedTocCount < 0 || expectedTocCount > 100)
+                return WordContext.Error("invalid_toc", "Expected table-of-contents count is invalid.");
+            if ((int)d.TablesOfContents.Count != expectedTocCount)
+                return WordContext.Error("edit_conflict", "Existing TOC count changed.");
+            object? position = null, toc = null;
+            try
+            {
+                position = d.Range(0, 0);
+                string initialPath = (string)d.FullName;
+                if (!WordContext.Approve("Insert Word table of contents", "document start",
+                    $"{expectedTocCount} existing TOC objects",
+                    "Insert headings levels 1–3 TOC (may repaginate the document)"))
+                    return WordContext.Error("cancelled", "User declined TOC insertion.");
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, initialPath) ||
+                    (int)d.TablesOfContents.Count != expectedTocCount)
+                    return WordContext.Error("edit_conflict", "TOC target changed during confirmation.");
+                toc = d.TablesOfContents.Add(position, true, 1, 3);
+                int count = (int)d.TablesOfContents.Count;
+                return Json(new { status = count == expectedTocCount + 1 ? "applied" : "verify_manually",
+                    count, saved = false, automaticRollback = false });
+            }
+            finally { OfficeCom.Release(toc); OfficeCom.Release(position); }
+        });
+}
