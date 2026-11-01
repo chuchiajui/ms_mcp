@@ -47,7 +47,7 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **60 Word-specific tool definitions** beyond the
+The Word extension contains **65 Word-specific tool definitions** beyond the
 seven pre-existing Office tools. They include structured reads and limited,
 individually approved edits in many Word domains.
 
@@ -61,8 +61,10 @@ individually approved edits in many Word domains.
   inline image alternative text, content controls, proofing language and zoom.
 - Word-native Find with actual range offsets; reference tools for Word statistics,
   footnotes, endnotes, HTTPS hyperlinks, removing bookmarks and inserting TOC.
-- Rectangular-table geometry inspection, appending one row/column and applying an
-  existing table style; merged/nonrectangular tables are rejected by the append tools.
+- Rectangular-table geometry inspection, appending one row/column, setting row
+  minimum height and column width, toggling the first-row repeat-header flag, and
+  applying an existing table style; merged/nonrectangular tables are rejected by
+  structural dimension operations.
 - Inspect existing inline/floating shape geometry, edit floating-shape alt text,
   and adjust an inline shape's width with aspect-ratio lock.
 - Create custom paragraph styles and modify a limited subset of their font
@@ -73,8 +75,8 @@ individually approved edits in many Word domains.
   local directory; existing output files are rejected.
 
 **These are source implementations, not validated Office functionality.**
-There are [276 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 93 have source mappings and 183 remain not implemented.
+There are [278 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
+across 16 domains; 103 have source mappings and 175 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
