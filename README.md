@@ -62,7 +62,7 @@ individually approved edits in many Word domains.
 - Word-native Find with actual range offsets; reference tools for Word statistics,
   footnotes, endnotes, HTTPS hyperlinks, removing bookmarks and inserting TOC.
 - Rectangular-table geometry inspection, appending one row/column, setting row
-  minimum height and column width, toggling the first-row repeat-header flag,
+  row height (preserving the current HeightRule) and column width, toggling the first-row repeat-header flag,
   applying an existing table style, and setting AutoFit to fixed/content/window;
   merged/nonrectangular tables are rejected by structural dimension operations.
 - Inspect existing inline/floating shape geometry, edit floating-shape alt text,
