@@ -1,0 +1,123 @@
+using System.Text.Json;
+using System.Windows.Forms;
+
+namespace MSMCP;
+
+/// <summary>
+/// All Word calls use the same serialized Office COM STA as existing Office
+/// tools. No Office process, file or window is created by this class.
+/// </summary>
+internal static class WordContext
+{
+    public static string Read(int documentIndex, string expectedName, Func<dynamic, string> operation) =>
+        Invoke(documentIndex, expectedName, false, (_, document) => operation(document));
+
+    public static string Write(int documentIndex, string expectedName,
+        Func<CancellationToken, dynamic, string> operation) =>
+        Invoke(documentIndex, expectedName, true, operation);
+
+    private static string Invoke(int index, string name, bool write,
+        Func<CancellationToken, dynamic, string> operation)
+    {
+        if (index is < 1 or > 100 || string.IsNullOrWhiteSpace(name))
+            return Error("invalid_target", "Use a 1-based document index (1–100) and its exact name.");
+        if (!DocumentAccessPolicy.HasAllowlist)
+            return Error("scope_required", "Configure MSMCP_ALLOWED_FILES before accessing Word documents.");
+        if (write && !WriteEnabled())
+            return Error("write_disabled", "Editing is disabled unless MSMCP_ENABLE_WRITES=1.");
+        try
+        {
+            return OfficeCom.RunInSta(ct =>
+            {
+                object? application = OfficeCom.Attach("Word.Application");
+                if (application is null) return Error("not_running", "Word is not accessible in this Windows desktop session.");
+                object? document = null;
+                try
+                {
+                    dynamic app = application;
+                    if (index > (int)app.Documents.Count)
+                        return Error("stale_index", "Word document index no longer exists.");
+                    document = app.Documents.Item(index);
+                    dynamic doc = document;
+                    if (!string.Equals((string)doc.Name, name, StringComparison.Ordinal))
+                        return Error("stale_document", "Word document name changed; list again.");
+                    if (!DocumentAccessPolicy.IsAllowed((string)doc.FullName))
+                        return Error("document_not_allowed", "This document is not in MSMCP_ALLOWED_FILES.");
+                    if (write && ((bool)doc.ReadOnly || (int)doc.ProtectionType != -1))
+                        return Error("document_protected", "Word document is read-only or protected.");
+                    return operation(ct, doc);
+                }
+                finally
+                {
+                    OfficeCom.Release(document);
+                    OfficeCom.Release(application);
+                }
+            }, TimeSpan.FromSeconds(write ? 90 : 20));
+        }
+        catch (TimeoutException)
+        {
+            return Error("timeout", "Word did not respond. A COM request may still be active; inspect Word before retrying.");
+        }
+        catch (OperationCanceledException)
+        {
+            return Error("cancelled", "The operation expired before applying a change.");
+        }
+        catch (Exception ex) when (ex is ArgumentException or ArgumentOutOfRangeException)
+        {
+            return Error("invalid_selection", "Invalid document object or parameter.");
+        }
+        catch (Exception)
+        {
+            return Error("word_operation_failed", "Word could not complete this operation. Inspect the document manually.");
+        }
+    }
+
+    internal static bool WriteEnabled() =>
+        Environment.GetEnvironmentVariable("MSMCP_ENABLE_WRITES") == "1";
+
+    internal static bool Approve(string action, string target, string before, string after)
+    {
+        string summary =
+            "MSMCP requests permission to modify an OPEN Word document.\n\n" +
+            "Action: " + Short(action, 100) + "\n" +
+            "Target: " + Short(target, 250) + "\n\n" +
+            "Before:\n" + Short(before, 900) + "\n\nAfter:\n" +
+            Short(after, 900) + "\n\n" +
+            "No automatic Save/SaveAs is performed. Confirm this change?";
+        return MessageBox.Show(summary, "MSMCP – Approve Word change",
+            MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+            MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+    }
+
+    internal static string Apply(CancellationToken ct, string action, string target,
+        string expected, string next, Func<string> read, Action write)
+    {
+        if (expected.Length > 20000 || next.Length > 20000)
+            return Error("too_large", "This single operation is limited to 20,000 characters.");
+        string before = read();
+        if (!string.Equals(before, expected, StringComparison.Ordinal))
+            return Error("edit_conflict", "Current Word content/setting differs from expected value.");
+        if (before == next)
+            return JsonSerializer.Serialize(new { status = "unchanged", saved = false });
+        if (!Approve(action, target, before, next))
+            return Error("cancelled", "User declined the local Windows confirmation.");
+        ct.ThrowIfCancellationRequested();
+        if (read() != expected)
+            return Error("edit_conflict", "Word changed during confirmation; nothing was written.");
+        write();
+        string observed = read();
+        if (observed != next)
+            return Error("verification_failed", "Read-back did not match. Inspect Word; automatic rollback is not guaranteed.");
+        return JsonSerializer.Serialize(new { status = "applied", saved = false, verified = true,
+            undo = "Use Word's own Undo immediately if necessary. No durable MSMCP rollback record for this tool." });
+    }
+
+    internal static string Error(string code, string message) =>
+        JsonSerializer.Serialize(new { error = new { code, message } });
+
+    internal static string Short(string? text, int max) =>
+        (text ?? "").Length <= max ? text ?? "" : text![..max] + "…";
+
+    internal static string CleanText(string? text, int max = 2000) =>
+        Short((text ?? "").TrimEnd('\r', '\a'), max);
+}
