@@ -12,6 +12,15 @@
 - [ ] Confirm entire Git **history** contains no secrets/personal files before public visibility.
 - [ ] Disable GitHub Actions at repository Settings → Actions → General.
 
+## Word feature expansion gate
+
+- [ ] Execute docs/WORD_LOCAL_ACCEPTANCE.md with actual desktop Word.
+- [ ] Review docs/WORD_CAPABILITY_MATRIX.csv and link test evidence to each verified capability.
+- [ ] Resolve the 196 not_implemented Word items or explicitly narrow the announced
+      v1.0 scope. Do not advertise complete Word parity.
+- [ ] Inspect export PDF privacy, graphics, tracked changes and rich-text preservation.
+- [ ] No GitHub Actions used.
+
 ## Release-quality criteria
 
 - [ ] Execute scripts/verify.ps1 successfully on Windows with .NET 10 SDK.
