@@ -59,7 +59,7 @@ public static class WordViewLayoutTools
                     WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
                         ? Convert.ToString((int)f.ReadingOrder, CultureInfo.InvariantCulture) ?? ""
                         : "[paragraph changed]";
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Set paragraph reading direction", $"paragraph {paragraphIndex}",
                     expectedReadingOrder.ToString(CultureInfo.InvariantCulture),
                     newReadingOrder.ToString(CultureInfo.InvariantCulture), Read,
@@ -92,7 +92,7 @@ public static class WordViewLayoutTools
                     (string)r.Text == expectedText
                     ? Convert.ToString((int)r.LanguageID, CultureInfo.InvariantCulture) ?? ""
                     : "[range changed]";
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Set range proofing language", $"characters {start}–{end}",
                     expectedLanguageId.ToString(CultureInfo.InvariantCulture),
                     newLanguageId.ToString(CultureInfo.InvariantCulture), Read,
@@ -117,7 +117,7 @@ public static class WordViewLayoutTools
                 setup = ((dynamic)section).PageSetup;
                 dynamic p = setup;
                 string Read() => Number(Convert.ToDouble(p.Gutter, CultureInfo.InvariantCulture));
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Set Word binding gutter", $"section {sectionIndex}",
                     Number(expectedGutterPt), Number(newGutterPt), Read,
                     () => p.Gutter = (float)newGutterPt);
@@ -272,7 +272,7 @@ public static class WordViewLayoutTools
                 }
                 int normalizedExpected = expectedType == 5 &&
                     (int)d.Subdocuments.Count == 0 ? 2 : expectedType;
-                return WordContext.Apply(ct, d, name, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, name, (string)d.FullName,
                     "Change Word window view", $"document window {initialHandle}: {displayName}",
                     normalizedExpected.ToString(CultureInfo.InvariantCulture),
                     nextType.ToString(CultureInfo.InvariantCulture), Read,
@@ -300,7 +300,7 @@ public static class WordViewLayoutTools
                     bool current = property == "ShowAll" ? (bool)v.ShowAll : (bool)v.ShowFieldCodes;
                     return current ? "True" : "False";
                 }
-                return WordContext.Apply(ct, d, name, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, name, (string)d.FullName,
                     "Change Word window display option", $"document window {initialHandle}: {property}",
                     expected ? "True" : "False", next ? "True" : "False", Read,
                     () =>
