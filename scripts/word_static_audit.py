@@ -349,7 +349,7 @@ check(all(x in inspection_source for x in (
     "SynonymInfo(", "f.Result = newResult", "t.Default = newDefault")),
       "Word diagnostic and legacy text tools must use native COM operations")
 check(all(name in tools for name in (
-    "WordSetListLevelIndents", "WordSetNavigationPane",
+    "WordInspectListLevelIndents", "WordSetListLevelIndents", "WordSetNavigationPane",
     "WordReplaceEquationExpression")),
       "List/navigation/equation tools missing from registered Word surface")
 list_nav_source = (CODE_DIR / "WordListNavigationEssentials.cs").read_text(encoding="utf-8")
