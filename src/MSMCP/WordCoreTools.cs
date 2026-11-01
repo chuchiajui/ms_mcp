@@ -272,7 +272,7 @@ public static class WordCoreTools
             }
         });
 
-    private static bool ApprovedImagePath(string? path, out string fullPath)
+    internal static bool ApprovedImagePath(string? path, out string fullPath)
     {
         fullPath = "";
         if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path) ||
@@ -302,7 +302,7 @@ public static class WordCoreTools
         catch { return false; }
     }
 
-    private static string? ImageHash(string path)
+    internal static string? ImageHash(string path)
     {
         try
         {
