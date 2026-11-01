@@ -1,9 +1,9 @@
 # Word capability coverage — source-grounded development matrix
 
-Source-of-truth catalog: [WORD_CAPABILITY_MATRIX.csv](WORD_CAPABILITY_MATRIX.csv) (272 fine-grained capability records, in 16 product domains).
+Source-of-truth catalog: [WORD_CAPABILITY_MATRIX.csv](WORD_CAPABILITY_MATRIX.csv) (276 fine-grained capability records, in 16 product domains).
 
-- **83** rows have an MSMCP implementation **in source only**, not Windows/Word verified.
-- **189** rows are not yet implemented.
+- **91** rows have an MSMCP implementation **in source only**, not Windows/Word verified.
+- **185** rows are not yet implemented.
 - The first 3 document-discovery / preview tools are shared Office functions and are not separately counted as Word-only features.
 - This is a **curated implementation backlog**, not a verbatim transcription of every Excel row in Microsoft's command-ID workbook.
 - Word Fluent UI command IDs identify controls, **not guarantees of equivalent public COM automation**.
