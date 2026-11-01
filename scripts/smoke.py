@@ -159,11 +159,13 @@ def main():
             "wordsetcustomstylebase",
             "wordcontinuepreviouslist",
             "wordconfiguresectionlinenumbering", "wordreadabilitystatistics",
-            "wordreplaceinlinepicture"
+            "wordreplaceinlinepicture",
+            "worddeletecustomstyle", "wordsetsectioncolumnlayout",
+            "wordsetsectionpageborder", "wordcompareopendocuments"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 188, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 192, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -258,6 +260,21 @@ def main():
                 "expectedWidthPt": 100.0, "expectedHeightPt": 80.0,
                 "expectedAltText": "", "newAltText": "",
                 "newImagePath": "C:\\MSMCP-Test\\fake.png"
+            }),
+            (16, "worddeletecustomstyle", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "styleName": "MyStyle", "expectedStyleType": 1,
+                "expectedStyleCount": 100
+            }),
+            (17, "wordsetsectionpageborder", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "sectionIndex": 1, "side": "top",
+                "expectedLineStyle": 0, "newLineStyle": 1
+            }),
+            (18, "wordcompareopendocuments", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "revisedDocumentIndex": 2,
+                "expectedRevisedDocumentName": "another.docx"
             })
         ):
             chosen_name = next(x["name"] for x in tools
@@ -268,7 +285,7 @@ def main():
             denied = response(ident)
             assert "write_disabled" in json.dumps(denied), (
                 normalized_name + " must refuse without local write opt-in")
-        print("PASS: MCP handshake, 188 tools, read and write default-deny")
+        print("PASS: MCP handshake, 192 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
