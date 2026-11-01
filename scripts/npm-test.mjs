@@ -53,6 +53,7 @@ if (sourceOnly) {
   ]) invoke(cmd, [...p, script]);
   console.log('\nStatic source checks passed. NO .NET compile, MCP handshake or Word test was run.');
 } else {
+  python(); // Do not silently skip MCP protocol smoke if Python is missing.
   invoke('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass',
     '-File', resolve(root, 'scripts/verify.ps1')]);
   console.log('\nLocal build/protocol checks passed. Live Office acceptance is STILL required.');
