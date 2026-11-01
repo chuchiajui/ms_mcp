@@ -94,6 +94,9 @@ For **each** write tool:
 - [ ] Verify tab-stop alignment and leader enums in Word's ruler and dialog.
       Duplicate positions and stale paragraph ranges must be rejected.
 - [ ] Verify paragraph shading preserves text and unrelated borders/formatting.
+- [ ] Verify cell shading does not alter cell text, borders, neighboring cells or
+      the table's row/column geometry; reject merged cells where Word can't map
+      the requested cell coordinates consistently.
 
 ### Tool-specific Word checks
 
@@ -142,6 +145,8 @@ For **each** write tool:
 | WordListParagraphTabStops | Enumerate exact position/alignment/leader in points |
 | WordAddParagraphTabStop | Add a single unique position with old count and exact paragraph-range checks |
 | WordSetParagraphShadingColor | Change WdColor background, verify old and new values in Word UI |
+| WordInspectTableCellFormatting | Verify cell visible text, table range, cell range and WdColor |
+| WordSetTableCellShadingColor | Change only selected cell shading; reject changed table/cell range or text |
 
 ## Publication / completion gates
 
