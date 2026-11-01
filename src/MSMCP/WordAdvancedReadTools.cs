@@ -91,7 +91,7 @@ public static class WordAdvancedReadTools
         {
             if (paragraphIndex < 1 || paragraphIndex > (int)d.Paragraphs.Count)
                 return WordContext.Error("invalid_index", "Invalid paragraph index.");
-            object? para = null, span = null, font = null, fmt = null, list = null, style = null;
+            object? para = null, span = null, font = null, fmt = null, list = null, style = null, shading = null;
             try
             {
                 para = d.Paragraphs.Item(paragraphIndex);
@@ -103,6 +103,8 @@ public static class WordAdvancedReadTools
                 list = r.ListFormat;
                 style = r.Style;
                 dynamic f = font, pf = fmt, lf = list, st = style;
+                shading = pf.Shading;
+                dynamic sh = shading;
                 return Json(new {
                     paragraphIndex, text = WordContext.CleanText((string)r.Text, 3000),
                     start = (int)r.Start, end = (int)r.End,
@@ -119,12 +121,14 @@ public static class WordAdvancedReadTools
                         keepTogether = (int)pf.KeepTogether,
                         pageBreakBefore = (int)pf.PageBreakBefore,
                         widowControl = (int)pf.WidowControl,
-                        outlineLevel = (int)pf.OutlineLevel },
+                        outlineLevel = (int)pf.OutlineLevel,
+                        shadingColor = (int)sh.BackgroundPatternColor },
                     list = new { type = (int)lf.ListType, level = (int)lf.ListLevelNumber }
                 });
             }
             finally {
-                OfficeCom.Release(style); OfficeCom.Release(list); OfficeCom.Release(fmt);
+                OfficeCom.Release(shading); OfficeCom.Release(style);
+                OfficeCom.Release(list); OfficeCom.Release(fmt);
                 OfficeCom.Release(font); OfficeCom.Release(span); OfficeCom.Release(para);
             }
         });
