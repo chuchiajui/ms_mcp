@@ -13,17 +13,20 @@ It is not affiliated with or endorsed by Microsoft.
 - [x] Preview text from one explicitly selected document
 - [x] Require the expected name when reading a document, to detect a changed index
 - [x] Bound text, sheet, slide and paragraph previews
+- [x] Default-deny document content: allow only locally saved file paths explicitly listed in MSMCP_ALLOWED_FILES
+- [x] Local policy assertions (not yet executed in Windows environment)
 - [x] Serialize Office operations on STA with a timeout
 - [x] No write, Save, macro, UI automation or arbitrary command execution tools
 - [x] Local-only verification instructions; no GitHub Actions
 - [ ] Restore and compile on Windows with .NET 10
+- [ ] Execute local allowlist policy tests
 - [ ] Verify MCP initialize, tools/list and tool calls locally
 - [ ] Validate behavior in real Word, Excel and PowerPoint
 - [ ] Check error behavior for an unresponsive or elevated Office instance
 
 ### v0.2 — safety foundations before any write tools
 
-- Explicit file and window scope / allowlist
+- Stronger file identity and explicit window scope (v0.1 has absolute-path allowlist)
 - Per-operation authorization and a user-visible change preview
 - Backup, rollback, idempotency and integrity checks
 - Object identity stronger than document index plus name
@@ -57,4 +60,6 @@ Use local developer-run build, test and validation scripts. Review and merge are
 - Data exposed by MCP tools is sent to the configured MCP client; do not connect
   this server to an untrusted client or read confidential documents inadvertently.
 - Output is a bounded preview, not a lossless document export.
+- Unsaved documents, cloud-backed URLs and files not explicitly allowlisted are deliberately inaccessible.
+- MSMCP_ALLOWED_FILES uses | as delimiter, which is not permitted within a Windows local file name.
 - No claim of successful local compilation or Windows/Office integration testing yet.
