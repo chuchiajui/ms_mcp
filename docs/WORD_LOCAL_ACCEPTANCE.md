@@ -69,6 +69,11 @@ still applies; do not infer that other tools persist changes.
 - [ ] `WordCopySavedDocument`: refuse a source with unsaved edits, a new
       target outside the exact allowlists, or existing target. Accept a copy;
       verify identical disk bytes. Original must stay open and unchanged.
+- [ ] `WordSaveAsNewDocx`: use a disposable open document with unsaved edits.
+      Decline once (no output); approve and verify the new file contains the
+      edits while the old file remains unchanged. Reject existing destination.
+      Test failure after temporary SaveAs2, destination race, and failure to
+      reopen; manually recover any temp file before retrying.
 - [ ] `WordInspectTableSnapshot`: record exact range, rows, columns,
       and SHA-256. Change cell text after inspection and verify destructive
       operations reject stale fingerprints.
