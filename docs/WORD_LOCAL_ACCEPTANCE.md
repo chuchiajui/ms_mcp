@@ -272,6 +272,19 @@ method names and per-feature acceptance cases.
 
 All cases remain unverified until native desktop Word tests are recorded.
 
+## Word document diagnostics and alternative text (7 new tools)
+
+- [ ] WordAuditInlinePictureAltText: test missing versus populated alt text, paged images, and linked/unsupported shape types. A missing alt-text report is NOT a full accessibility check.
+- [ ] WordSetInlinePictureAltText: test exact index/range/type/previous text; verify refusal after moving or replacing an image, and native decline leaves it unchanged.
+- [ ] WordAuditFloatingShapeAltText: distinguish decorative drawings from meaningful figures, check page limits and shape anchors.
+- [ ] WordSetFloatingShapeAltText: verify exact name, anchor and old text; reject stale targets and protected documents.
+- [ ] WordInspectDocumentNormalStyle: verify localized Normal name and current font/size in Word. Inspection must not mutate the Normal style.
+- [ ] WordInspectMailMergeConfiguration: inspect an unconnected document and a saved mail-merge main document; verify that no source connection or merge execution is initiated.
+- [ ] WordInspectContentControlValidity: report lock and XML mapping states. Do not interpret the results as XML schema validation.
+- [ ] All two new alt-text mutations require MSMCP_ENABLE_WRITES=1 and explicit native approval; no implicit disk save.
+
+These remain unverified until actual Windows Word integration tests.
+
 ## Fixture A — document.docx
 
 Prepare a file manually in Word with:
