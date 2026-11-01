@@ -4,8 +4,8 @@
 
 - Added 280-row, 16-domain Word capability coverage matrix with official source references.
 - Added built-in document property and protection/write-state read tools.
-- Added 90 source-only Word tools for structured document inspection and consent-gated edits.
-- Added safe update for allowlisted built-in Word fields; external/database/DDE/mail-merge fields are refused.
+- Added 91 source-only Word tools for structured document inspection and consent-gated edits.
+- Added allowlisted built-in field insertion and safe field updates; external/database/DDE/mail-merge fields are refused.
 - Added ten advanced character-formatting tools: highlight, strike/double-strike,
   superscript/subscript, character spacing, scaling, small caps, all caps and
   East Asian font family; exact range and expected-value checks are required.
