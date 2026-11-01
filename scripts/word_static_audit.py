@@ -146,7 +146,7 @@ check(len(re.findall(r"\bd\.Save\(\)", core_source)) == 1 and
           "MSMCP_ENABLE_FILE_IO", "WordContext.Approve",
           "WordContext.IsWritableTarget")),
       "Core Word Save must require a separate opt-in, consent, and scope recheck")
-check(len(re.findall(r"\.SaveAs2\s*\(", lifecycle_source)) == 1 and
+check(len(re.findall(r"\.SaveAs2\s*\(", lifecycle_source)) == 2 and
       not re.search(r"\.\s*(?:SaveAs|Run)\s*\(", lifecycle_source) and
       all(x in lifecycle_source for x in (
           "MSMCP_ALLOWED_NEW_FILES", "MSMCP_ENABLE_FILE_IO",
@@ -158,6 +158,7 @@ check(all(name in tools for name in (
     "WordSaveDocument", "WordInsertInlinePicture",
     "WordMergeAdjacentCells", "WordConvertTextToEquation",
     "WordOpenDocument", "WordCreateDocument", "WordCloseSavedDocument",
+    "WordSaveAsNewDocx",
     "WordCopySavedDocument", "WordInspectTableSnapshot", "WordDeleteTable",
     "WordDeleteTableRow", "WordDeleteTableColumn", "WordSplitTableCell")),
       "A core Word editing or file workflow tool is missing")
