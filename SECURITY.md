@@ -51,6 +51,15 @@ are part of the trusted environment.
 - The allowlist compares normalized path strings, not a volume/file identity.
   NTFS junctions/reparse points and filesystem races are **not** defended
   against as a hostile security boundary.
+- Restarting a numbered list and changing its nesting level can renumber
+  neighboring paragraphs. Native confirmation and expected-level checks are
+  safeguards, not a guarantee of isolated formatting changes.
+- Word form controls may introduce placeholders and affect pagination or nearby
+  layout. Locking controls may affect later manual edits.
+- Reviewer names, initials and review dates are personal metadata: only read
+  from allowlisted documents and do not disclose without authorization.
+- Comment deletion is restricted to unthreaded comments; comments containing
+  replies are refused. The Word COM method can be irreversible after save.
 - Table row/column insertion and applying styles can change adjacent table
   formatting or page layout; only uniform tables are accepted for appends.
   Merge/split/delete operations are not yet provided in the Word extension.
