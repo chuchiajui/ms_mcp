@@ -53,6 +53,33 @@ Core source now supports an explicit Save operation only after local
 permission and approval. The older rule **normal edits do not auto-save**
 still applies; do not infer that other tools persist changes.
 
+## Priority document lifecycle and table structure — manual checks
+
+- [ ] `WordOpenDocument`: refuse an unallowlisted or network/legacy document;
+      reject duplicate open; No means nothing opens; Yes opens an existing
+      .docx in the already-running Word instance, then list it again.
+- [ ] `WordCreateDocument`: only succeeds when the exact NEW target path
+      is in both MSMCP_ALLOWED_FILES and MSMCP_ALLOWED_NEW_FILES, and file I/O
+      and writes are enabled. Decline permission; confirm no file. Approve,
+      reopen and verify initial text. Try existing target; it must refuse
+      overwrite. Test a destination race, Word COM failure, and temp cleanup.
+- [ ] `WordCloseSavedDocument`: refuse an unsaved/modified document; decline
+      confirmation; confirm no close. Close a saved disposable file and verify
+      WordListDocuments no longer lists it.
+- [ ] `WordCopySavedDocument`: refuse a source with unsaved edits, a new
+      target outside the exact allowlists, or existing target. Accept a copy;
+      verify identical disk bytes. Original must stay open and unchanged.
+- [ ] `WordInspectTableSnapshot`: record exact range, rows, columns,
+      and SHA-256. Change cell text after inspection and verify destructive
+      operations reject stale fingerprints.
+- [ ] `WordDeleteTable`, `WordDeleteTableRow`, `WordDeleteTableColumn`:
+      test declined consent, wrong hash, wrong range, merged cells, removing
+      only the intended row/column/table, and no automatic save.
+- [ ] `WordSplitTableCell`: split ordinary cell; verify the expected
+      number of row cells afterward and inspect all text/formatting in Word.
+
+No live acceptance evidence has yet been attached to these new tools.
+
 ## Fixture A — document.docx
 
 Prepare a file manually in Word with:
