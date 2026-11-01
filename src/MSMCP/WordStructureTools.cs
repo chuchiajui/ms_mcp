@@ -225,6 +225,96 @@ public static class WordStructureTools
         });
 
     [McpServerTool, Description(
+        "Enable or disable a section's different-first-page or odd/even header/footer mode. " +
+        "The setting can change which header/footer variants are displayed; local approval required.")]
+    public static string WordSetSectionHeaderFooterMode(int documentIndex,
+        string expectedDocumentName, int sectionIndex, string mode,
+        bool expectedEnabled, bool newEnabled) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (sectionIndex < 1 || sectionIndex > (int)d.Sections.Count ||
+                (mode != "different_first_page" && mode != "odd_even"))
+                return WordContext.Error("invalid_header_mode", "Mode must be different_first_page or odd_even.");
+            object? section = null, setup = null;
+            try
+            {
+                section = d.Sections.Item(sectionIndex);
+                setup = ((dynamic)section).PageSetup;
+                dynamic p = setup;
+                string PropertyValue()
+                {
+                    int value = mode == "different_first_page"
+                        ? (int)p.DifferentFirstPageHeaderFooter
+                        : (int)p.OddAndEvenPagesHeaderFooter;
+                    if (value is not (-1 or 0))
+                        return "[mixed or undefined]";
+                    return value == -1 ? "true" : "false";
+                }
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                    "Change Word section header/footer mode",
+                    $"section {sectionIndex}, {mode}",
+                    expectedEnabled ? "true" : "false",
+                    newEnabled ? "true" : "false",
+                    PropertyValue,
+                    () =>
+                    {
+                        if (mode == "different_first_page") p.DifferentFirstPageHeaderFooter = newEnabled;
+                        else p.OddAndEvenPagesHeaderFooter = newEnabled;
+                    });
+            }
+            finally { OfficeCom.Release(setup); OfficeCom.Release(section); }
+        });
+
+    [McpServerTool, Description(
+        "Link or unlink one existing header/footer variant to the corresponding variant in the previous section. " +
+        "Linking can replace the current section's independent content with previous-section content; the confirmation shows both.")]
+    public static string WordSetHeaderFooterLinkToPrevious(int documentIndex,
+        string expectedDocumentName, int sectionIndex, string kind, string variant,
+        bool expectedLinked, bool newLinked) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (sectionIndex < 1 || sectionIndex > (int)d.Sections.Count ||
+                (kind != "header" && kind != "footer") ||
+                (newLinked && sectionIndex == 1))
+                return WordContext.Error("invalid_header_link", "Invalid section or header/footer target; section 1 cannot link to a previous section.");
+            int type = variant switch { "primary" => 1, "first" => 2, "even" => 3, _ => 0 };
+            if (type == 0) return WordContext.Error("invalid_variant", "Use primary, first or even.");
+            object? section = null, current = null, previousSection = null, previous = null;
+            try
+            {
+                section = d.Sections.Item(sectionIndex);
+                dynamic sec = section;
+                current = kind == "header" ? sec.Headers.Item(type) : sec.Footers.Item(type);
+                dynamic hf = current;
+                if (!(bool)hf.Exists)
+                    return WordContext.Error("header_not_enabled", "The selected header/footer variant does not exist.");
+                string currentText = WordContext.CleanText((string)((dynamic)hf.Range).Text, 1000);
+                string previousText = "";
+                if (sectionIndex > 1)
+                {
+                    previousSection = d.Sections.Item(sectionIndex - 1);
+                    dynamic prevSec = previousSection;
+                    previous = kind == "header" ? prevSec.Headers.Item(type) : prevSec.Footers.Item(type);
+                    previousText = (bool)((dynamic)previous).Exists
+                        ? WordContext.CleanText((string)((dynamic)previous).Range.Text, 1000)
+                        : "[previous variant missing]";
+                }
+                string Read() => (bool)hf.LinkToPrevious ? "true" : "false";
+                string originalPath = (string)d.FullName;
+                return WordContext.Apply(ct, d, expectedDocumentName, originalPath,
+                    "Change Word header/footer link",
+                    $"section {sectionIndex}, {kind} {variant}; current={WordContext.Short(currentText, 300)}; previous={WordContext.Short(previousText, 300)}",
+                    expectedLinked ? "true" : "false", newLinked ? "true" : "false",
+                    Read, () => hf.LinkToPrevious = newLinked);
+            }
+            finally
+            {
+                OfficeCom.Release(previous); OfficeCom.Release(previousSection);
+                OfficeCom.Release(current); OfficeCom.Release(section);
+            }
+        });
+
+    [McpServerTool, Description(
         "Append a PAGE or NUMPAGES field to an existing unlinked Word header/footer. " +
         "Checks exact current text and field count; requires local Windows approval.")]
     public static string WordInsertPageNumberField(int documentIndex,
