@@ -84,6 +84,8 @@ For **each** write tool:
       compare observed widths/heights with floating-point tolerance.
 - [ ] Floating-shape alternative text must reject a changed shape name or
       edited text while the native approval dialog is open.
+- [ ] Custom paragraph style must reject built-in style mutation and duplicate
+      names; inspect cascading formatting changes in all affected paragraphs.
 
 ### Tool-specific Word checks
 
@@ -122,6 +124,8 @@ For **each** write tool:
 | WordInspectFloatingShape | Read shape name, alt text and floating coordinates |
 | WordSetFloatingShapeAltText | Verify correct shape name and old alt text; decline and approve |
 | WordResizeInlineShapeWidth | Locked aspect ratio only; verify resulting width and proportion within tolerance |
+| WordCreateParagraphStyle | Create new name once with expected Styles.Count; verify built-in false and count +1; reject duplicate |
+| WordSetCustomParagraphStyleFont | Change Bold/Italic/Size/Name on custom paragraph style only; reject built-in and changed old value |
 
 ## Publication / completion gates
 
