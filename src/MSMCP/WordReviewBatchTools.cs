@@ -78,7 +78,7 @@ public static class WordReviewBatchTools
                 expectedAnchorStart < 0 || expectedAnchorEnd < expectedAnchorStart)
                 return WordContext.Error("invalid_comment", "Invalid review comment index, author, anchor or original count.");
 
-            object? comment = null, body = null, anchor = null;
+            object? comment = null, body = null, anchor = null, replies = null;
             try
             {
                 comment = d.Comments.Item(commentIndex);
@@ -103,7 +103,9 @@ public static class WordReviewBatchTools
                 }
                 if (!Matches())
                     return WordContext.Error("edit_conflict", "Comment author, text, anchor or count changed.");
-                if ((int)c.Replies.Count != 0)
+                replies = c.Replies;
+                dynamic thread = replies;
+                if ((int)thread.Count != 0)
                     return WordContext.Error("threaded_comment_unsupported",
                         "Comments containing replies cannot be deleted by this tool.");
 
@@ -116,7 +118,7 @@ public static class WordReviewBatchTools
                 ct.ThrowIfCancellationRequested();
                 if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
                     return WordContext.Error("scope_changed", "Document identity or write permission changed.");
-                if (!Matches() || (int)c.Replies.Count != 0)
+                if (!Matches() || (int)thread.Count != 0)
                     return WordContext.Error("edit_conflict",
                         "Comment or reply thread changed during confirmation.");
 
@@ -142,6 +144,12 @@ public static class WordReviewBatchTools
                 }
                 finally { OfficeCom.Release(remainingAnchor); }
             }
-            finally { OfficeCom.Release(anchor); OfficeCom.Release(body); OfficeCom.Release(comment); }
+            finally
+            {
+                OfficeCom.Release(replies);
+                OfficeCom.Release(anchor);
+                OfficeCom.Release(body);
+                OfficeCom.Release(comment);
+            }
         });
 }
