@@ -10,6 +10,7 @@ Every tool in this branch is source-implemented but unverified with actual Word.
 3. Create **new, synthetic, non-sensitive** files in C:\MSMCP-Test.
 4. Set per-MCP-server MSMCP_ALLOWED_FILES to explicit full paths.
 5. Enable edits only for the test MCP server by setting MSMCP_ENABLE_WRITES=1.
+   Word write tools must refuse macro-enabled .docm and legacy .doc files.
 6. For PDF exports, create C:\MSMCP-Test\Exports and set
    MSMCP_EXPORT_DIRECTORY to that absolute directory.
 7. Never configure a network share, unattended service or public MCP endpoint.
