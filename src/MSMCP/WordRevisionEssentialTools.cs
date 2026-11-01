@@ -31,11 +31,15 @@ public static class WordRevisionEssentialTools
                 dynamic rev = revision;
                 range = rev.Range;
                 dynamic r = range;
+                string revisionText = (string)r.Text;
+                // Never hash a truncated revision: edits beyond the preview
+                // would evade the compare-and-set permission gate.
+                if (revisionText.Length > 3000) return null;
                 parts.Append((int)r.Start).Append(',').Append((int)r.End).Append(',')
                      .Append((int)rev.Type).Append(',')
                      .Append(Convert.ToString(rev.Author)).Append(',')
                      .Append(Convert.ToString(rev.Date)).Append(',')
-                     .Append(WordContext.Short((string)r.Text, 3000)).Append(';');
+                     .Append(revisionText).Append(';');
             }
             finally { OfficeCom.Release(range); OfficeCom.Release(revision); }
         }
@@ -52,6 +56,9 @@ public static class WordRevisionEssentialTools
             if (count > 200)
                 return WordContext.Error("too_many_revisions", "Revision tools are limited to 200 pending revisions.");
             string? hash = Snapshot((object)d);
+            if (hash is null)
+                return WordContext.Error("revision_snapshot_unavailable",
+                    "A revision text range exceeds 3000 characters; bulk review is refused.");
             return Json(new { revisionCount = count, revisionHash = hash,
                 note = "Hash includes revision type, author, timestamp and bounded text; it is not a persistent revision ID." });
         });
