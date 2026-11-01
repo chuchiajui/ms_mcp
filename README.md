@@ -45,6 +45,36 @@ This is not a Windows sandbox. An MCP client receiving a document preview can
 see its contents. Only connect trusted clients. Read
 [SECURITY.md](SECURITY.md).
 
+## Word advanced prototype (development branch)
+
+The Word extension contains **44 Word-specific tool definitions** beyond the
+seven pre-existing Office tools. They include structured reads and limited,
+individually approved edits in many Word domains.
+
+- Inspect text spans, paragraphs, tables, section setup, styles, bookmarks,
+  hyperlinks, fields, footnotes, endnotes, comments, revisions, equations,
+  headers/footers, shapes, content controls, proofing and view state.
+- Controlled edits: text span, character/paragraph formatting, style, table
+  cell text, section size/orientation, bookmarks, review comments,
+  change-tracking state, table of contents, simple lists, header/footer text,
+  inline image alternative text, content controls, proofing language and zoom.
+- Consent-gated creation of a bounded table and export to a **new** PDF file.
+  PDF export additionally requires MSMCP_EXPORT_DIRECTORY to name an existing
+  local directory; existing output files are rejected.
+
+**These are source implementations, not validated Office functionality.**
+There are [269 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
+across 16 domains; 73 have source mappings and 196 remain not implemented.
+The official Word Ribbon identifiers list and Word COM API reference are both
+linked from [Word audit](docs/WORD_FEATURE_AUDIT.md).
+
+The newer Word operations use Word's own Undo where appropriate;
+OfficeUndoLastEdit covers only edits made through the older Office edit tools.
+PDF export writes a new file; it does **not** save the original DOCX.
+
+Run the dedicated [Word acceptance protocol](docs/WORD_LOCAL_ACCEPTANCE.md)
+on an interactive Windows machine before trusting the implementation.
+
 ## System requirements
 
 - Windows 10/11, signed-in **interactive desktop**, supported Office desktop apps
@@ -135,7 +165,7 @@ PowerPoint text replacement may change **formatting inside the chosen shape**.
 Excel Formula can coerce strings to numbers or dates. Verify visual output,
 formulas and styles before saving.
 
-MSMCP does not currently provide full-document editing, transactions across
+MSMCP does not currently provide full Word feature parity, transactions across
 several Office applications, binary releases, Outlook tools, Graph integration,
 or screen-based validation.
 
@@ -164,6 +194,8 @@ Further docs:
 [Roadmap](docs/ROADMAP.md) ·
 [Acceptance](docs/LOCAL_ACCEPTANCE.md) ·
 [Release checklist](docs/RELEASE_CHECKLIST.md) ·
+[Word capability audit](docs/WORD_FEATURE_AUDIT.md) ·
+[Word local acceptance](docs/WORD_LOCAL_ACCEPTANCE.md) ·
 [Changelog](CHANGELOG.md).
 
 ## License
