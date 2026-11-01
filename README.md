@@ -24,8 +24,10 @@ Windows user session. It never launches an Office instance or opens a file.
 | OfficeReplacePowerPointShapeText | Off | Replace one slide shape's text |
 | OfficeUndoLastEdit | Off | Revert only the latest MSMCP edit if it still matches |
 
-Write tools **never automatically save** a file. Review, save or discard
-changes inside Microsoft Office. One-step undo is in-memory only and disappears
+Ordinary edit tools **never automatically save** a file. A separate
+WordSaveDocument tool can save an already-open, allowlisted .docx only when
+MSMCP_ENABLE_FILE_IO=1 and MSMCP_ENABLE_WRITES=1 are locally set and the user
+approves the native Windows Yes/No prompt. Review changes inside Microsoft Office. One-step undo is in-memory only and disappears
 when MSMCP restarts.
 
 ### Core safety properties
@@ -37,8 +39,9 @@ when MSMCP restarts.
    An MCP host cannot confirm that dialog by simply calling a tool.
 4. Every edit checks the expected existing content before changing it, and
    reads back the result afterwards.
-5. No shell, PowerShell, VBA/macro, Save, SaveAs, remote HTTP, or cloud API
-   tools are implemented.
+5. No shell, PowerShell, VBA/macro, SaveAs, remote HTTP or cloud API
+   tools are implemented. An explicitly approved WordSaveDocument call may
+   Save an already-open allowlisted .docx to its existing path only.
 6. **No GitHub Actions.** This is a project policy.
 
 This is not a Windows sandbox. An MCP client receiving a document preview can
@@ -47,8 +50,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **125 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**132 MCP tools total**). They include structured reads and limited,
+The Word extension contains **129 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**136 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -111,7 +114,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 162 have source mappings and 118 remain not implemented.
+across 16 domains; 166 have source mappings and 114 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
@@ -138,6 +141,29 @@ on an interactive Windows machine before trusting the implementation.
 
 macOS, Office Online and remote Microsoft 365/Graph are **not supported** by
 the current COM backend.
+
+## Core Word functions (development branch, NOT live-verified)
+
+The first user-workflow repairs add four source-implemented Word tools:
+
+- `WordSaveDocument`: save an existing .docx to the **same path**, requiring
+  `MSMCP_ENABLE_WRITES=1`, `MSMCP_ENABLE_FILE_IO=1`, a file allowlist, matching
+  previous Saved state, and an explicit local confirmation. Saving is never
+  implicitly triggered by another editing tool. SaveAs and new file creation
+  are not available yet.
+- `WordInsertInlinePicture`: insert a PNG/JPG embedded image at an exactly
+  verified, collapsed body position. Supply explicit image paths in
+  `MSMCP_ALLOWED_ASSETS` (pipe-separated, exact absolute paths, no wildcards).
+  Image file size is limited to 10 MB; linked images are not supported.
+- `WordMergeAdjacentCells`: merge a pair of horizontally adjacent cells
+  in one simple table row with exact old text and table structure checks.
+- `WordConvertTextToEquation`: promote an exact plain-text expression into
+  a native Word math zone; Word's professional rendering must be checked.
+
+**These are unverified C# source additions.** Run `npm test` and conduct
+`docs/WORD_LOCAL_ACCEPTANCE.md` with disposable files. Neither tool safety nor
+Word interoperability is established by a compile alone. The server remains
+local Windows + stdio; it does not open or launch Office automatically.
 
 ## npm verification entrypoint (Windows)
 
