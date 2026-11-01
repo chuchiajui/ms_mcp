@@ -91,8 +91,15 @@ public static class WordStyleTools
                 return WordContext.Apply(ct, doc, expectedDocumentName, originalPath,
                     "Rename custom Word paragraph style", styleName,
                     styleName, newStyleName,
-                    () => !(bool)st.BuiltIn && (int)st.Type == 1
-                        ? (string)st.NameLocal : "[style identity changed]",
+                    () =>
+                    {
+                        string currentName = (string)st.NameLocal;
+                        if (string.Equals(currentName, styleName, StringComparison.OrdinalIgnoreCase) &&
+                            Exists(doc, newStyleName))
+                            return "[new style name became occupied]";
+                        return !(bool)st.BuiltIn && (int)st.Type == 1
+                            ? currentName : "[style identity changed]";
+                    },
                     () => st.NameLocal = newStyleName);
             }
             finally { OfficeCom.Release(selected); }
