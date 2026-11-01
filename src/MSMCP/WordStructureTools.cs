@@ -1,0 +1,251 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.IO;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using ModelContextProtocol.Server;
+
+namespace MSMCP;
+
+/// <summary>
+/// Explicitly consented Word operations that affect document structure or
+/// export a new file. No automatic Save or arbitrary paths are exposed.
+/// </summary>
+[McpServerToolType]
+public static class WordStructureTools
+{
+    private static string Json(object x) => JsonSerializer.Serialize(x);
+
+    [McpServerTool, Description("Insert a bounded rows-by-columns Word table at the end of an allowed open document after checking the existing table count. Not auto-saved.")]
+    public static string WordInsertTableAtEnd(int documentIndex, string expectedDocumentName,
+        int rows, int columns, int expectedTableCount) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (rows is < 1 or > 50 || columns is < 1 or > 30 || rows * columns > 300 ||
+                expectedTableCount < 0)
+                return WordContext.Error("invalid_table", "Table must fit within 50 rows, 30 columns and 300 total cells.");
+            if ((int)d.Tables.Count != expectedTableCount)
+                return WordContext.Error("edit_conflict", "Document table count changed.");
+            object? content = null, position = null, table = null;
+            try
+            {
+                content = d.Content;
+                int end = (int)((dynamic)content).End;
+                position = d.Range(end - 1, end - 1);
+                if (!WordContext.Approve("Insert Word table", "end of document",
+                    $"{expectedTableCount} existing tables", $"{rows} rows × {columns} columns"))
+                    return WordContext.Error("cancelled", "User declined table insertion.");
+                ct.ThrowIfCancellationRequested();
+                if ((int)d.Tables.Count != expectedTableCount || (int)((dynamic)content).End != end)
+                    return WordContext.Error("edit_conflict", "Document changed during confirmation.");
+                table = d.Tables.Add(position, rows, columns);
+                int resultCount = (int)d.Tables.Count;
+                return Json(new { status = resultCount == expectedTableCount + 1 ? "applied" : "verify_manually",
+                    count = resultCount, saved = false, automaticRollback = false });
+            }
+            finally { OfficeCom.Release(table); OfficeCom.Release(position); OfficeCom.Release(content); }
+        });
+
+    [McpServerTool, Description("Read and replace Word header/footer text by section, kind and variant, with local user approval. May change header formatting.")]
+    public static string WordSetHeaderFooterText(int documentIndex, string expectedDocumentName,
+        int sectionIndex, string kind, string variant, string expectedText, string newText) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (sectionIndex < 1 || sectionIndex > (int)d.Sections.Count ||
+                (kind != "header" && kind != "footer") ||
+                expectedText is null || newText is null || newText.Length > 3000 ||
+                newText.Contains('\r') || newText.Contains('\a'))
+                return WordContext.Error("invalid_header", "Invalid header/footer target or text.");
+            int type = variant switch { "primary" => 1, "first" => 2, "even" => 3, _ => 0 };
+            if (type == 0) return WordContext.Error("invalid_variant", "Use primary, first or even.");
+            object? section = null, hf = null, span = null, duplicate = null;
+            try
+            {
+                section = d.Sections.Item(sectionIndex);
+                dynamic s = section;
+                hf = kind == "header" ? s.Headers.Item(type) : s.Footers.Item(type);
+                dynamic h = hf;
+                if (!(bool)h.Exists)
+                    return WordContext.Error("header_not_enabled", "This header/footer variant is not enabled.");
+                if ((bool)h.LinkToPrevious)
+                    return WordContext.Error("linked_header", "This header/footer links to previous section; unlink manually first.");
+                span = h.Range;
+                dynamic full = span;
+                duplicate = full.Duplicate;
+                dynamic r = duplicate;
+                if ((int)r.End > (int)r.Start) r.End = (int)r.End - 1;
+                return WordContext.Apply(ct, "Replace Word " + kind, $"section {sectionIndex}, {variant}",
+                    expectedText, newText, () => (string)r.Text, () => r.Text = newText);
+            }
+            finally {
+                OfficeCom.Release(duplicate); OfficeCom.Release(span);
+                OfficeCom.Release(hf); OfficeCom.Release(section);
+            }
+        });
+
+    [McpServerTool, Description("Apply or remove a simple Word bullet/numbered list for one paragraph. May affect linked numbering; manual verification required.")]
+    public static string WordSetSimpleList(int documentIndex, string expectedDocumentName,
+        int paragraphIndex, string expectedParagraphText, int expectedListType, string newListKind) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (paragraphIndex < 1 || paragraphIndex > (int)d.Paragraphs.Count ||
+                (newListKind != "none" && newListKind != "bullet" && newListKind != "number"))
+                return WordContext.Error("invalid_list", "Use none, bullet or number.");
+            object? paragraph = null, span = null, list = null;
+            try
+            {
+                paragraph = d.Paragraphs.Item(paragraphIndex);
+                dynamic p = paragraph;
+                span = p.Range;
+                dynamic r = span;
+                list = r.ListFormat;
+                dynamic l = list;
+                if (WordContext.CleanText((string)r.Text, 20000) != expectedParagraphText ||
+                    (int)l.ListType != expectedListType)
+                    return WordContext.Error("edit_conflict", "Paragraph or list type changed.");
+                if (!WordContext.Approve("Change Word list formatting", $"paragraph {paragraphIndex}",
+                    $"list type {expectedListType}", newListKind))
+                    return WordContext.Error("cancelled", "User declined list formatting.");
+                ct.ThrowIfCancellationRequested();
+                if ((int)l.ListType != expectedListType ||
+                    WordContext.CleanText((string)r.Text, 20000) != expectedParagraphText)
+                    return WordContext.Error("edit_conflict", "List target changed during confirmation.");
+                if (newListKind == "none") l.RemoveNumbers();
+                else if (newListKind == "bullet") l.ApplyBulletDefault();
+                else l.ApplyNumberDefault();
+                return Json(new { status = "applied", saved = false,
+                    actualListType = (int)l.ListType,
+                    warning = "Linked numbering and adjacent list items may be affected; inspect Word." });
+            }
+            finally { OfficeCom.Release(list); OfficeCom.Release(span); OfficeCom.Release(paragraph); }
+        });
+
+    [McpServerTool, Description("Change plain/rich-text Word content control text, with ID and old text verification. Other control types are excluded.")]
+    public static string WordSetContentControlText(int documentIndex, string expectedDocumentName,
+        int controlIndex, string expectedControlId, string expectedText, string newText) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (controlIndex < 1 || controlIndex > (int)d.ContentControls.Count ||
+                string.IsNullOrWhiteSpace(expectedControlId) || expectedText is null || newText is null ||
+                newText.Length > 5000)
+                return WordContext.Error("invalid_content_control", "Invalid content control or text.");
+            object? control = null, range = null;
+            try
+            {
+                control = d.ContentControls.Item(controlIndex);
+                dynamic c = control;
+                if ((string)c.ID != expectedControlId || (int)c.Type is not (0 or 1) ||
+                    (bool)c.LockContents || (bool)c.LockContentControl)
+                    return WordContext.Error("control_not_editable", "Only unlocked plain/rich text controls may be edited.");
+                range = c.Range;
+                dynamic r = range;
+                return WordContext.Apply(ct, "Set Word content control",
+                    $"control {controlIndex}, ID {expectedControlId}",
+                    expectedText, newText, () => (string)r.Text, () => r.Text = newText);
+            }
+            finally { OfficeCom.Release(range); OfficeCom.Release(control); }
+        });
+
+    [McpServerTool, Description("Set an inline Word image object's alternative text using exact old-value conflict detection.")]
+    public static string WordSetInlineShapeAltText(int documentIndex, string expectedDocumentName,
+        int shapeIndex, string expectedAlternativeText, string newAlternativeText) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (shapeIndex < 1 || shapeIndex > (int)d.InlineShapes.Count ||
+                expectedAlternativeText is null || newAlternativeText is null ||
+                newAlternativeText.Length > 1000)
+                return WordContext.Error("invalid_shape", "Invalid inline shape or alt text.");
+            object? shape = null;
+            try
+            {
+                shape = d.InlineShapes.Item(shapeIndex);
+                dynamic s = shape;
+                return WordContext.Apply(ct, "Set Word image alternative text",
+                    $"inline shape {shapeIndex}", expectedAlternativeText, newAlternativeText,
+                    () => (string)s.AlternativeText,
+                    () => s.AlternativeText = newAlternativeText);
+            }
+            finally { OfficeCom.Release(shape); }
+        });
+
+    [McpServerTool, Description("Change the Word paragraph proofing language by numeric Word language ID; old value and paragraph text must match.")]
+    public static string WordSetParagraphLanguage(int documentIndex, string expectedDocumentName,
+        int paragraphIndex, string expectedParagraphText, int expectedLanguageId, int newLanguageId) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (paragraphIndex < 1 || paragraphIndex > (int)d.Paragraphs.Count ||
+                expectedLanguageId < 0 || newLanguageId < 0)
+                return WordContext.Error("invalid_language", "Invalid paragraph or language ID.");
+            object? paragraph = null, range = null;
+            try
+            {
+                paragraph = d.Paragraphs.Item(paragraphIndex);
+                dynamic p = paragraph;
+                range = p.Range;
+                dynamic r = range;
+                if (WordContext.CleanText((string)r.Text, 20000) != expectedParagraphText)
+                    return WordContext.Error("edit_conflict", "Paragraph text changed.");
+                return WordContext.Apply(ct, "Set Word proofing language", $"paragraph {paragraphIndex}",
+                    expectedLanguageId.ToString(), newLanguageId.ToString(),
+                    () => Convert.ToString((int)r.LanguageID) ?? "",
+                    () => r.LanguageID = newLanguageId);
+            }
+            finally { OfficeCom.Release(range); OfficeCom.Release(paragraph); }
+        });
+
+    [McpServerTool, Description("Set Word's view zoom percentage after local approval (UI setting, not an automatic file save).")]
+    public static string WordSetZoom(int documentIndex, string expectedDocumentName,
+        int expectedPercent, int newPercent) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (expectedPercent is < 10 or > 500 || newPercent is < 10 or > 500)
+                return WordContext.Error("invalid_zoom", "Zoom percent must be between 10 and 500.");
+            object? window = null, view = null, zoom = null;
+            try
+            {
+                window = d.ActiveWindow;
+                dynamic w = window;
+                view = w.View;
+                dynamic v = view;
+                zoom = v.Zoom;
+                dynamic z = zoom;
+                return WordContext.Apply(ct, "Change Word view zoom", "active Word window",
+                    expectedPercent.ToString(), newPercent.ToString(),
+                    () => Convert.ToString((int)z.Percentage) ?? "",
+                    () => z.Percentage = newPercent);
+            }
+            finally { OfficeCom.Release(zoom); OfficeCom.Release(view); OfficeCom.Release(window); }
+        });
+
+    [McpServerTool, Description("Export the allowlisted open Word document as a new PDF to MSMCP_EXPORT_DIRECTORY. Refuses overwrite, arbitrary paths and UNC/network destinations; requires native approval.")]
+    public static string WordExportPdf(int documentIndex, string expectedDocumentName,
+        string outputFileName) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            string? root = Environment.GetEnvironmentVariable("MSMCP_EXPORT_DIRECTORY");
+            if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root) ||
+                root.StartsWith(@"\\", StringComparison.Ordinal))
+                return WordContext.Error("export_directory_required", "Set MSMCP_EXPORT_DIRECTORY to an existing absolute local directory.");
+            if (!Regex.IsMatch(outputFileName ?? "", @"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.pdf$",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250)))
+                return WordContext.Error("invalid_filename", "Output must be a simple safe .pdf filename.");
+            string path = Path.Combine(Path.GetFullPath(root), outputFileName);
+            if (!Directory.Exists(root) || File.Exists(path))
+                return WordContext.Error("output_unavailable", "Export directory missing or output file already exists.");
+            var info = new DirectoryInfo(root);
+            if ((info.Attributes & FileAttributes.ReparsePoint) != 0)
+                return WordContext.Error("reparse_directory", "Symlink/reparse export directories are unsupported.");
+            if (!WordContext.Approve("Export Word as PDF", expectedDocumentName,
+                "No output file", path))
+                return WordContext.Error("cancelled", "User declined PDF export.");
+            ct.ThrowIfCancellationRequested();
+            if (File.Exists(path))
+                return WordContext.Error("output_conflict", "A file appeared at the requested destination.");
+            // wdExportFormatPDF = 17. Does not call Document.Save or SaveAs.
+            d.ExportAsFixedFormat(path, 17);
+            if (!File.Exists(path))
+                return WordContext.Error("verification_failed", "No PDF was found after export.");
+            return Json(new { status = "exported", outputFileName, bytes = new FileInfo(path).Length,
+                sourceDocumentSaved = false, reviewExport = true });
+        });
+}
