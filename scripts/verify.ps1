@@ -3,6 +3,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $project = Join-Path $root 'src/MSMCP/MSMCP.csproj'
+$policyChecks = Join-Path $root 'tests/PolicyChecks/PolicyChecks.csproj'
 
 if (Test-Path (Join-Path $root '.github/workflows')) {
     throw 'GitHub Actions workflows are prohibited for MSMCP.'
@@ -17,6 +18,10 @@ Write-Host 'MSMCP | Local restore and build (no GitHub Actions)'
 if ($LASTEXITCODE -ne 0) { throw 'dotnet restore failed' }
 & dotnet build $project --configuration Release --no-restore --nologo -warnaserror
 if ($LASTEXITCODE -ne 0) { throw 'dotnet build failed' }
+
+Write-Host 'MSMCP | Local document allowlist policy tests'
+& dotnet run --project $policyChecks --configuration Release --nologo
+if ($LASTEXITCODE -ne 0) { throw 'Document policy tests failed' }
 
 $python = Get-Command python -ErrorAction SilentlyContinue
 if ($python) {
