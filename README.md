@@ -47,7 +47,7 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **74 Word-specific tool definitions** beyond the
+The Word extension contains **76 Word-specific tool definitions** beyond the
 seven pre-existing Office tools. They include structured reads and limited,
 individually approved edits in many Word domains.
 
@@ -67,7 +67,9 @@ individually approved edits in many Word domains.
   structural dimension operations.
 - Inspect existing inline/floating shape geometry, edit floating-shape alt text,
   and adjust an inline shape's width with aspect-ratio lock.
-- Insert PAGE/NUMPAGES fields into a selected, unlinked header or footer.
+- Insert PAGE/NUMPAGES fields into a selected, unlinked header or footer;
+  toggle first-page/odd-even header modes and link/unlink individual variants
+  to the previous section with explicit content preview.
 - Create, rename and modify a limited subset of custom paragraph styles,
   while refusing to modify built-in Word style definitions.
 - Inspect paragraph tab stops, add a single tab stop with alignment/leader, and
@@ -84,7 +86,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 112 have source mappings and 168 remain not implemented.
+across 16 domains; 115 have source mappings and 165 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
