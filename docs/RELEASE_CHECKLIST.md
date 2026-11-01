@@ -23,11 +23,12 @@
 - [ ] Validate Excel formula, numeric, text-leading-zero and blank-cell behavior.
 - [ ] Test Office modal dialogs, slow COM calls, application restarts and multiple instances.
 - [ ] Perform manual source review and inspect the local build output.
-- [ ] Merge to main and create v1.0.0 tag only after gates pass.
+- [ ] Stable v1.0.0 tag and binary distribution only after gates pass.
+- [ ] Source RC may be merged to main with an explicit unverified status; do not call that a stable release.
 
-A private source branch can be shared publicly as a **release candidate** for
-code review if historical privacy audit passes. This is distinct from claiming
-that a production-quality v1.0.0 binary has shipped.
+Source can be made public as a **release candidate** for code review after
+privacy checks. This is distinct from claiming that a production-quality
+v1.0.0 binary has shipped.
 
 ## No hosted CI policy
 
