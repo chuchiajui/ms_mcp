@@ -3,8 +3,8 @@ using System.Runtime.InteropServices;
 namespace MSMCP;
 
 /// <summary>
-/// Attaches to an already-running Office application. This class never creates
-/// an Office process and never calls Save, Activate, Run, or other write APIs.
+/// Attaches to an already-running Office application; never launches Office.
+/// Edits are implemented separately with explicit local confirmation.
 /// </summary>
 internal static class OfficeCom
 {
@@ -22,21 +22,30 @@ internal static class OfficeCom
         ref Guid classId, IntPtr reserved,
         [MarshalAs(UnmanagedType.IUnknown)] out object? instance);
 
-    public static string RunInSta(Func<string> operation)
+    public static string RunInSta(Func<string> operation) =>
+        RunInSta(_ => operation(), TimeSpan.FromSeconds(15));
+
+    /// <summary>
+    /// Cancellation is cooperative. If a confirmation dialog remains open
+    /// after the deadline, the worker must observe this cancellation before
+    /// performing an Office edit. A COM call already in progress is not abortable.
+    /// </summary>
+    public static string RunInSta(Func<CancellationToken, string> operation, TimeSpan timeout)
     {
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("MSMCP desktop transport requires Windows.");
 
         if (!Gate.Wait(TimeSpan.FromSeconds(2)))
-            throw new TimeoutException("Another Office request is still in progress.");
+            throw new TimeoutException("An Office request is still in progress.");
 
         string? value = null;
         Exception? fault = null;
+        var cts = new CancellationTokenSource();
         var worker = new Thread(() =>
         {
-            try { value = operation(); }
+            try { value = operation(cts.Token); }
             catch (Exception ex) { fault = ex; }
-            finally { Gate.Release(); }
+            finally { cts.Dispose(); Gate.Release(); }
         }) { IsBackground = true, Name = "MSMCP-Office-STA" };
 
         try
@@ -46,12 +55,16 @@ internal static class OfficeCom
         }
         catch
         {
+            cts.Dispose();
             Gate.Release();
             throw;
         }
 
-        if (!worker.Join(TimeSpan.FromSeconds(15)))
-            throw new TimeoutException("Office did not respond within 15 seconds. No modification was requested.");
+        if (!worker.Join(timeout))
+        {
+            cts.Cancel();
+            throw new TimeoutException("Office request timed out. A blocked COM operation may still be running.");
+        }
 
         if (fault is not null) throw fault;
         return value ?? "";
