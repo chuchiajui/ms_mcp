@@ -47,8 +47,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **102 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**109 MCP tools total**). They include structured reads and limited,
+The Word extension contains **105 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**112 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -60,7 +60,8 @@ individually approved edits in many Word domains.
   headers/footers, shapes, content controls, proofing and view state.
 - Controlled edits (saved local **.docx** only; .docm/.doc/legacy write operations
   explicitly refused): text span, character/paragraph formatting, style, table
-  cell text, section size/orientation, bookmarks, review comments,
+  cell text, section size/orientation, vertical alignment, section start mode and text columns,
+  bookmarks, review comments,
   change-tracking state, table of contents, simple lists, header/footer text,
   inline image alternative text, content controls, proofing language and zoom.
 - Word-native literal and wildcard Find with actual range offsets; guarded
