@@ -2,8 +2,9 @@
 
 ## [Unreleased] — Word capability foundation
 
-- Added 279-row, 16-domain Word capability coverage matrix with official source references.
-- Added 68 source-only Word tools for structured document inspection and consent-gated edits.
+- Added 280-row, 16-domain Word capability coverage matrix with official source references.
+- Added 70 source-only Word tools for structured document inspection and consent-gated edits.
+- Added table cell formatting inspection and guarded cell shading edits.
 - Added paragraph tab stop inspection/insertion and paragraph shading color.
 - Added table row/column inspection, row minimum height, column width and repeat-header controls.
 - Added paragraph first-line/hanging indent, keep-together, page-break-before, widow control and outline level.
