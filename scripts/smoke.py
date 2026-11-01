@@ -163,11 +163,19 @@ def main():
             "worddeletecustomstyle", "wordsetsectioncolumnlayout",
             "wordsetsectionpageborder", "wordcompareopendocuments",
             "wordlistlegacyformfields", "wordinsertlegacycheckbox",
-            "wordinsertlegacytextinput", "wordsetlegacycheckboxstate"
+            "wordinsertlegacytextinput", "wordsetlegacycheckboxstate",
+            "wordinspectcompatibilitymode",
+            "wordinspectrangeproofinglanguage",
+            "wordinspectpermissionstatus",
+            "wordinspectprivacymetadata",
+            "wordthesaurussuggestions",
+            "wordsetlegacytextinputresult",
+            "wordinspectlegacytextinputoptions",
+            "wordsetlegacytextinputdefault"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 196, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 204, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -283,6 +291,16 @@ def main():
                 "position": 0, "expectedLeftText": "",
                 "expectedRightText": "", "fieldName": "TestInput",
                 "expectedFormFieldCount": 0
+            }),
+            (20, "wordsetlegacytextinputresult", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "fieldIndex": 1, "expectedFieldName": "TestInput",
+                "expectedResult": "", "newResult": "x"
+            }),
+            (21, "wordsetlegacytextinputdefault", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "fieldIndex": 1, "expectedFieldName": "TestInput",
+                "expectedDefault": "", "newDefault": "x"
             })
         ):
             chosen_name = next(x["name"] for x in tools
@@ -293,7 +311,7 @@ def main():
             denied = response(ident)
             assert "write_disabled" in json.dumps(denied), (
                 normalized_name + " must refuse without local write opt-in")
-        print("PASS: MCP handshake, 196 tools, read and write default-deny")
+        print("PASS: MCP handshake, 204 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
