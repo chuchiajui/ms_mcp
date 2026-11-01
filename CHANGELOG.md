@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased] — Word capability foundation
+
+- Added 269-row, 16-domain Word capability coverage matrix with official source references.
+- Added 44 source-only Word tools for structured document inspection and consent-gated edits.
+- Added Word-only file access/consent gate, bounded reads, PDF export output-scope guard,
+  local Word acceptance protocol and static catalog consistency tests.
+- **No Windows compile or live Office validation has been performed.**
+- No GitHub Actions.
+
 ## [Unreleased] — v1.0 release candidate source
 
 - Implemented MCP stdio server for desktop Word, Excel and PowerPoint.
