@@ -161,11 +161,13 @@ def main():
             "wordconfiguresectionlinenumbering", "wordreadabilitystatistics",
             "wordreplaceinlinepicture",
             "worddeletecustomstyle", "wordsetsectioncolumnlayout",
-            "wordsetsectionpageborder", "wordcompareopendocuments"
+            "wordsetsectionpageborder", "wordcompareopendocuments",
+            "wordlistlegacyformfields", "wordinsertlegacycheckbox",
+            "wordinsertlegacytextinput", "wordsetlegacycheckboxstate"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 192, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 196, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -275,6 +277,12 @@ def main():
                 "documentIndex": 1, "expectedDocumentName": "example.docx",
                 "revisedDocumentIndex": 2,
                 "expectedRevisedDocumentName": "another.docx"
+            }),
+            (19, "wordinsertlegacytextinput", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "position": 0, "expectedLeftText": "",
+                "expectedRightText": "", "fieldName": "TestInput",
+                "expectedFormFieldCount": 0
             })
         ):
             chosen_name = next(x["name"] for x in tools
@@ -285,7 +293,7 @@ def main():
             denied = response(ident)
             assert "write_disabled" in json.dumps(denied), (
                 normalized_name + " must refuse without local write opt-in")
-        print("PASS: MCP handshake, 192 tools, read and write default-deny")
+        print("PASS: MCP handshake, 196 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
