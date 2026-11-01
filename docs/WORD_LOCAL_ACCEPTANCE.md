@@ -99,6 +99,8 @@ For **each** write tool:
       the requested cell coordinates consistently.
 - [ ] Verify border edge mapping (-1 top, -2 left, -3 bottom, -4 right) and
       ensure width/color remain unchanged when the line style changes.
+- [ ] Verify paragraph border changes apply to only the target paragraph and
+      do not leak into adjacent paragraphs or linked style definitions.
 
 ### Tool-specific Word checks
 
@@ -150,6 +152,7 @@ For **each** write tool:
 | WordInspectTableCellFormatting | Verify cell visible text, table range, cell range and WdColor |
 | WordSetTableCellShadingColor | Change only selected cell shading; reject changed table/cell range or text |
 | WordSetTableCellBorderStyle | Change only selected top/left/bottom/right line style; preserve width/color |
+| WordSetParagraphBorderLineStyle | Change selected paragraph edge style; preserve width/color |
 
 ## Publication / completion gates
 
