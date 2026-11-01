@@ -21,6 +21,7 @@ def main():
     environment.pop("MSMCP_ENABLE_FILE_IO", None)
     environment.pop("MSMCP_ALLOWED_ASSETS", None)
     environment.pop("MSMCP_ALLOWED_NEW_FILES", None)
+    environment.pop("MSMCP_ENABLE_PRINTING", None)
     environment.pop("MSMCP_EXPORT_DIRECTORY", None)
     proc = subprocess.Popen(COMMAND, cwd=ROOT, env=environment, stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -124,11 +125,32 @@ def main():
             "wordsplittablecell",
             "wordinserttableatposition", "wordsetpapersizepreset",
             "wordinserttextbox", "wordsettextboxtext",
-            "wordsetfloatingshapewrap"
+            "wordsetfloatingshapewrap",
+            "wordrevisionsnapshot",
+            "wordacceptselectedrevision",
+            "wordrejectselectedrevision",
+            "wordacceptallrevisions",
+            "wordrejectallrevisions",
+            "wordcleardirectcharacterformatting",
+            "wordapplycharacterstyle",
+            "wordsetparagraphbulletornumbering",
+            "wordconvertequationdisplay",
+            "wordinspectproofingerrors",
+            "wordspellingsuggestions",
+            "wordsetinlinepicturecrop",
+            "wordmovefloatingshape",
+            "wordinsertbasicshape",
+            "wordsetshapergbcolor",
+            "wordlistdocumentvariables",
+            "wordsetdocumentvariable",
+            "wordadddocumentvariable",
+            "wordprintonecopy",
+            "wordshowprintpreview",
+            "wordinserttablecaption"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 151, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 172, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -182,7 +204,7 @@ def main():
         denied_new = response(7)
         assert "file_io_disabled" in json.dumps(denied_new), (
             "File creation must be refused without BOTH explicit opt-ins")
-        print("PASS: MCP handshake, 151 tools, read and write default-deny")
+        print("PASS: MCP handshake, 172 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
