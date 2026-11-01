@@ -198,11 +198,33 @@ def main():
             "wordsetcontentcontrolcolor",
             "wordsetdatecontroldisplayformat",
             "wordsetdatecontrolstorageformat",
-            "wordsetdatecontrollocale"
+            "wordsetdatecontrollocale",
+            "wordlistnativecharts",
+            "wordinspectnativeinlinechart",
+            "wordinspectnativefloatingchart",
+            "wordinsertnativeinlinechart",
+            "wordinsertnativefloatingchart",
+            "wordsetnativecharttype",
+            "wordsetnativechartstyle",
+            "wordsetnativecharttitlevisibility",
+            "wordsetnativecharttitletext",
+            "wordsetnativechartlegendvisibility",
+            "wordsetnativechartlegendposition",
+            "wordsetnativechartplotby",
+            "wordlistcommentthreads",
+            "wordinspectcommentthread",
+            "wordreplytocommentthread",
+            "wordsetcommentthreaddone",
+            "wordinspectattachedtemplate",
+            "wordlistattachedtemplateautotext",
+            "wordattachlocaldotx",
+            "wordinspectviewvisibility",
+            "wordsetviewshowbookmarks",
+            "wordsetviewshowhiddentext"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 233, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 255, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -350,6 +372,26 @@ def main():
                 "documentIndex": 1, "expectedDocumentName": "example.docx",
                 "controlIndex": 1, "expectedId": "123",
                 "expectedFormat": "M/d/yyyy", "newFormat": "yyyy-MM-dd"
+            }),
+            (26, "wordinsertnativeinlinechart", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "position": 0, "expectedLeftText": "", "expectedRightText": "",
+                "expectedInlineShapeCount": 0, "chartType": 51
+            }),
+            (27, "wordreplytocommentthread", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "commentIndex": 1, "expectedAuthor": "Unknown",
+                "expectedRootText": "test", "expectedReplyCount": 0,
+                "expectedScopeStart": 0, "replyText": "test reply"
+            }),
+            (28, "wordattachlocaldotx", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "expectedAttachedTemplatePath": "C:\\Templates\\Original.dotx",
+                "newTemplatePath": "C:\\Templates\\New.dotx"
+            }),
+            (29, "wordsetviewshowhiddentext", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "expectedVisible": False, "newVisible": True
             })
         ):
             chosen_name = next(x["name"] for x in tools
@@ -360,7 +402,7 @@ def main():
             denied = response(ident)
             assert "write_disabled" in json.dumps(denied), (
                 normalized_name + " must refuse without local write opt-in")
-        print("PASS: MCP handshake, 233 tools, read and write default-deny")
+        print("PASS: MCP handshake, 255 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
