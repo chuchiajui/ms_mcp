@@ -221,11 +221,18 @@ def main():
             "wordattachlocaldotx",
             "wordinspectviewvisibility",
             "wordsetviewshowbookmarks",
-            "wordsetviewshowhiddentext"
+            "wordsetviewshowhiddentext",
+            "wordauditinlinepicturealttext",
+            "wordsetinlinepicturealttext",
+            "wordauditfloatingshapealttext",
+            "wordsetfloatingshapealttext",
+            "wordinspectdocumentnormalstyle",
+            "wordinspectmailmergeconfiguration",
+            "wordinspectcontentcontrolvalidity"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 255, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 262, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -393,6 +400,18 @@ def main():
             (29, "wordsetviewshowhiddentext", {
                 "documentIndex": 1, "expectedDocumentName": "example.docx",
                 "expectedVisible": False, "newVisible": True
+            }),
+            (30, "wordsetinlinepicturealttext", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "imageIndex": 1, "expectedStart": 0, "expectedEnd": 1,
+                "expectedType": 3, "expectedAltText": "",
+                "newAltText": "A test diagram"
+            }),
+            (31, "wordsetfloatingshapealttext", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "shapeIndex": 1, "expectedShapeName": "Shape1",
+                "expectedAnchorStart": 0, "expectedAltText": "",
+                "newAltText": "A test shape"
             })
         ):
             chosen_name = next(x["name"] for x in tools
@@ -403,7 +422,7 @@ def main():
             denied = response(ident)
             assert "write_disabled" in json.dumps(denied), (
                 normalized_name + " must refuse without local write opt-in")
-        print("PASS: MCP handshake, 255 tools, read and write default-deny")
+        print("PASS: MCP handshake, 262 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
