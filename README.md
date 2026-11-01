@@ -51,8 +51,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **181 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**188 MCP tools total**). They include structured reads and limited,
+The Word extension contains **189 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**196 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -115,7 +115,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 217 have source mappings and 63 remain not implemented.
+across 16 domains; 223 have source mappings and 57 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
@@ -269,6 +269,33 @@ As in the existing prototype, these operate on an already-open, explicitly
 allowlisted .docx, require local write opt-in and native Yes/No approval for
 changes, recheck the document scope after approval, and **do not save the
 document automatically**. No actual Windows Word acceptance has been recorded.
+
+## Styles, page layout, comparison and legacy forms (unverified)
+
+This development batch adds eight MCP tool definitions:
+
+- `WordDeleteCustomStyle` deletes only an explicitly named, non-built-in
+  paragraph/character style with unchanged style count and native consent.
+  Styles in use can be reformatted when it is deleted.
+- `WordSetSectionColumnLayout` updates spacing and the dividing line for
+  existing evenly spaced, multi-column sections. The column count remains
+  unchanged; use the previously available section column-count tool first.
+- `WordSetSectionPageBorder` changes one side's page-border line style
+  (none or single), without rewriting the other three sides.
+- `WordCompareOpenDocuments` compares two *already-open, saved*, exactly
+  allowlisted local DOCX files using native Word tracked revisions. Comparison
+  is generated into a NEW unsaved Word window; originals are not saved.
+  The result is not automatically placed on the allowlist, and needs
+  manual review and saving. No silent merge or overwrite is attempted.
+- `WordListLegacyFormFields`, `WordInsertLegacyCheckbox`,
+  `WordInsertLegacyTextInput` and `WordSetLegacyCheckboxState` support
+  native legacy form fields (not modern ContentControls). Changes require
+  native permission; a document protected for filling forms remains
+  outside this prototype's Word write scope.
+
+All operations above are **code-present only**; none have been compiled or
+accepted against a real desktop Word installation in this environment.
+These additions are not a promise of complete Word feature parity.
 
 ## npm verification entrypoint (Windows)
 
