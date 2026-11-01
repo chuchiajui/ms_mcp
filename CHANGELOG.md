@@ -8,7 +8,7 @@
 - Added paragraph border line-style editing and border inspection.
 - Added paragraph tab stop inspection/insertion and paragraph shading color.
 - Added table AutoFit fixed/content/window behavior with layout reflow warnings.
-- Added table row/column inspection, row minimum height, column width and repeat-header controls.
+- Added table row/column inspection, row height with preserved HeightRule, column width and repeat-header controls.
 - Added paragraph first-line/hanging indent, keep-together, page-break-before, widow control and outline level.
 - Added PAGE/NUMPAGES field insertion, first-page/odd-even mode controls and per-variant link-to-previous operations.
 - Added custom paragraph style rename; built-in styles remain blocked.
