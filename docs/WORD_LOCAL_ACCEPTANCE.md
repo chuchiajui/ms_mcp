@@ -222,6 +222,33 @@ None of these new tools is marked as passing until tested on desktop Word.
 
 All new operations remain unverified until Windows Word acceptance.
 
+## Advanced list templates and content controls — 25-tool batch
+
+See [WORD_25_TOOL_BATCH.md](WORD_25_TOOL_BATCH.md) for all 25
+individual MCP method names and a detailed manual acceptance matrix.
+
+- [ ] Native Word COM exposes all 25 tools, with 233 total MCP definitions.
+- [ ] A named 9-level list template is created only after exact count/name
+      validation, and is applied only to the chosen paragraph.
+- [ ] Six level property setters (number format/style, trailing character,
+      starting number, tab position and alignment) re-read old state and
+      verify the new state. A shared list template's unintended side effects
+      are inspected in Word.
+- [ ] Content control option operations compare the entire SHA-256 option
+      snapshot before and after native confirmation, and inspect actual
+      option order, display labels and stored values.
+- [ ] Dropdown selection is manually checked in the Word UI; the API does not
+      claim independently verified display text.
+- [ ] Date content-control display/storage format and locale, appearance
+      and color edits all require an exact ID, prior value and native approval.
+- [ ] A control mapped to Custom XML is refused before mutation, regardless
+      of the intended option/value change.
+- [ ] `MSMCP_ENABLE_WRITES` unset/0 rejects all 20 mutation endpoints; no
+      new method writes a source DOCX implicitly.
+- [ ] No tooling or CI uses GitHub Actions.
+
+The entire batch is source-present and remains UNVERIFIED on desktop Word.
+
 ## Fixture A — document.docx
 
 Prepare a file manually in Word with:
