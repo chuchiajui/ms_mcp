@@ -414,6 +414,114 @@ public static class WordTableStructureTools
             }
         });
 
+    [McpServerTool, Description("Inspect one Word table cell's exact range, visible text and shading color.")]
+    public static string WordInspectTableCellFormatting(int documentIndex,
+        string expectedDocumentName, int tableIndex, int rowIndex, int columnIndex) =>
+        WordContext.Read(documentIndex, expectedDocumentName, d =>
+        {
+            if (tableIndex < 1 || tableIndex > (int)d.Tables.Count)
+                return WordContext.Error("invalid_table", "Invalid table index.");
+            object? table = null, cell = null, tableRange = null, cellRange = null,
+                visibleRange = null, shading = null;
+            try
+            {
+                table = d.Tables.Item(tableIndex);
+                dynamic t = table;
+                if (rowIndex < 1 || rowIndex > (int)t.Rows.Count ||
+                    columnIndex < 1 || columnIndex > (int)t.Columns.Count)
+                    return WordContext.Error("invalid_cell", "Invalid cell coordinates or nonuniform table.");
+                tableRange = t.Range;
+                cell = t.Cell(rowIndex, columnIndex);
+                dynamic c = cell;
+                cellRange = c.Range;
+                dynamic full = cellRange;
+                visibleRange = full.Duplicate;
+                dynamic visible = visibleRange;
+                if ((int)visible.End - (int)visible.Start >= 2)
+                    visible.End = (int)visible.End - 2;
+                shading = c.Shading;
+                dynamic sh = shading;
+                return Json(new {
+                    tableIndex, rowIndex, columnIndex,
+                    tableRangeStart = (int)((dynamic)tableRange).Start,
+                    cellRangeStart = (int)full.Start, cellRangeEnd = (int)full.End,
+                    text = WordContext.CleanText((string)visible.Text, 3000),
+                    shadingColor = (int)sh.BackgroundPatternColor
+                });
+            }
+            catch
+            {
+                return WordContext.Error("cell_unavailable", "Word could not inspect this cell, possibly due to merged-cell geometry.");
+            }
+            finally
+            {
+                OfficeCom.Release(shading); OfficeCom.Release(visibleRange);
+                OfficeCom.Release(cellRange); OfficeCom.Release(tableRange);
+                OfficeCom.Release(cell); OfficeCom.Release(table);
+            }
+        });
+
+    [McpServerTool, Description("Set one Word table cell's shading background color using WdColor. Requires exact table/cell range, text and old color; local confirmation required.")]
+    public static string WordSetTableCellShadingColor(int documentIndex,
+        string expectedDocumentName, int tableIndex, int rowIndex, int columnIndex,
+        int expectedTableRangeStart, int expectedCellRangeStart, int expectedCellRangeEnd,
+        string expectedCellText, int expectedColor, int newColor) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (tableIndex < 1 || tableIndex > (int)d.Tables.Count ||
+                rowIndex < 1 || columnIndex < 1 || expectedTableRangeStart < 0 ||
+                expectedCellRangeStart < 0 || expectedCellRangeEnd < expectedCellRangeStart ||
+                expectedCellText is null || expectedCellText.Length > 3000 ||
+                !ValidWordColor(expectedColor) || !ValidWordColor(newColor))
+                return WordContext.Error("invalid_cell_shading", "Invalid table cell or WdColor value.");
+            object? table = null, cell = null, tableRange = null, cellRange = null,
+                visibleRange = null, shading = null;
+            try
+            {
+                table = d.Tables.Item(tableIndex);
+                dynamic t = table;
+                if (rowIndex > (int)t.Rows.Count || columnIndex > (int)t.Columns.Count)
+                    return WordContext.Error("invalid_cell", "Invalid cell coordinates.");
+                tableRange = t.Range;
+                cell = t.Cell(rowIndex, columnIndex);
+                dynamic c = cell;
+                cellRange = c.Range;
+                dynamic full = cellRange;
+                visibleRange = full.Duplicate;
+                dynamic visible = visibleRange;
+                if ((int)visible.End - (int)visible.Start >= 2)
+                    visible.End = (int)visible.End - 2;
+                shading = c.Shading;
+                dynamic sh = shading;
+                bool Matches() => (int)((dynamic)tableRange).Start == expectedTableRangeStart &&
+                    (int)full.Start == expectedCellRangeStart && (int)full.End == expectedCellRangeEnd &&
+                    WordContext.CleanText((string)visible.Text, 3000) == expectedCellText;
+                if (!Matches())
+                    return WordContext.Error("edit_conflict", "Table/cell range or visible text changed.");
+                string Read() => Matches()
+                    ? Convert.ToString((int)sh.BackgroundPatternColor, CultureInfo.InvariantCulture) ?? ""
+                    : "[cell identity changed]";
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                    "Set Word table cell shading", $"table {tableIndex}, cell ({rowIndex},{columnIndex})",
+                    expectedColor.ToString(CultureInfo.InvariantCulture),
+                    newColor.ToString(CultureInfo.InvariantCulture), Read,
+                    () => sh.BackgroundPatternColor = newColor);
+            }
+            catch
+            {
+                return WordContext.Error("cell_unavailable", "Word could not update this cell, possibly due to merged-cell geometry.");
+            }
+            finally
+            {
+                OfficeCom.Release(shading); OfficeCom.Release(visibleRange);
+                OfficeCom.Release(cellRange); OfficeCom.Release(tableRange);
+                OfficeCom.Release(cell); OfficeCom.Release(table);
+            }
+        });
+
+    private static bool ValidWordColor(int value) =>
+        value == -16777216 || value is >= 0 and <= 16777215;
+
     [McpServerTool, Description(
         "Apply an existing built-in or custom Word table style by exact style name, " +
         "checking current style, table range and rectangular dimensions. " +
