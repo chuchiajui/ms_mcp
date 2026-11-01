@@ -61,7 +61,8 @@ public static class WordWriteTools
                     return WordContext.Error("edit_conflict", "Paragraph text changed.");
                 font = r.Font;
                 dynamic f = font;
-                string Read() => FontValue(f, property);
+                string Read() => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
+                    ? FontValue(f, property) : "[paragraph changed]";
                 void Write() => SetFontValue(f, property, newValue);
                 return WordContext.Apply(ct, "Set Word font " + property,
                     $"paragraph {paragraphIndex}", expectedValue, newValue, Read, Write);
@@ -91,7 +92,8 @@ public static class WordWriteTools
                 dynamic v = fmt;
                 return WordContext.Apply(ct, "Set Word paragraph " + property,
                     $"paragraph {paragraphIndex}", expectedValue, newValue,
-                    () => ParagraphValue(v, property),
+                    () => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
+                        ? ParagraphValue(v, property) : "[paragraph changed]",
                     () => SetParagraphValue(v, property, newValue));
             }
             finally { OfficeCom.Release(fmt); OfficeCom.Release(span); OfficeCom.Release(para); }
@@ -131,7 +133,9 @@ public static class WordWriteTools
                 }
                 return WordContext.Apply(ct, "Set Word paragraph style",
                     $"paragraph {paragraphIndex}", expectedStyleName, finalName,
-                    Read, () => r.Style = target);
+                    () => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
+                        ? Read() : "[paragraph changed]",
+                    () => r.Style = target);
             }
             finally { OfficeCom.Release(newStyle); OfficeCom.Release(span); OfficeCom.Release(para); }
         });
