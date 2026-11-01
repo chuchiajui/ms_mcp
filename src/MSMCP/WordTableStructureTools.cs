@@ -50,7 +50,10 @@ public static class WordTableStructureTools
                     tableIndex, rangeStart = (int)r.Start, rangeEnd = (int)r.End,
                     rows, columns, rectangular = rows.HasValue && columns.HasValue,
                     styleName = StyleName(style),
-                    title = WordContext.Short(Convert.ToString(t.Title), 250)
+                    title = WordContext.Short(Convert.ToString(t.Title), 250),
+                    allowAutoFit = (bool)t.AllowAutoFit,
+                    preferredWidthPt = (double)t.PreferredWidth,
+                    preferredWidthType = (int)t.PreferredWidthType
                 });
             }
             finally
@@ -152,6 +155,66 @@ public static class WordTableStructureTools
             OfficeCom.Release(table);
         }
     }
+
+    [McpServerTool, Description(
+        "Set Word table AutoFit behavior: 0=fixed, 1=fit contents, 2=fit window. " +
+        "Checks exact table range/shape and old AllowAutoFit state; local confirmation required. " +
+        "The table may resize and reflow.")]
+    public static string WordSetTableAutoFitBehavior(int documentIndex,
+        string expectedDocumentName, int tableIndex, int expectedTableRangeStart,
+        int expectedRows, int expectedColumns, bool expectedAllowAutoFit, int newBehavior) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (tableIndex < 1 || tableIndex > (int)d.Tables.Count ||
+                expectedTableRangeStart < 0 || expectedRows is < 1 or > 200 ||
+                expectedColumns is < 1 or > 50 || newBehavior is < 0 or > 2)
+                return WordContext.Error("invalid_autofit", "Invalid table or AutoFit behavior (0 fixed, 1 contents, 2 window).");
+            object? table = null, range = null;
+            try
+            {
+                table = d.Tables.Item(tableIndex);
+                dynamic t = table;
+                range = t.Range;
+                dynamic r = range;
+                bool Matches() => (int)r.Start == expectedTableRangeStart &&
+                    (int)t.Rows.Count == expectedRows && (int)t.Columns.Count == expectedColumns &&
+                    (bool)t.AllowAutoFit == expectedAllowAutoFit;
+                if (!Matches())
+                    return WordContext.Error("edit_conflict", "Table range, shape or AutoFit state changed.");
+                string originalPath = (string)d.FullName;
+                string label = newBehavior switch {
+                    0 => "fixed table dimensions",
+                    1 => "automatically fit cell contents",
+                    2 => "automatically fit document window",
+                    _ => "invalid"
+                };
+                if (!WordContext.Approve("Change Word table AutoFit",
+                    $"table {tableIndex}, range {expectedTableRangeStart}",
+                    $"AllowAutoFit={expectedAllowAutoFit}",
+                    label))
+                    return WordContext.Error("cancelled", "User declined table AutoFit change.");
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
+                    return WordContext.Error("scope_changed", "Document identity or permission changed.");
+                if (!Matches())
+                    return WordContext.Error("edit_conflict", "Table changed during confirmation.");
+                t.AutoFitBehavior(newBehavior);
+                bool expectedResult = newBehavior != 0;
+                bool verified = (bool)t.AllowAutoFit == expectedResult;
+                return Json(new {
+                    status = verified ? "applied" : "verification_failed",
+                    behavior = newBehavior, allowAutoFit = (bool)t.AllowAutoFit,
+                    preferredWidthPt = (double)t.PreferredWidth,
+                    savedByMsmcp = false, automaticRollback = false,
+                    note = "AutoFit can resize columns and change wrapping/page layout; inspect the table in Word."
+                });
+            }
+            catch
+            {
+                return WordContext.Error("autofit_failed", "Word could not change table AutoFit behavior.");
+            }
+            finally { OfficeCom.Release(range); OfficeCom.Release(table); }
+        });
 
     [McpServerTool, Description("Inspect a table row's exact Word range, height and repeat-header state for a later guarded edit.")]
     public static string WordInspectTableRow(int documentIndex, string expectedDocumentName,
