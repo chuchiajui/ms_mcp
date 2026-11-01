@@ -59,6 +59,7 @@ WORD_SOURCE = [
     "WordCommentThreadTools.cs",
     "WordAttachedTemplateTools.cs",
     "WordViewVisibilityTools.cs",
+    "WordDocumentAuditTools.cs",
 ]
 errors = []
 
@@ -454,6 +455,24 @@ check(all(x in (CODE_DIR / "WordNativeChartTools.cs").read_text(encoding="utf-8"
           for x in ("InlineShapes.AddChart(", "Shapes.AddChart2(",
                     "WordContext.Approve", "WordContext.Apply")),
       "Chart insert/format must be consent gated")
+check(all(name in tools for name in (
+    "WordAuditInlinePictureAltText",
+    "WordSetInlinePictureAltText",
+    "WordAuditFloatingShapeAltText",
+    "WordSetFloatingShapeAltText",
+    "WordInspectDocumentNormalStyle",
+    "WordInspectMailMergeConfiguration",
+    "WordInspectContentControlValidity",
+)), "Word document diagnostics and alt-text tools not registered")
+audit_source = (CODE_DIR / "WordDocumentAuditTools.cs").read_text(encoding="utf-8")
+check("WordContext.Apply" in audit_source and
+      "WordContext.Read" in audit_source and
+      "WordContext.Write" in audit_source and
+      "WordContext.IsWritableTarget" not in audit_source and
+      "WordContext.Apply(ct" in audit_source and
+      "AlternativeText" in audit_source and
+      "MailMerge" in audit_source,
+      "Audit tool writes must use centralized scoped consent and read-back")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
