@@ -586,7 +586,7 @@ public static class WordTableStructureTools
                 string Read() => Matches()
                     ? Convert.ToString((int)sh.BackgroundPatternColor, CultureInfo.InvariantCulture) ?? ""
                     : "[cell identity changed]";
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Set Word table cell shading", $"table {tableIndex}, cell ({rowIndex},{columnIndex})",
                     expectedColor.ToString(CultureInfo.InvariantCulture),
                     newColor.ToString(CultureInfo.InvariantCulture), Read,
@@ -641,7 +641,7 @@ public static class WordTableStructureTools
                     (int)full.Start == expectedCellRangeStart && (int)full.End == expectedCellRangeEnd &&
                     WordContext.CleanText((string)visible.Text, 3000) == expectedCellText;
                 if (!Matches()) return WordContext.Error("edit_conflict", "Table/cell range or text changed.");
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Set Word table cell border style", $"table {tableIndex}, cell ({rowIndex},{columnIndex}), edge {edge}",
                     expectedLineStyle.ToString(CultureInfo.InvariantCulture),
                     newLineStyle.ToString(CultureInfo.InvariantCulture),
@@ -724,7 +724,7 @@ public static class WordTableStructureTools
                     }
                     catch { return "[table identity changed]"; }
                 }
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Apply Word table style", $"table {tableIndex}, range {expectedRangeStart}",
                     expectedStyleName, canonicalName, Read, () => t.Style = canonicalName);
             }
