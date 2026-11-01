@@ -51,8 +51,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **189 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**196 MCP tools total**). They include structured reads and limited,
+The Word extension contains **197 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**204 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -115,7 +115,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 223 have source mappings and 57 remain not implemented.
+across 16 domains; 229 have source mappings and 51 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
@@ -296,6 +296,37 @@ This development batch adds eight MCP tool definitions:
 All operations above are **code-present only**; none have been compiled or
 accepted against a real desktop Word installation in this environment.
 These additions are not a promise of complete Word feature parity.
+
+## Document diagnostics and legacy form values (source-only)
+
+Eight additional Word MCP tools are now registered:
+
+- `WordInspectCompatibilityMode` reads Word's current CompatibilityMode,
+  SaveFormat and running Word version; it does not convert the document.
+- `WordInspectRangeProofingLanguage` reports Word's assigned LanguageID,
+  LanguageIDFarEast and NoProofing state for an exactly matched text range.
+  This is **not** automatic language detection.
+- `WordInspectPermissionStatus` reads Word protection/read-only state and
+  whether IRM appears enabled, without listing individual users or altering
+  permissions. Unknown IRM state is returned as null, not guessed.
+- `WordInspectPrivacyMetadata` lists built-in document-property names and
+  values, which **may include private names and comments**. This is an
+  inspection tool, **not** full document inspection or metadata removal.
+- `WordThesaurusSuggestions` uses the locally installed Word thesaurus
+  and a specified language ID. It makes no document edits and does not
+  contact an MSMCP translation service.
+- `WordInspectLegacyTextInputOptions`, `WordSetLegacyTextInputResult`, and
+  `WordSetLegacyTextInputDefault` read or update a named legacy text-form
+  field. Write operations require native approval and verify the previous
+  value; 255-character default/result limits apply. This covers legacy
+  text-input options, **not** every type of form control.
+
+The generic native Word permission dialog now accurately distinguishes
+ordinary edits from explicit Save/Save As/file operations. File-writing
+operations still require their separate local opt-ins.
+
+All added implementations remain **unverified in real Word** and must be
+tested with disposable files before a production release.
 
 ## npm verification entrypoint (Windows)
 
