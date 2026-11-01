@@ -61,11 +61,18 @@ def main():
         required = {
             "officelistapplications", "officelistdocuments", "officereaddocument",
             "officesetexcelcell", "officereplacewordparagraph",
-            "officereplacepowerpointshapetext", "officeundolastedit"
+            "officereplacepowerpointshapetext", "officeundolastedit",
+            "wordoverview", "wordreadtextspan", "wordlistparagraphs",
+            "wordlisttables", "wordreadtablecell", "wordlistsections",
+            "wordliststyles", "wordlistbookmarks", "wordlistfields",
+            "wordlistcomments", "wordlistrevisions", "wordlistcontentcontrols",
+            "wordlisttoc", "wordreadheaderfooter", "wordinspectstyle",
+            "wordsetfont", "wordsetparagraphformat", "wordsetparagraphstyle",
+            "wordsettablecelltext", "wordinserttableatend", "wordexportpdf"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 7, f"Unexpected tools exposed: {tools!r}"
+        assert len(tools) == 51, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -86,7 +93,7 @@ def main():
         denied_write = response(4)
         assert "write_disabled" in json.dumps(denied_write), (
             "Undo must fail closed with writes disabled")
-        print("PASS: MCP handshake, seven tools, read and write default-deny")
+        print("PASS: MCP handshake, 51 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
