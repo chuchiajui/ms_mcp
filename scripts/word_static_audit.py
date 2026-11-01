@@ -45,6 +45,11 @@ tool_methods = re.findall(r"public static string\s+(Word\w+)\s*\(", source)
 tools = set(tool_methods)
 check(len(tools) >= 40, "Word MCP tool count unexpectedly low")
 check(len(tool_methods) == len(tools), "Duplicate Word MCP tool method name")
+decorated_methods = re.findall(
+    r"\[McpServerTool[^\]]*\][\s\S]{0,350}?public static string\s+(Word\w+)\s*\(",
+    source)
+check(len(decorated_methods) == len(tool_methods),
+      "Every public Word tool method must be MCP-registered")
 advanced_font_tools = {
     "WordSetRangeHighlightColor", "WordSetFontStrikeThrough",
     "WordSetFontDoubleStrikeThrough", "WordSetFontSuperscript",
@@ -66,6 +71,15 @@ section_layout_tools = {
     "WordSetSectionColumnCount",
 }
 check(section_layout_tools <= tools, "One or more section layout tools are missing")
+text_source = (CODE_DIR / "WordTextOperationTools.cs").read_text(encoding="utf-8")
+check("MaxDocumentScan = 400_000" in text_source and "MaxMatches = 100" in text_source,
+      "Word text search/replace bounds are missing")
+check("WordContext.Approve" in text_source and
+      "WordContext.IsWritableTarget" in text_source and
+      "ct.ThrowIfCancellationRequested()" in text_source,
+      "Text mutations must require local approval, post-consent scope recheck and cancellation")
+check(not re.search(r"\bClipboard\s*\.", text_source),
+      "Text operation tools must not access the global clipboard")
 check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", source),
       "Unexpected direct save or macro-run invocation in Word tool sources")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
