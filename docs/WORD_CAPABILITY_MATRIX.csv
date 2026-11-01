@@ -82,7 +82,7 @@
 "W-05-005","樣式與佈景","create style","Styles","code_present_unverified","WordCreateParagraphStyle","https://learn.microsoft.com/en-us/office/vba/api/word.styles"
 "W-05-006","樣式與佈景","update style definition","Styles","code_present_unverified","WordSetCustomParagraphStyleFont","https://learn.microsoft.com/en-us/office/vba/api/word.styles"
 "W-05-007","樣式與佈景","delete custom style","Styles","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.styles"
-"W-05-008","樣式與佈景","rename custom style","Styles","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.styles"
+"W-05-008","樣式與佈景","rename custom style","Styles","code_present_unverified","WordRenameCustomParagraphStyle","https://learn.microsoft.com/en-us/office/vba/api/word.styles"
 "W-05-009","樣式與佈景","style inheritance","Styles","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.styles"
 "W-05-010","樣式與佈景","quick style set","Styles","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.styles"
 "W-05-011","樣式與佈景","theme colors","Styles","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.styles"
