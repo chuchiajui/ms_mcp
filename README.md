@@ -85,6 +85,10 @@ The newer Word operations use Word's own Undo where appropriate;
 OfficeUndoLastEdit covers only edits made through the older Office edit tools.
 PDF export writes a new file; it does **not** save the original DOCX.
 
+The local verification script additionally runs a Word post-consent
+document-identity test program using fake Word objects; this does **not**
+establish that the COM implementation works with real Word.
+
 Run the dedicated [Word acceptance protocol](docs/WORD_LOCAL_ACCEPTANCE.md)
 on an interactive Windows machine before trusting the implementation.
 
