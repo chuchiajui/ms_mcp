@@ -149,6 +149,16 @@ or screen-based validation.
 - Undo is only one step and only while this server process remains running.
 - Release acceptance is manual and documented, not CI-backed.
 
+To create a local Windows release-candidate ZIP **after completing manual
+Office acceptance**, run:
+
+~~~powershell
+.\scripts\release-local.ps1 -ManualAcceptanceCompleted
+~~~
+
+This does not use GitHub Actions. It creates a local ZIP and prints its SHA-256
+hash; it does not publish or upload artifacts on your behalf.
+
 Further docs:
 [Security](SECURITY.md) ·
 [Roadmap](docs/ROADMAP.md) ·
