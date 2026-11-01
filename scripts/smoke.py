@@ -21,6 +21,7 @@ def main():
     environment.pop("MSMCP_ENABLE_FILE_IO", None)
     environment.pop("MSMCP_ALLOWED_ASSETS", None)
     environment.pop("MSMCP_ALLOWED_NEW_FILES", None)
+    environment.pop("MSMCP_ALLOWED_TEMPLATES", None)
     environment.pop("MSMCP_ENABLE_PRINTING", None)
     environment.pop("MSMCP_EXPORT_DIRECTORY", None)
     proc = subprocess.Popen(COMMAND, cwd=ROOT, env=environment, stdin=subprocess.PIPE,
