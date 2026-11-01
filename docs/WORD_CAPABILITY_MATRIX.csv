@@ -153,7 +153,7 @@
 "W-09-022","表格","nested table","Tables","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.table"
 "W-10-001","圖片與圖形","list inline shapes","InlineShapes","code_present_unverified","WordListInlineShapes","https://learn.microsoft.com/en-us/office/vba/api/word.inlineshapes"
 "W-10-002","圖片與圖形","insert picture","InlineShapes","code_present_unverified","WordInsertInlinePicture","https://learn.microsoft.com/en-us/office/vba/api/word.inlineshapes"
-"W-10-003","圖片與圖形","replace picture","InlineShapes","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.inlineshapes"
+"W-10-003","圖片與圖形","replace picture","InlineShapes","code_present_unverified","WordReplaceInlinePicture","https://learn.microsoft.com/en-us/office/vba/api/word.inlineshapes"
 "W-10-004","圖片與圖形","resize inline picture","InlineShapes","code_present_unverified","WordResizeInlineShapeWidth","https://learn.microsoft.com/en-us/office/vba/api/word.inlineshapes"
 "W-10-005","圖片與圖形","alt text","InlineShapes","code_present_unverified","WordSetInlineShapeAltText","https://learn.microsoft.com/en-us/office/vba/api/word.inlineshapes"
 "W-10-006","圖片與圖形","picture crop","InlineShapes","code_present_unverified","WordSetInlinePictureCrop","https://learn.microsoft.com/en-us/office/vba/api/word.inlineshapes"
