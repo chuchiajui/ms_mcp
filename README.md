@@ -111,6 +111,7 @@ window and retry; COM's Running Object Table registration is not always immediat
 
 For security details see [SECURITY.md](SECURITY.md).
 For features and acceptance status see [docs/ROADMAP.md](docs/ROADMAP.md).
+For reproducible offline verification see [docs/LOCAL_ACCEPTANCE.md](docs/LOCAL_ACCEPTANCE.md).
 
 ## Non-negotiable repository rule
 
