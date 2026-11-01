@@ -4,6 +4,7 @@ Set-StrictMode -Version Latest
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $project = Join-Path $root 'src/MSMCP/MSMCP.csproj'
 $policyChecks = Join-Path $root 'tests/PolicyChecks/PolicyChecks.csproj'
+$wordScopeChecks = Join-Path $root 'tests/WordScopeChecks/WordScopeChecks.csproj'
 
 if (Test-Path (Join-Path $root '.github/workflows')) {
     throw 'GitHub Actions workflows are prohibited for MSMCP.'
@@ -22,6 +23,10 @@ if ($LASTEXITCODE -ne 0) { throw 'dotnet build failed' }
 Write-Host 'MSMCP | Local document allowlist policy tests'
 & dotnet run --project $policyChecks --configuration Release --nologo
 if ($LASTEXITCODE -ne 0) { throw 'Document policy tests failed' }
+
+Write-Host 'MSMCP | Word post-consent scope and document identity tests'
+& dotnet run --project $wordScopeChecks --configuration Release --nologo
+if ($LASTEXITCODE -ne 0) { throw 'Word scope checks failed' }
 
 $python = Get-Command python -ErrorAction SilentlyContinue
 if ($python) {
