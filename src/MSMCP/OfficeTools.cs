@@ -35,6 +35,9 @@ public static class OfficeTools
         Execute(() =>
         {
             var (key, progId) = Resolve(application);
+            if (!DocumentAccessPolicy.HasAllowlist)
+                return Error("scope_required", "Set MSMCP_ALLOWED_FILES to absolute local file paths before listing or reading documents.");
+
             object? instance = OfficeCom.Attach(progId);
             if (instance is null)
                 return Error("not_running", key + " is not available in the current desktop session.");
@@ -57,15 +60,17 @@ public static class OfficeTools
                     {
                         document = GetDocument(app, key, i);
                         dynamic doc = document;
-                        documents.Add(new { index = i, name = (string)doc.Name });
+                        string fullName = (string)doc.FullName;
+                        if (DocumentAccessPolicy.IsAllowed(fullName))
+                            documents.Add(new { index = i, name = (string)doc.Name });
                     }
                     finally { OfficeCom.Release(document); }
                 }
 
                 return JsonSerializer.Serialize(new
                 {
-                    application = key, totalCount = count,
-                    truncated = count > 100, documents
+                    application = key, permittedCount = documents.Count,
+                    scanTruncated = count > 100, documents
                 });
             }
             finally { OfficeCom.Release(instance); }
@@ -82,6 +87,11 @@ public static class OfficeTools
                 return Error("invalid_index", "documentIndex must be >= 1.");
             if (string.IsNullOrWhiteSpace(expectedDocumentName))
                 return Error("missing_name", "expectedDocumentName is required.");
+
+            if (!DocumentAccessPolicy.HasAllowlist)
+                return Error("scope_required", "Set MSMCP_ALLOWED_FILES to absolute local file paths before listing or reading documents.");
+            if (documentIndex > 100)
+                return Error("index_limit", "Document index exceeds the v0.1 limit of 100.");
 
             int limit = Math.Clamp(maxItems, 1, 20);
             object? instance = OfficeCom.Attach(progId);
@@ -108,6 +118,9 @@ public static class OfficeTools
                     string name = (string)doc.Name;
                     if (!string.Equals(name, expectedDocumentName, StringComparison.Ordinal))
                         return Error("stale_document", "The document at this index has changed; list documents again.");
+                    string fullName = (string)doc.FullName;
+                    if (!DocumentAccessPolicy.IsAllowed(fullName))
+                        return Error("document_not_allowed", "This saved local file is not in MSMCP_ALLOWED_FILES.");
 
                     object preview = key switch
                     {
