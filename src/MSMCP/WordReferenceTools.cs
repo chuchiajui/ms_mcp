@@ -261,6 +261,87 @@ public static class WordReferenceTools
         });
 
     [McpServerTool, Description(
+        "Unlink one exact Word field, converting it to its current displayed result text. " +
+        "Checks field index/type/code/result/range and document field count; refuses while Track Changes is enabled.")]
+    public static string WordUnlinkField(int documentIndex, string expectedDocumentName,
+        int fieldIndex, int expectedDocumentFieldCount, int expectedFieldType,
+        int expectedCodeStart, int expectedCodeEnd, int expectedResultStart, int expectedResultEnd,
+        string expectedCode, string expectedResult) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (fieldIndex < 1 || expectedDocumentFieldCount is < 1 or > 10000 ||
+                fieldIndex > expectedDocumentFieldCount || expectedCodeStart < 0 ||
+                expectedCodeEnd < expectedCodeStart || expectedResultStart < 0 ||
+                expectedResultEnd < expectedResultStart ||
+                expectedCode is null || expectedCode.Length > 1000 ||
+                expectedResult is null || expectedResult.Length > 5000 ||
+                expectedCode.IndexOfAny(new[] { '\r', '\n', '\a' }) >= 0)
+                return WordContext.Error("invalid_field", "Invalid field identity or bounded field text.");
+            if ((bool)d.TrackRevisions)
+                return WordContext.Error("track_changes_enabled", "Unlinking fields is refused while Track Changes is enabled.");
+            if ((int)d.Fields.Count != expectedDocumentFieldCount)
+                return WordContext.Error("edit_conflict", "Document field count differs from expected.");
+
+            object? fieldObject = null, codeRange = null, resultRange = null;
+            try
+            {
+                fieldObject = d.Fields.Item(fieldIndex);
+                dynamic field = fieldObject;
+                codeRange = field.Code;
+                resultRange = field.Result;
+                dynamic code = codeRange, result = resultRange;
+                bool Matches() => (int)d.Fields.Count == expectedDocumentFieldCount &&
+                    (int)field.Type == expectedFieldType &&
+                    (int)code.Start == expectedCodeStart && (int)code.End == expectedCodeEnd &&
+                    (int)result.Start == expectedResultStart && (int)result.End == expectedResultEnd &&
+                    string.Equals((string)code.Text, expectedCode, StringComparison.Ordinal) &&
+                    string.Equals((string)result.Text, expectedResult, StringComparison.Ordinal);
+                if (!Matches())
+                    return WordContext.Error("edit_conflict", "Field type, code, result or range differs from expected.");
+                string originalPath = (string)d.FullName;
+                if (!WordContext.Approve("Unlink Word field",
+                    $"field {fieldIndex}, type {expectedFieldType}, code range {expectedCodeStart}–{expectedCodeEnd}",
+                    WordContext.Short(expectedCode, 400),
+                    "Replace field with its current displayed result: " + WordContext.Short(expectedResult, 400)))
+                    return WordContext.Error("cancelled", "User declined field unlink.");
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
+                    return WordContext.Error("scope_changed", "Document identity or permission changed.");
+                if ((bool)d.TrackRevisions || !Matches())
+                    return WordContext.Error("edit_conflict", "Field or review state changed during confirmation.");
+
+                field.Unlink();
+                int observedCount = (int)d.Fields.Count;
+                object? verificationRange = null;
+                try
+                {
+                    int verifyStart = Math.Min(expectedResultStart, (int)((dynamic)d.Content).End);
+                    int verifyEnd = Math.Min(verifyStart + expectedResult.Length,
+                        (int)((dynamic)d.Content).End - 1);
+                    verificationRange = d.Range(verifyStart, verifyEnd);
+                    string observed = (string)((dynamic)verificationRange).Text;
+                    bool verified = observedCount == expectedDocumentFieldCount - 1 &&
+                        string.Equals(observed, expectedResult, StringComparison.Ordinal);
+                    return Json(new {
+                        status = verified ? "applied" : "verification_failed",
+                        fieldCount = observedCount, result = WordContext.Short(observed, 500),
+                        savedByMsmcp = false, automaticRollback = false
+                    });
+                }
+                finally { OfficeCom.Release(verificationRange); }
+            }
+            catch
+            {
+                return WordContext.Error("field_unlink_failed", "Word could not unlink the field; inspect the displayed result and field count manually.");
+            }
+            finally
+            {
+                OfficeCom.Release(resultRange); OfficeCom.Release(codeRange);
+                OfficeCom.Release(fieldObject);
+            }
+        });
+
+    [McpServerTool, Description(
         "Update only safe built-in Word fields (PAGE, NUMPAGES, DATE, TIME, word/character counts, filename, title, subject, author and revision/date metadata) inside one exact text range. " +
         "External, database, DDE, INCLUDETEXT, mail-merge and unknown fields cause a refusal.")]
     public static string WordUpdateSafeFields(int documentIndex, string expectedDocumentName,
