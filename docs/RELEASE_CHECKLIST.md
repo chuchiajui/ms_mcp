@@ -5,7 +5,7 @@
 - [x] Default-deny access to document content.
 - [x] Edit features require MSMCP_ENABLE_WRITES=1 AND a local Windows Yes/No prompt.
 - [x] No automatic Save, SaveAs, VBA, arbitrary command execution or cloud endpoint.
-- [ ] Validate WordSaveDocument and WordOpenDocument / WordCreateDocument / WordCloseSavedDocument / WordCopySavedDocument / WordSaveAsNewDocx in real Word, including failure, cancellation and file-race behavior.\n- [ ] Test WordInspectTableSnapshot / delete row, column, table / split cell with synthetic tables and verify data preservation boundaries.\n- [ ] Test WordInsertTableAtPosition, WordSetPaperSizePreset, WordInsertTextBox, WordSetTextBoxText and WordSetFloatingShapeWrap in real Word; inspect layout, page reflow, and Undo.\n- [ ] Verify all revision accept/reject paths and no truncated review snapshots; test large/multi-story revisions and partial failures.\n- [ ] Test basic formatting, Word proofing result reads, document variables, table captions and Word drawing crop/move/fill.\n- [ ] Test native print preview, physical print opt-in and actual printer selection with one disposable page (only if intentionally authorized).\n- [ ] Test XPS no-overwrite export, same-document formatted-copy and two directions of table/text conversion.
+- [ ] Validate WordSaveDocument and WordOpenDocument / WordCreateDocument / WordCloseSavedDocument / WordCopySavedDocument / WordSaveAsNewDocx in real Word, including failure, cancellation and file-race behavior.\n- [ ] Test WordInspectTableSnapshot / delete row, column, table / split cell with synthetic tables and verify data preservation boundaries.\n- [ ] Test WordInsertTableAtPosition, WordSetPaperSizePreset, WordInsertTextBox, WordSetTextBoxText and WordSetFloatingShapeWrap in real Word; inspect layout, page reflow, and Undo.\n- [ ] Verify all revision accept/reject paths and no truncated review snapshots; test large/multi-story revisions and partial failures.\n- [ ] Test basic formatting, Word proofing result reads, document variables, table captions and Word drawing crop/move/fill.\n- [ ] Test native print preview, physical print opt-in and actual printer selection with one disposable page (only if intentionally authorized).\n- [ ] Test XPS no-overwrite export, same-document formatted-copy and two directions of table/text conversion.\n- [ ] Test style deletion, existing-column spacing, page border sides, two-document native comparison and legacy checkbox/text form fields with real Word.
 - [x] No sample personal documents, environment files, secrets or credentials added.
 - [x] MIT LICENSE added.
 - [x] Security disclosure guidance and installation instructions documented.
@@ -17,7 +17,7 @@
 
 - [ ] Execute docs/WORD_LOCAL_ACCEPTANCE.md with actual desktop Word.
 - [ ] Review docs/WORD_CAPABILITY_MATRIX.csv and link test evidence to each verified capability.
-- [ ] Resolve the 63 not_implemented Word items or explicitly narrow the announced
+- [ ] Resolve the 57 not_implemented Word items or explicitly narrow the announced
       v1.0 scope. Do not advertise complete Word parity.
 - [ ] Inspect export PDF privacy, graphics, tracked changes and rich-text preservation.
 - [ ] No GitHub Actions used.
