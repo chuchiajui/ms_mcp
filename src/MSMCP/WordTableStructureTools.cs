@@ -442,12 +442,33 @@ public static class WordTableStructureTools
                     visible.End = (int)visible.End - 2;
                 shading = c.Shading;
                 dynamic sh = shading;
+                var borders = new List<object>();
+                foreach (int edge in new[] { -1, -2, -3, -4 })
+                {
+                    object? border = null;
+                    try
+                    {
+                        border = c.Borders.Item(edge);
+                        dynamic bd = border;
+                        borders.Add(new {
+                            edge, lineStyle = (int)bd.LineStyle,
+                            lineWidth = SafeInt(() => (int)bd.LineWidth),
+                            color = SafeInt(() => (int)bd.Color),
+                            visible = SafeInt(() => (int)bd.Visible)
+                        });
+                    }
+                    catch
+                    {
+                        borders.Add(new { edge, unavailable = true });
+                    }
+                    finally { OfficeCom.Release(border); }
+                }
                 return Json(new {
                     tableIndex, rowIndex, columnIndex,
                     tableRangeStart = (int)((dynamic)tableRange).Start,
                     cellRangeStart = (int)full.Start, cellRangeEnd = (int)full.End,
                     text = WordContext.CleanText((string)visible.Text, 3000),
-                    shadingColor = (int)sh.BackgroundPatternColor
+                    shadingColor = (int)sh.BackgroundPatternColor, borders
                 });
             }
             catch
@@ -519,6 +540,72 @@ public static class WordTableStructureTools
                 OfficeCom.Release(cell); OfficeCom.Release(table);
             }
         });
+
+    [McpServerTool, Description("Set one table cell's top/left/bottom/right border line style. Keeps existing width and color; requires exact cell range/text and old line style.")]
+    public static string WordSetTableCellBorderStyle(int documentIndex,
+        string expectedDocumentName, int tableIndex, int rowIndex, int columnIndex,
+        int expectedTableRangeStart, int expectedCellRangeStart, int expectedCellRangeEnd,
+        string expectedCellText, int edge, int expectedLineStyle, int newLineStyle) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (tableIndex < 1 || tableIndex > (int)d.Tables.Count ||
+                rowIndex < 1 || columnIndex < 1 || expectedTableRangeStart < 0 ||
+                expectedCellRangeStart < 0 || expectedCellRangeEnd < expectedCellRangeStart ||
+                expectedCellText is null || expectedCellText.Length > 3000 ||
+                edge is not (-1 or -2 or -3 or -4) ||
+                !ValidBorderLineStyle(expectedLineStyle) || !ValidBorderLineStyle(newLineStyle))
+                return WordContext.Error("invalid_cell_border", "Use a valid cell, edge (-1 top, -2 left, -3 bottom, -4 right) and supported line style.");
+            object? table = null, cell = null, tableRange = null, cellRange = null,
+                visibleRange = null, border = null;
+            try
+            {
+                table = d.Tables.Item(tableIndex);
+                dynamic t = table;
+                if (rowIndex > (int)t.Rows.Count || columnIndex > (int)t.Columns.Count)
+                    return WordContext.Error("invalid_cell", "Invalid cell coordinates.");
+                tableRange = t.Range;
+                cell = t.Cell(rowIndex, columnIndex);
+                dynamic c = cell;
+                cellRange = c.Range;
+                dynamic full = cellRange;
+                visibleRange = full.Duplicate;
+                dynamic visible = visibleRange;
+                if ((int)visible.End - (int)visible.Start >= 2)
+                    visible.End = (int)visible.End - 2;
+                border = c.Borders.Item(edge);
+                dynamic bd = border;
+                bool Matches() => (int)((dynamic)tableRange).Start == expectedTableRangeStart &&
+                    (int)full.Start == expectedCellRangeStart && (int)full.End == expectedCellRangeEnd &&
+                    WordContext.CleanText((string)visible.Text, 3000) == expectedCellText;
+                if (!Matches()) return WordContext.Error("edit_conflict", "Table/cell range or text changed.");
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                    "Set Word table cell border style", $"table {tableIndex}, cell ({rowIndex},{columnIndex}), edge {edge}",
+                    expectedLineStyle.ToString(CultureInfo.InvariantCulture),
+                    newLineStyle.ToString(CultureInfo.InvariantCulture),
+                    () => Matches() ? Convert.ToString((int)bd.LineStyle, CultureInfo.InvariantCulture) ?? ""
+                        : "[cell identity changed]",
+                    () => bd.LineStyle = newLineStyle);
+            }
+            catch
+            {
+                return WordContext.Error("cell_border_unavailable", "Word could not access or update this border, possibly due to merged-cell geometry.");
+            }
+            finally
+            {
+                OfficeCom.Release(border); OfficeCom.Release(visibleRange);
+                OfficeCom.Release(cellRange); OfficeCom.Release(tableRange);
+                OfficeCom.Release(cell); OfficeCom.Release(table);
+            }
+        });
+
+    private static bool ValidBorderLineStyle(int value) =>
+        value is 0 or 1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 12 or 13;
+
+    private static int SafeInt(Func<int> read)
+    {
+        try { return read(); }
+        catch { return int.MinValue; }
+    }
 
     private static bool ValidWordColor(int value) =>
         value == -16777216 || value is >= 0 and <= 16777215;
