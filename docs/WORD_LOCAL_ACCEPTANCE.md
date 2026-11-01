@@ -97,6 +97,8 @@ For **each** write tool:
 - [ ] Verify cell shading does not alter cell text, borders, neighboring cells or
       the table's row/column geometry; reject merged cells where Word can't map
       the requested cell coordinates consistently.
+- [ ] Verify border edge mapping (-1 top, -2 left, -3 bottom, -4 right) and
+      ensure width/color remain unchanged when the line style changes.
 
 ### Tool-specific Word checks
 
@@ -147,6 +149,7 @@ For **each** write tool:
 | WordSetParagraphShadingColor | Change WdColor background, verify old and new values in Word UI |
 | WordInspectTableCellFormatting | Verify cell visible text, table range, cell range and WdColor |
 | WordSetTableCellShadingColor | Change only selected cell shading; reject changed table/cell range or text |
+| WordSetTableCellBorderStyle | Change only selected top/left/bottom/right line style; preserve width/color |
 
 ## Publication / completion gates
 
