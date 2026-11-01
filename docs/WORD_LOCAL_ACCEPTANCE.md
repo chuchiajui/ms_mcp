@@ -53,6 +53,8 @@ Create a separate protected and read-only test document.
 - [ ] WordProofingOverview reports counts and language without auto-correction.
 - [ ] WordReadView reads the active Word window state.
 - [ ] WordReadHeaderFooter handles primary, first, even and missing variants.
+- [ ] Insert PAGE and NUMPAGES fields in primary/first/even headers and footers;
+      refuse linked-to-previous sections and header/footer tables; verify values.
 - [ ] WordFindText returns Word-native Range.Start and Range.End offsets; verify Unicode
       surrogate pairs and mixed Chinese/English text. Reject Word ^ escape sequences.
 - [ ] All reference/footnote/endnote statistics and insertion operations pass
@@ -121,6 +123,7 @@ For **each** write tool:
 | WordUpdateToc | Observe field and page number changes |
 | WordInsertTableAtEnd | Creates one bounded table; count changes by exactly one |
 | WordSetHeaderFooterText | Refuses linked-to-previous until manually unlinked |
+| WordInsertPageNumberField | Append PAGE/NUMPAGES to unlinked header/footer; verify field count and rendered result |
 | WordSetSimpleList | Bullet/number/none; inspect linked list side effects |
 | WordSetContentControlText | Unlocked rich/plain text only |
 | WordSetInlineShapeAltText | Updates one image's alternative text |
