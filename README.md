@@ -47,8 +47,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **105 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**112 MCP tools total**). They include structured reads and limited,
+The Word extension contains **115 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**122 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -64,6 +64,11 @@ individually approved edits in many Word domains.
   bookmarks, review comments,
   change-tracking state, table of contents, simple lists, header/footer text,
   inline image alternative text, content controls, proofing language and zoom.
+- Window-specific Word print/outline/draft modes, formatting-mark and field-code
+  visibility toggles. Also supports paragraph reading direction, scoped proofing
+  language, section gutter, one safe visible Unicode scalar insertion, and
+  consent-gated hyperlink removal. View changes are user-visible and require
+  local confirmation; they do not auto-save a document.
 - Word-native literal and wildcard Find with actual range offsets; guarded
   replace-all (up to 100 matches), text insertion/deletion, exact UI selection,
   paragraph split/merge and page/section break insertion. Wildcard search is
@@ -98,7 +103,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 142 have source mappings and 138 remain not implemented.
+across 16 domains; 152 have source mappings and 128 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
