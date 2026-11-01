@@ -97,6 +97,20 @@ for fourth_file in ("WordListBatchTools.cs", "WordFormBatchTools.cs", "WordRevie
           "Fourth batch must use Word scope and cannot use process/clipboard APIs: " + fourth_file)
 check("DeleteRecursively" in (CODE_DIR / "WordReviewBatchTools.cs").read_text(encoding="utf-8"),
       "Word comment delete must use the documented COM API")
+check("threaded_comment_unsupported" in (CODE_DIR / "WordReviewBatchTools.cs").read_text(encoding="utf-8"),
+      "Comment deletion must refuse threads with replies")
+list_source = (CODE_DIR / "WordListBatchTools.cs").read_text(encoding="utf-8")
+check("is not (3 or 4 or 5)" in list_source and
+      "CanContinuePreviousList" in list_source and
+      "ApplyListTemplateWithLevel" in list_source,
+      "List restart must constrain list types and check continuation before mutation")
+form_source = (CODE_DIR / "WordFormBatchTools.cs").read_text(encoding="utf-8")
+check(all(f"controlType: {type_id}" in form_source for type_id in (0, 1, 4, 6)),
+      "Form tools must use documented rich/plain/dropdown/date control type IDs")
+check("WordContext.Approve" in form_source and
+      "WordContext.IsWritableTarget" in form_source and
+      "WordContext.Apply" in form_source,
+      "Form tools must verify user approval and document identity before mutation")
 third_batch_source = (CODE_DIR / "WordViewLayoutTools.cs").read_text(encoding="utf-8")
 check("WordContext.Apply" in third_batch_source and
       "WordContext.Approve" in third_batch_source and
