@@ -18,6 +18,8 @@ def main():
     # The handshake test must not inherit permission to read personal files.
     environment.pop("MSMCP_ALLOWED_FILES", None)
     environment.pop("MSMCP_ENABLE_WRITES", None)
+    environment.pop("MSMCP_ENABLE_FILE_IO", None)
+    environment.pop("MSMCP_ALLOWED_ASSETS", None)
     environment.pop("MSMCP_EXPORT_DIRECTORY", None)
     proc = subprocess.Popen(COMMAND, cwd=ROOT, env=environment, stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -110,11 +112,13 @@ def main():
             "wordinsertrichtextcontrol", "wordinsertplaintextcontrol",
             "wordinsertdatecontrol", "wordinsertdropdowncontrol",
             "wordsetcontentcontroltitletag", "wordsetcontentcontrollocks",
-            "worddeletecomment", "wordinspectreviewerinfo"
+            "worddeletecomment", "wordinspectreviewerinfo",
+            "wordsavedocument", "wordinsertinlinepicture",
+            "wordmergeadjacentcells", "wordconverttexttoequation"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 132, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 136, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -147,7 +151,18 @@ def main():
         denied_word = response(5)
         assert "write_disabled" in json.dumps(denied_word), (
             "Word mutation must be refused by default")
-        print("PASS: MCP handshake, 132 tools, read and write default-deny")
+        core_save = next(x["name"] for x in tools
+                         if re.sub("[^a-z0-9]", "", x["name"].lower()) ==
+                         "wordsavedocument")
+        send({"jsonrpc": "2.0", "id": 6, "method": "tools/call",
+              "params": {"name": core_save, "arguments": {
+                  "documentIndex": 1, "expectedDocumentName": "example.docx",
+                  "expectedSaved": False
+              }}})
+        core_denied = response(6)
+        assert "write_disabled" in json.dumps(core_denied), (
+            "Core save must be refused with writes disabled")
+        print("PASS: MCP handshake, 136 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
