@@ -34,7 +34,7 @@ public static class WordWriteTools
                     return WordContext.Error("invalid_range", "Refusing to modify the final paragraph mark.");
                 range = d.Range(start, start + expectedText.Length);
                 dynamic r = range;
-                return WordContext.Apply(ct, "Replace selected Word text", $"char {start}", expectedText,
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Replace selected Word text", $"char {start}", expectedText,
                     replacementText, () => (string)r.Text, () => r.Text = replacementText);
             }
             finally { OfficeCom.Release(range); OfficeCom.Release(content); }
@@ -64,7 +64,7 @@ public static class WordWriteTools
                 string Read() => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
                     ? FontValue(f, property) : "[paragraph changed]";
                 void Write() => SetFontValue(f, property, newValue);
-                return WordContext.Apply(ct, "Set Word font " + property,
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word font " + property,
                     $"paragraph {paragraphIndex}", expectedValue, newValue, Read, Write);
             }
             finally { OfficeCom.Release(font); OfficeCom.Release(span); OfficeCom.Release(para); }
@@ -90,7 +90,7 @@ public static class WordWriteTools
                     return WordContext.Error("edit_conflict", "Paragraph text changed.");
                 fmt = r.ParagraphFormat;
                 dynamic v = fmt;
-                return WordContext.Apply(ct, "Set Word paragraph " + property,
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word paragraph " + property,
                     $"paragraph {paragraphIndex}", expectedValue, newValue,
                     () => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
                         ? ParagraphValue(v, property) : "[paragraph changed]",
@@ -131,7 +131,7 @@ public static class WordWriteTools
                     }
                     finally { OfficeCom.Release(original); }
                 }
-                return WordContext.Apply(ct, "Set Word paragraph style",
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word paragraph style",
                     $"paragraph {paragraphIndex}", expectedStyleName, finalName,
                     () => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
                         ? Read() : "[paragraph changed]",
@@ -161,7 +161,7 @@ public static class WordWriteTools
                 duplicate = full.Duplicate;
                 dynamic r = duplicate;
                 r.End = (int)r.End - 2; // exclude Word cell end marks CR + BEL
-                return WordContext.Apply(ct, "Replace Word table cell",
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Replace Word table cell",
                     $"table {tableIndex}, cell ({rowIndex},{columnIndex})",
                     expectedText, newText, () => (string)r.Text, () => r.Text = newText);
             }
@@ -191,7 +191,7 @@ public static class WordWriteTools
                 string before = Numeric(PageValue(p, property));
                 string expected = Numeric(expectedPoints);
                 string next = Numeric(newPoints);
-                return WordContext.Apply(ct, "Change Word page setup " + property,
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Change Word page setup " + property,
                     $"section {sectionIndex}", expected, next,
                     () => Numeric(PageValue(p, property)),
                     () => SetPageValue(p, property, newPoints));
@@ -214,7 +214,7 @@ public static class WordWriteTools
                 dynamic s = section;
                 setup = s.PageSetup;
                 dynamic p = setup;
-                return WordContext.Apply(ct, "Set Word page orientation",
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word page orientation",
                     $"section {sectionIndex}",
                     expectedOrientation.ToString(), newOrientation.ToString(),
                     () => Convert.ToString((int)p.Orientation) ?? "",
@@ -230,7 +230,7 @@ public static class WordWriteTools
         {
             string expected = expectedEnabled ? "true" : "false";
             string next = newEnabled ? "true" : "false";
-            return WordContext.Apply(ct, "Toggle Word Track Changes",
+            return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Toggle Word Track Changes",
                 "document-level setting", expected, next,
                 () => ((bool)d.TrackRevisions) ? "true" : "false",
                 () => d.TrackRevisions = newEnabled);
@@ -257,10 +257,13 @@ public static class WordWriteTools
                 dynamic r = span;
                 if ((string)r.Text != expectedText)
                     return WordContext.Error("edit_conflict", "Text at selected range does not match.");
+                string originalFullPath = (string)d.FullName;
                 if (!WordContext.Approve("Insert bookmark " + bookmarkName, $"offset {start}",
                     "No bookmark", bookmarkName))
                     return WordContext.Error("cancelled", "User declined Word bookmark insertion.");
                 ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalFullPath))
+                    return WordContext.Error("scope_changed", "Word document identity, permission or write opt-in changed during local confirmation.");
                 if ((bool)d.Bookmarks.Exists(bookmarkName) || (string)r.Text != expectedText)
                     return WordContext.Error("edit_conflict", "Document changed during confirmation.");
                 bookmark = d.Bookmarks.Add(bookmarkName, span);
@@ -290,10 +293,13 @@ public static class WordWriteTools
                 if ((string)r.Text != expectedText)
                     return WordContext.Error("edit_conflict", "Anchor text changed.");
                 int originalCount = (int)d.Comments.Count;
+                string originalFullPath = (string)d.FullName;
                 if (!WordContext.Approve("Add Word review comment", $"offset {start}",
                     "(none)", commentText))
                     return WordContext.Error("cancelled", "User declined adding comment.");
                 ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalFullPath))
+                    return WordContext.Error("scope_changed", "Word document identity, permission or write opt-in changed during local confirmation.");
                 if ((string)r.Text != expectedText || originalCount != (int)d.Comments.Count)
                     return WordContext.Error("edit_conflict", "Comment anchor or comment collection changed.");
                 comment = d.Comments.Add(range, commentText);
@@ -321,11 +327,14 @@ public static class WordWriteTools
                 dynamic r = range;
                 if ((string)r.Text != expectedCurrentText)
                     return WordContext.Error("edit_conflict", "TOC content changed.");
+                string originalFullPath = (string)d.FullName;
                 if (!WordContext.Approve("Update Word table of contents",
                     $"TOC {tocIndex}", WordContext.Short(expectedCurrentText, 300),
                     "Rebuild table of contents and page numbers"))
                     return WordContext.Error("cancelled", "User declined TOC update.");
                 ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalFullPath))
+                    return WordContext.Error("scope_changed", "Word document identity, permission or write opt-in changed during local confirmation.");
                 if ((string)r.Text != expectedCurrentText)
                     return WordContext.Error("edit_conflict", "TOC changed while waiting for confirmation.");
                 t.Update();
