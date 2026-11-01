@@ -278,6 +278,10 @@ check("WordContext.Apply" in line_source and
       "LineNumbering" in line_source and
       "ReadabilityStatistics" in line_source,
       "Line numbering/readability implementation missing or unguarded")
+check("bookmark_too_large" in academic_source and
+      "eligibleForInsertion" in academic_source and
+      "Convert.ToString(items.GetValue(targetIndex))" in academic_source,
+      "Cross-reference target checks must not trust truncated text previews")
 check("WordReplaceInlinePicture" in tools,
       "Embedded Word picture replacement must be registered")
 picture_source = (CODE_DIR / "WordPictureReplacementTools.cs").read_text(encoding="utf-8")
