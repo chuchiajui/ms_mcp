@@ -51,8 +51,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **144 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**151 MCP tools total**). They include structured reads and limited,
+The Word extension contains **169 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**176 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -115,7 +115,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 183 have source mappings and 97 remain not implemented.
+across 16 domains; 207 have source mappings and 73 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
@@ -211,6 +211,35 @@ A5/B5), `WordInsertTextBox`, `WordSetTextBoxText`, and
 `WordSetFloatingShapeWrap`. Changes require exact preconditions and local
 consent, do not auto-save and may reflow pages. Inspect placement, layout,
 text content, and Word Undo using disposable fixtures before trusting output.
+
+## Everyday Word edits, review, exporting and proofing (source-only)
+
+The next practical batch adds 25 Word MCP tool definitions, including:
+
+- Single/all tracked revision decisions, backed by a complete bounded snapshot
+  of all pending revisions, exact old values and native Yes/No confirmation.
+  These edits can be destructive; use Word's own UI and test documents.
+- Direct-font-format reset, applying existing character styles, standard bullet
+  or numbered lists, and native Word equation linear/professional display.
+- Spelling/grammar issue locations and Word spelling suggestions (read-only).
+  No automatic proofreading corrections or translation services.
+- Inline-image crop, floating-shape positioning, rectangle/ellipse creation,
+  shape RGB fill/line updates and table captions.
+- Word document-variable inspection/add/update (variables may contain private
+  document data).
+- Native print preview and **single-copy physical printing**. Printing is
+  separately disabled unless `MSMCP_ENABLE_PRINTING=1`; Word also requires
+  write opt-in, matching active printer and explicit native confirmation.
+  Printing returns submitted/unverified; printer output is not guaranteed.
+- XPS export to a new file in `MSMCP_EXPORT_DIRECTORY`, using a temporary
+  file and a no-overwrite move.
+- Same-document `Range.FormattedText` copy/paste, without the system clipboard,
+  plus table-to-tabbed-text and tab-delimited-text-to-table conversions. Those
+  conversions can alter layout or formatting and do not auto-save.
+
+**No real Office acceptance has occurred for the new batch.** Matrix statuses
+remain `code_present_unverified`; it would be inaccurate to claim complete
+Word feature parity or production readiness.
 
 ## npm verification entrypoint (Windows)
 
