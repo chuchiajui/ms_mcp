@@ -47,7 +47,7 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **44 Word-specific tool definitions** beyond the
+The Word extension contains **50 Word-specific tool definitions** beyond the
 seven pre-existing Office tools. They include structured reads and limited,
 individually approved edits in many Word domains.
 
@@ -59,13 +59,15 @@ individually approved edits in many Word domains.
   cell text, section size/orientation, bookmarks, review comments,
   change-tracking state, table of contents, simple lists, header/footer text,
   inline image alternative text, content controls, proofing language and zoom.
+- Word-native Find with actual range offsets; reference tools for Word statistics,
+  footnotes, endnotes, HTTPS hyperlinks, removing bookmarks and inserting TOC.
 - Consent-gated creation of a bounded table and export to a **new** PDF file.
   PDF export additionally requires MSMCP_EXPORT_DIRECTORY to name an existing
   local directory; existing output files are rejected.
 
 **These are source implementations, not validated Office functionality.**
-There are [269 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 73 have source mappings and 196 remain not implemented.
+There are [272 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
+across 16 domains; 83 have source mappings and 189 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
