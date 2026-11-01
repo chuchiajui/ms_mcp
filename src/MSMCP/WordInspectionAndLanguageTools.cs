@@ -238,4 +238,80 @@ public static class WordInspectionAndLanguageTools
             }
             finally { OfficeCom.Release(input); OfficeCom.Release(field); }
         });
+
+    [McpServerTool, Description(
+        "Read native properties of an existing legacy Word TEXT INPUT field: " +
+        "type, default text, displayed result, format and width. Read-only.")]
+    public static string WordInspectLegacyTextInputOptions(
+        int documentIndex, string expectedDocumentName, int fieldIndex) =>
+        WordContext.Read(documentIndex, expectedDocumentName, d =>
+        {
+            if (fieldIndex is < 1 or > 10000 || fieldIndex > (int)d.FormFields.Count)
+                return WordContext.Error("invalid_form_field", "Select an existing Word form field.");
+            object? field = null, input = null;
+            try
+            {
+                field = d.FormFields.Item(fieldIndex);
+                dynamic f = field;
+                if ((int)f.Type != 70)
+                    return WordContext.Error("wrong_field", "Field is not a legacy text input.");
+                input = f.TextInput;
+                dynamic t = input;
+                if (!(bool)t.Valid)
+                    return WordContext.Error("invalid_input", "Word reported an invalid text input.");
+                return Json(new {
+                    fieldIndex,
+                    fieldName = WordContext.Short((string)f.Name, 100),
+                    inputType = (int)t.Type,
+                    defaultText = WordContext.Short((string)t.Default, 255),
+                    resultText = WordContext.Short((string)f.Result, 255),
+                    format = WordContext.Short((string)t.Format, 100),
+                    widthPt = (int)t.Width,
+                    note = "Field result and default may contain private information."
+                });
+            }
+            finally { OfficeCom.Release(input); OfficeCom.Release(field); }
+        });
+
+    [McpServerTool, Description(
+        "Change the DEFAULT value of one named legacy Word text-input form field " +
+        "(not the current Result). Requires exact original default, field name, " +
+        "index, local approval, and read-back. Max 255 characters; no auto-save.")]
+    public static string WordSetLegacyTextInputDefault(
+        int documentIndex, string expectedDocumentName, int fieldIndex,
+        string expectedFieldName, string expectedDefault, string newDefault) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (fieldIndex is < 1 or > 10000 || fieldIndex > (int)d.FormFields.Count ||
+                string.IsNullOrWhiteSpace(expectedFieldName) ||
+                expectedFieldName.Length > 80 ||
+                expectedDefault is null || expectedDefault.Length > 255 ||
+                newDefault is null || newDefault.Length > 255 ||
+                expectedDefault.IndexOfAny(new[] { '\r', '\n', '\a' }) >= 0 ||
+                newDefault.IndexOfAny(new[] { '\r', '\n', '\a' }) >= 0)
+                return WordContext.Error("invalid_default", "Specify a text field and bounded old/new default.");
+            object? field = null, input = null;
+            try
+            {
+                field = d.FormFields.Item(fieldIndex);
+                dynamic f = field;
+                if ((int)f.Type != 70 ||
+                    (string)f.Name != expectedFieldName)
+                    return WordContext.Error("wrong_field", "Field index/name/type does not match.");
+                input = f.TextInput;
+                dynamic t = input;
+                if (!(bool)t.Valid)
+                    return WordContext.Error("invalid_text_input", "Word text input is invalid.");
+                string Read() =>
+                    (int)f.Type == 70 && (string)f.Name == expectedFieldName && (bool)t.Valid
+                        ? (string)t.Default : "[form field identity changed]";
+                void Write() => t.Default = newDefault;
+                return WordContext.Apply(ct, (object)d, expectedDocumentName,
+                    (string)d.FullName, "Change legacy text form default",
+                    expectedFieldName + " (form field " + fieldIndex + ")",
+                    expectedDefault, newDefault, Read, Write);
+            }
+            finally { OfficeCom.Release(input); OfficeCom.Release(field); }
+        });
+
 }
