@@ -91,6 +91,9 @@ For **each** write tool:
       table after a reorder; merged-cell tables must refuse dimension writes.
 - [ ] Verify repeating header row on a multi-page table and verify it does not
       affect a different section or adjacent table.
+- [ ] Verify tab-stop alignment and leader enums in Word's ruler and dialog.
+      Duplicate positions and stale paragraph ranges must be rejected.
+- [ ] Verify paragraph shading preserves text and unrelated borders/formatting.
 
 ### Tool-specific Word checks
 
@@ -136,6 +139,9 @@ For **each** write tool:
 | WordSetTableRowHeight | Set row height with stable table/row ranges and read-back |
 | WordSetTableColumnWidth | Set column width with stable first/last cell ranges and read-back |
 | WordSetFirstRowRepeatHeader | Toggle first-row HeadingFormat after old-state and table-identity checks |
+| WordListParagraphTabStops | Enumerate exact position/alignment/leader in points |
+| WordAddParagraphTabStop | Add a single unique position with old count and exact paragraph-range checks |
+| WordSetParagraphShadingColor | Change WdColor background, verify old and new values in Word UI |
 
 ## Publication / completion gates
 
