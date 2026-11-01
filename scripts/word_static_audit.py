@@ -22,6 +22,7 @@ WORD_SOURCE = [
     "WordTableStructureTools.cs",
     "WordShapeTools.cs",
     "WordStyleTools.cs",
+    "WordFontAdvancedTools.cs",
     "WordContext.cs",
 ]
 errors = []
@@ -39,8 +40,18 @@ check(len({r["Category"] for r in rows}) == 16, "Catalog must cover 16 Word doma
 
 source = "\n".join((CODE_DIR / f).read_text(encoding="utf-8")
                    for f in WORD_SOURCE)
-tools = set(re.findall(r"public static string\s+(Word\w+)\s*\(", source))
+tool_methods = re.findall(r"public static string\s+(Word\w+)\s*\(", source)
+tools = set(tool_methods)
 check(len(tools) >= 40, "Word MCP tool count unexpectedly low")
+check(len(tool_methods) == len(tools), "Duplicate Word MCP tool method name")
+advanced_font_tools = {
+    "WordSetRangeHighlightColor", "WordSetFontStrikeThrough",
+    "WordSetFontDoubleStrikeThrough", "WordSetFontSuperscript",
+    "WordSetFontSubscript", "WordSetFontCharacterSpacing",
+    "WordSetFontScaling", "WordSetFontSmallCaps", "WordSetFontAllCaps",
+    "WordSetEastAsianFont",
+}
+check(advanced_font_tools <= tools, "One or more advanced font tools are missing")
 check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", source),
       "Unexpected direct save or macro-run invocation in Word tool sources")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
