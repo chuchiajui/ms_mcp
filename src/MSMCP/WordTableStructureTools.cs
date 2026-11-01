@@ -13,6 +13,7 @@ namespace MSMCP;
 public static class WordTableStructureTools
 {
     private static string Json(object value) => JsonSerializer.Serialize(value);
+    private static string F(double value) => value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
 
     private static string StyleName(object? style)
     {
@@ -158,19 +159,20 @@ public static class WordTableStructureTools
         {
             if (tableIndex < 1 || tableIndex > (int)d.Tables.Count)
                 return WordContext.Error("invalid_table", "Invalid table index.");
-            object? table = null, row = null, range = null;
+            object? table = null, row = null, range = null, tableRange = null;
             try
             {
                 table = d.Tables.Item(tableIndex);
                 dynamic t = table;
                 if (rowIndex < 1 || rowIndex > (int)t.Rows.Count)
                     return WordContext.Error("invalid_row", "Invalid table row index or nonuniform table.");
+                tableRange = t.Range;
                 row = t.Rows.Item(rowIndex);
                 dynamic rr = row;
                 range = rr.Range;
                 dynamic r = range;
                 return Json(new {
-                    tableIndex, rowIndex, tableRangeStart = (int)((dynamic)t.Range).Start,
+                    tableIndex, rowIndex, tableRangeStart = (int)((dynamic)tableRange).Start,
                     rangeStart = (int)r.Start, rangeEnd = (int)r.End,
                     heightPt = (double)rr.Height, heightRule = (int)rr.HeightRule,
                     repeatHeader = (int)rr.HeadingFormat
@@ -180,7 +182,7 @@ public static class WordTableStructureTools
             {
                 return WordContext.Error("nonrectangular_table", "Word could not inspect this row, often due to merged cells.");
             }
-            finally { OfficeCom.Release(range); OfficeCom.Release(row); OfficeCom.Release(table); }
+            finally { OfficeCom.Release(tableRange); OfficeCom.Release(range); OfficeCom.Release(row); OfficeCom.Release(table); }
         });
 
     [McpServerTool, Description("Inspect one Word table column's range boundaries and width. Refuses nonuniform merged-cell columns.")]
