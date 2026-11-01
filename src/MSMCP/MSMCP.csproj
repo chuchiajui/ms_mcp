@@ -7,6 +7,10 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>MSMCP</AssemblyName>
+    <Version>1.0.0-rc.1</Version>
+    <Authors>Norelyn</Authors>
+    <Product>MSMCP</Product>
+    <Description>Local-first Microsoft Office MCP bridge for Windows</Description>
     <RootNamespace>MSMCP</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
