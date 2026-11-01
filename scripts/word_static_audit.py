@@ -219,6 +219,10 @@ for file in ("WordRevisionEssentialTools.cs", "WordEverydayFormattingTools.cs",
           file + " lacks native local approval")
     check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", contents),
           file + " unexpectedly saves or executes macros")
+review_source = (CODE_DIR / "WordRevisionEssentialTools.cs").read_text(encoding="utf-8")
+check("unsupported_multistory_review" in review_source and
+      "revisionText.Length > 3000" in review_source,
+      "Revision snapshot and bulk decisions must fail closed on unexamined text")
 check("MSMCP_ENABLE_PRINTING" in (CODE_DIR / "WordPrintEssentialTools.cs").read_text(encoding="utf-8"),
       "Physical printing must have a separate opt-in")
 check(all(name in tools for name in (
