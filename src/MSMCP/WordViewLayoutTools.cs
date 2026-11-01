@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Text.Json;
+using System.Text;
 using ModelContextProtocol.Server;
 
 namespace MSMCP;
@@ -200,7 +201,9 @@ public static class WordViewLayoutTools
             if (hyperlinkIndex < 1 || expectedHyperlinkCount is < 1 or > 10000 ||
                 hyperlinkIndex > (int)d.Hyperlinks.Count ||
                 expectedRangeStart < 0 || expectedRangeEnd <= expectedRangeStart ||
-                expectedDisplayText is null || expectedDisplayText.Length > 3000 ||
+                string.IsNullOrEmpty(expectedDisplayText) || expectedDisplayText.Length > 3000 ||
+                expectedRangeEnd - expectedRangeStart != expectedDisplayText.Length ||
+                expectedDisplayText.IndexOfAny(new[] { '\r', '\a' }) >= 0 ||
                 expectedAddress is null || expectedAddress.Length > 2048 ||
                 expectedHyperlinkCount != (int)d.Hyperlinks.Count)
                 return WordContext.Error("invalid_hyperlink", "Invalid hyperlink selection, count or expected state.");
@@ -259,7 +262,7 @@ public static class WordViewLayoutTools
                 int initialHandle = (int)w.Hwnd;
                 string Read()
                 {
-                    if ((int)((dynamic)d.ActiveWindow).Hwnd != initialHandle)
+                    if (ReadActiveWindowHandle(d) != initialHandle)
                         return "[window changed]";
                     int current = (int)v.Type;
                     // Word can normalize a non-master outline to wdMasterView.
@@ -292,7 +295,7 @@ public static class WordViewLayoutTools
                 int initialHandle = (int)w.Hwnd;
                 string Read()
                 {
-                    if ((int)((dynamic)d.ActiveWindow).Hwnd != initialHandle)
+                    if (ReadActiveWindowHandle(d) != initialHandle)
                         return "[window changed]";
                     bool current = property == "ShowAll" ? (bool)v.ShowAll : (bool)v.ShowFieldCodes;
                     return current ? "True" : "False";
@@ -308,6 +311,17 @@ public static class WordViewLayoutTools
             }
             finally { OfficeCom.Release(view); OfficeCom.Release(window); }
         });
+
+    private static int ReadActiveWindowHandle(dynamic document)
+    {
+        object? current = null;
+        try
+        {
+            current = document.ActiveWindow;
+            return (int)((dynamic)current).Hwnd;
+        }
+        finally { OfficeCom.Release(current); }
+    }
 
     private static string ReadRange(dynamic document, int start, int end)
     {
