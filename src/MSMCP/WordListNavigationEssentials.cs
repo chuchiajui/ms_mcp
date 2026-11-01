@@ -15,6 +15,53 @@ public static class WordListNavigationEssentials
     private static string F(double x) => x.ToString("0.###", CultureInfo.InvariantCulture);
 
     [McpServerTool, Description(
+        "Inspect a Word paragraph's actual list type, level and level-template " +
+        "number/text indentation in points. Read-only prerequisite for " +
+        "WordSetListLevelIndents; results can change after document edits.")]
+    public static string WordInspectListLevelIndents(
+        int documentIndex, string expectedDocumentName, int paragraphIndex) =>
+        WordContext.Read(documentIndex, expectedDocumentName, d =>
+        {
+            if (paragraphIndex is < 1 or > 10000 ||
+                paragraphIndex > (int)d.Paragraphs.Count)
+                return WordContext.Error("invalid_paragraph", "Select an existing paragraph.");
+            object? paragraph = null, range = null, format = null;
+            object? template = null, levels = null, level = null;
+            try
+            {
+                paragraph = d.Paragraphs.Item(paragraphIndex);
+                range = ((dynamic)paragraph).Range;
+                dynamic r = range;
+                format = r.ListFormat;
+                dynamic list = format;
+                int listType = (int)list.ListType;
+                if (listType is < 2 or > 5)
+                    return WordContext.Error("not_numbered_list",
+                        "The paragraph does not have a supported bullet/number list template.");
+                template = list.ListTemplate;
+                levels = ((dynamic)template).ListLevels;
+                int listLevel = (int)list.ListLevelNumber;
+                if (listLevel is < 1 or > 9)
+                    return WordContext.Error("invalid_list_level", "Word reported an unsupported list level.");
+                level = ((dynamic)levels).Item(listLevel);
+                dynamic lvl = level;
+                return JsonSerializer.Serialize(new {
+                    paragraphIndex, listType, listLevel,
+                    text = WordContext.CleanText((string)r.Text, 5000),
+                    numberPositionPt = (double)lvl.NumberPosition,
+                    textPositionPt = (double)lvl.TextPosition,
+                    note = "These positions are defined on the shared Word list template, not solely on this paragraph."
+                });
+            }
+            finally
+            {
+                OfficeCom.Release(level); OfficeCom.Release(levels);
+                OfficeCom.Release(template); OfficeCom.Release(format);
+                OfficeCom.Release(range); OfficeCom.Release(paragraph);
+            }
+        });
+
+    [McpServerTool, Description(
         "Change one existing numbered/bulleted Word list level's left indent " +
         "and text position (points). Requires exact old values, list type and " +
         "paragraph identity. A shared list template can affect other list items.")]
