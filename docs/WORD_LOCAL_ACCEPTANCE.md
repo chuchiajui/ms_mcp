@@ -249,6 +249,29 @@ individual MCP method names and a detailed manual acceptance matrix.
 
 The entire batch is source-present and remains UNVERIFIED on desktop Word.
 
+## 22 native chart, comment, attached-template and Word view tools
+
+See [WORD_22_TOOL_BATCH.md](WORD_22_TOOL_BATCH.md) for the 22 exact MCP
+method names and per-feature acceptance cases.
+
+- [ ] Expected MCP handshake count: 255 tools.
+- [ ] 12 native chart methods: create inline/floating charts and inspect
+      chart types/styles, titles, legends and plot orientation. Check
+      embedded chart-workbook UI behavior.
+- [ ] 4 comment thread methods: private author/text reads, current reply
+      counts and scoped add-reply; test legacy Done flag in both old and
+      redesigned comments experience.
+- [ ] 3 template methods: read existing attachment and AutoText, attach
+      an exactly allowed **local .dotx** with matching file hash. No dotm,
+      macros, network paths or unapproved template files.
+- [ ] 3 Word-window view methods: inspect and toggle bookmark indicators
+      and hidden text; confirm the settings are window-specific.
+- [ ] Reject denied native confirmation, stale target, protected document,
+      removed write opt-in, changed template bytes and invalid chart types.
+- [ ] No tool automatically saves or silently replaces original DOCX files.
+
+All cases remain unverified until native desktop Word tests are recorded.
+
 ## Fixture A — document.docx
 
 Prepare a file manually in Word with:
