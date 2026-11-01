@@ -218,7 +218,7 @@ The next practical batch adds 25 Word MCP tool definitions, including:
 
 - Single/all tracked revision decisions, backed by a complete bounded snapshot
   of all pending revisions, exact old values and native Yes/No confirmation.
-  These edits can be destructive; use Word's own UI and test documents.
+  These edits can be destructive; bulk actions refuse multi-story documents\n  because unexamined header/footer revisions must not be changed. Use test documents.
 - Direct-font-format reset, applying existing character styles, standard bullet
   or numbered lists, and native Word equation linear/professional display.
 - Spelling/grammar issue locations and Word spelling suggestions (read-only).
