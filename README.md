@@ -50,8 +50,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **129 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**136 MCP tools total**). They include structured reads and limited,
+The Word extension contains **138 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**145 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -114,7 +114,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 171 have source mappings and 109 remain not implemented.
+across 16 domains; 178 have source mappings and 102 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
@@ -149,8 +149,9 @@ The first user-workflow repairs add four source-implemented Word tools:
 - `WordSaveDocument`: save an existing .docx to the **same path**, requiring
   `MSMCP_ENABLE_WRITES=1`, `MSMCP_ENABLE_FILE_IO=1`, a file allowlist, matching
   previous Saved state, and an explicit local confirmation. Saving is never
-  implicitly triggered by another editing tool. SaveAs and new file creation
-  are not available yet.
+  implicitly triggered by another editing tool. A separate create and copy workflow
+  now exists, but does not overwrite files; changing an existing active document's
+  path via SaveAs is still unsupported.
 - `WordInsertInlinePicture`: insert a PNG/JPG embedded image at an exactly
   verified, collapsed body position. Supply explicit image paths in
   `MSMCP_ALLOWED_ASSETS` (pipe-separated, exact absolute paths, no wildcards).
@@ -164,6 +165,39 @@ The first user-workflow repairs add four source-implemented Word tools:
 `docs/WORD_LOCAL_ACCEPTANCE.md` with disposable files. Neither tool safety nor
 Word interoperability is established by a compile alone. The server remains
 local Windows + stdio; it does not open or launch Office automatically.
+
+## Document lifecycle and table structure (development, NOT Office-verified)
+
+Four more file lifecycle operations are now registered:
+
+- `WordOpenDocument`: open a previously saved, local, exactly allowlisted .docx
+  in **already-running** Word after native approval. This does not start Word.
+- `WordCreateDocument`: create a blank/new .docx with up to 10,000 characters
+  of initial plain text. It needs BOTH exact `MSMCP_ALLOWED_FILES` and
+  `MSMCP_ALLOWED_NEW_FILES` entries for the output path. A Word temp save is
+  published with `File.Move(..., overwrite: false)`; the target cannot be
+  overwritten. It reopens the new document; check the result in Word.
+- `WordCloseSavedDocument`: close only if Word reports no unsaved changes;
+  approval is required. Does not silently discard unsaved changes.
+- `WordCopySavedDocument`: copy only currently saved on-disk DOCX bytes to
+  an unused new allowlisted path. It does **not** copy unsaved Word edits;
+  call `WordSaveDocument` first if those edits must be included.
+
+File creation/opening requires `MSMCP_ENABLE_WRITES=1` and
+`MSMCP_ENABLE_FILE_IO=1` plus per-file allowlisting and native approval.
+The exact new target must also be in `MSMCP_ALLOWED_NEW_FILES`. These
+settings must be supplied locally to the MCP server, not assumed from
+the AI client. Use only test files until manual acceptance is complete.
+
+New destructive table operations: `WordInspectTableSnapshot` provides an
+exact table range, dimensions, and SHA-256 fingerprint to use with
+`WordDeleteTable`, `WordDeleteTableRow`,
+`WordDeleteTableColumn` and `WordSplitTableCell`. These are restricted to
+small rectangular tables and require consent; Word formatting may change.
+Neither deletion nor splitting automatically saves or provides rollback.
+
+**Do not interpret successful npm test as a live Microsoft Word integration
+test.** Manually test with disposable fixture documents before public release.
 
 ## npm verification entrypoint (Windows)
 
