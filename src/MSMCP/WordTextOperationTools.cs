@@ -233,8 +233,13 @@ public static class WordTextOperationTools
             {
                 range = d.Range(start, end);
                 ((dynamic)range).Text = "";
+                string expectedAfterContext = context.Remove(start - Math.Max(0, start - 40), end - start);
+                int afterContextStart = Math.Max(0, start - 40);
                 bool verified = DocumentEnd(d) == documentEnd - (end - start) &&
-                    string.Equals(ReadRange(d, start, start), "", StringComparison.Ordinal);
+                    string.Equals(ReadRange(d, start, start), "", StringComparison.Ordinal) &&
+                    string.Equals(ReadRange(d, afterContextStart,
+                        afterContextStart + expectedAfterContext.Length),
+                        expectedAfterContext, StringComparison.Ordinal);
                 return JsonSerializer.Serialize(new
                 {
                     status = verified ? "applied" : "verification_failed",
@@ -341,12 +346,16 @@ public static class WordTextOperationTools
                 ((dynamic)point).Text = "\r";
                 object? first = null;
                 object? second = null;
+                object? firstRange = null;
+                object? secondRange = null;
                 try
                 {
                     first = d.Paragraphs.Item(paragraphIndex);
                     second = d.Paragraphs.Item(paragraphIndex + 1);
-                    string firstText = WordContext.CleanText((string)((dynamic)((dynamic)first).Range).Text, 20000);
-                    string secondText = WordContext.CleanText((string)((dynamic)((dynamic)second).Range).Text, 20000);
+                    firstRange = ((dynamic)first).Range;
+                    secondRange = ((dynamic)second).Range;
+                    string firstText = WordContext.CleanText((string)((dynamic)firstRange).Text, 20000);
+                    string secondText = WordContext.CleanText((string)((dynamic)secondRange).Text, 20000);
                     bool verified = (int)d.Paragraphs.Count == count + 1 &&
                         firstText == left && secondText == right;
                     return JsonSerializer.Serialize(new
@@ -361,6 +370,8 @@ public static class WordTextOperationTools
                 }
                 finally
                 {
+                    OfficeCom.Release(secondRange);
+                    OfficeCom.Release(firstRange);
                     OfficeCom.Release(second);
                     OfficeCom.Release(first);
                 }
@@ -452,8 +463,13 @@ public static class WordTextOperationTools
                     return WordContext.Error("scope_changed", "Document identity or write permission changed during confirmation.");
                 if ((int)d.Paragraphs.Count != paragraphCount ||
                     !ParagraphMatches(d, firstParagraphIndex, start1, end1, expectedFirstParagraphText) ||
-                    !ParagraphMatches(d, firstParagraphIndex + 1, start2, end2, expectedSecondParagraphText))
-                    return WordContext.Error("edit_conflict", "Paragraphs changed during confirmation.");
+                    !ParagraphMatches(d, firstParagraphIndex + 1, start2, end2, expectedSecondParagraphText) ||
+                    Convert.ToString(p1.Style) != expectedFirstStyle ||
+                    Convert.ToString(p2.Style) != expectedSecondStyle ||
+                    (int)((dynamic)firstList).ListType != 0 ||
+                    (int)((dynamic)secondList).ListType != 0 ||
+                    !string.Equals((string)((dynamic)marker).Text, "\r", StringComparison.Ordinal))
+                    return WordContext.Error("edit_conflict", "Paragraph text, style, list state or shared mark changed during confirmation.");
 
                 ((dynamic)marker).Text = "";
                 object? merged = null;
@@ -498,7 +514,7 @@ public static class WordTextOperationTools
         string expectedLeftContext, string expectedRightContext) =>
         InsertBreakAtParagraphBoundary(documentIndex, expectedDocumentName,
             position, expectedLeftContext, expectedRightContext,
-            breakType: 7, sectionBreak: false);
+            breakType: 7);
 
     [McpServerTool, Description(
         "Insert a section break before or after an exact ordinary body paragraph. " +
@@ -511,11 +527,20 @@ public static class WordTextOperationTools
         {
             int type = breakType switch
             {
-                "nextPage" => 2,
-                "continuous" => 3,
-                "evenPage" => 4,
-                "oddPage" => 5,
+                "nextPage" => 2,       // wdSectionBreakNextPage
+                "continuous" => 3,     // wdSectionBreakContinuous
+                "evenPage" => 4,       // wdSectionBreakEvenPage
+                "oddPage" => 5,        // wdSectionBreakOddPage
                 _ => 0
+            };
+            // PageSetup.SectionStart uses WdSectionStart, not WdBreakType.
+            int expectedSectionStart = type switch
+            {
+                2 => 2, // wdSectionNewPage
+                3 => 0, // wdSectionContinuous
+                4 => 3, // wdSectionEvenPage
+                5 => 4, // wdSectionOddPage
+                _ => -1
             };
             if (type == 0 || (placement != "before" && placement != "after") ||
                 paragraphIndex < 1 || paragraphIndex > (int)d.Paragraphs.Count ||
@@ -578,7 +603,7 @@ public static class WordTextOperationTools
                     newSection = d.Sections.Item(expectedSectionCount + 1);
                     setup = ((dynamic)newSection).PageSetup;
                     int observedType = (int)((dynamic)setup).SectionStart;
-                    bool verified = observedType == type;
+                    bool verified = observedType == expectedSectionStart;
                     return JsonSerializer.Serialize(new
                     {
                         status = verified ? "applied" : "verification_failed",
@@ -675,7 +700,7 @@ public static class WordTextOperationTools
 
     private static string InsertBreakAtParagraphBoundary(int documentIndex,
         string documentName, int position, string leftContext,
-        string rightContext, int breakType, bool sectionBreak) =>
+        string rightContext, int breakType) =>
         WordContext.Write(documentIndex, documentName, (ct, d) =>
         {
             if (position < 0 || (leftContext is null) || (rightContext is null) ||
