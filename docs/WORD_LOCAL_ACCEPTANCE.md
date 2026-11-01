@@ -121,6 +121,15 @@ For **each** write tool:
       do not leak into adjacent paragraphs or linked style definitions.
 - [ ] For all ten advanced font operations, test consent decline, stale range,
       mixed-format expected sentinel, invalid values, read-back and Word Undo.
+- [ ] For third batch, exercise five window display operations against
+      multiple open Word windows, stale window handles and dismissed approvals.
+- [ ] Verify paragraph reading direction and proofing language on Chinese,
+      English, Arabic and mixed-format text without unexpectedly changing glyphs.
+- [ ] Verify gutter reflows layout only in requested section; check mirrored margins.
+- [ ] Verify Unicode insertion with one visible BMP scalar, a supplementary
+      scalar, disallowed control/format/private-use characters and a stale anchor.
+- [ ] Verify hyperlink removal preserves text, rejects mismatched addresses
+      and reports any unavoidable formatting loss.
 - [ ] For text operations, test consent decline, stale target/context, invalid
       offsets, final paragraph marker protection, Unicode boundaries, read-back,
       partial replace-all failure, and that no tool saves the original document.
@@ -178,6 +187,16 @@ For **each** write tool:
 | WordSetInlineShapeAltText | Updates one image's alternative text |
 | WordSetParagraphLanguage | Changes proofing language, not document content |
 | WordSetZoom | Affects intended open window |
+| WordSetViewPrintLayout | Switch to print layout Type=3; refuse stale window or old view type; verify window and read-back |
+| WordSetViewOutline | Switch to outline Type=2; test Word returning wdMasterView=5 for non-master outlines |
+| WordSetViewDraft | Switch to draft/normal Type=1; ensure document content unchanged |
+| WordSetShowFormattingMarks | Toggle View.ShowAll with exact old state; verify only intended document window |
+| WordSetShowFieldCodes | Toggle View.ShowFieldCodes with exact old state; verify existing field results remain intact |
+| WordSetParagraphReadingDirection | Set RTL=0 and LTR=1 on a paragraph; verify alignment and text unchanged |
+| WordSetRangeProofingLanguage | Set bounded language IDs on exact text; exercise mixed-format old state and unsupported language refusal |
+| WordSetPageGutter | Change section gutter 0–144 pt; verify mirroring margins and repagination effects |
+| WordInsertUnicodeSymbol | Insert visible BMP and supplementary symbols; reject surrogates/controls/invisible/private-use and table cells |
+| WordRemoveHyperlink | Remove one exact link by index/range/address; verify link count -1 and display text preserved; inspect formatting |
 | WordExportPdf | Exports through private temporary file; destination is atomically claimed without overwrite; test filename race and cleanup |
 | WordInsertFootnote | Count increments, automatic reference marker; inspect paragraph, footnote area and style |
 | WordInsertEndnote | Count increments, reference marker; inspect endnote placement |
