@@ -183,7 +183,7 @@
 "W-12-001","目錄與參照","list fields","Fields","code_present_unverified","WordListFields","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-002","目錄與參照","insert field","Fields","code_present_unverified","WordInsertSafeField","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-003","目錄與參照","update field","Fields","code_present_unverified","WordUpdateSafeFields","https://learn.microsoft.com/en-us/office/vba/api/word.field"
-"W-12-004","目錄與參照","unlink field","Fields","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.field"
+"W-12-004","目錄與參照","unlink field","Fields","code_present_unverified","WordUnlinkField","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-005","目錄與參照","list table of contents","Fields","code_present_unverified","WordListToc","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-006","目錄與參照","insert table of contents","Fields","code_present_unverified","WordInsertTocAtStart","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-007","目錄與參照","update table of contents","Fields","code_present_unverified","WordUpdateToc","https://learn.microsoft.com/en-us/office/vba/api/word.field"
