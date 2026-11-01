@@ -77,7 +77,7 @@ public static class WordStructureTools
                 duplicate = full.Duplicate;
                 dynamic r = duplicate;
                 if ((int)r.End > (int)r.Start) r.End = (int)r.End - 1;
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Replace Word " + kind, $"section {sectionIndex}, {variant}",
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Replace Word " + kind, $"section {sectionIndex}, {variant}",
                     expectedText, newText, () => (string)r.Text, () => r.Text = newText);
             }
             finally {
@@ -145,7 +145,7 @@ public static class WordStructureTools
                     return WordContext.Error("control_not_editable", "Only unlocked plain/rich text controls may be edited.");
                 range = c.Range;
                 dynamic r = range;
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word content control",
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Set Word content control",
                     $"control {controlIndex}, ID {expectedControlId}",
                     expectedText, newText, () => (string)r.Text, () => r.Text = newText);
             }
@@ -166,7 +166,7 @@ public static class WordStructureTools
             {
                 shape = d.InlineShapes.Item(shapeIndex);
                 dynamic s = shape;
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word image alternative text",
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Set Word image alternative text",
                     $"inline shape {shapeIndex}", expectedAlternativeText, newAlternativeText,
                     () => (string)s.AlternativeText,
                     () => s.AlternativeText = newAlternativeText);
@@ -191,7 +191,7 @@ public static class WordStructureTools
                 dynamic r = range;
                 if (WordContext.CleanText((string)r.Text, 20000) != expectedParagraphText)
                     return WordContext.Error("edit_conflict", "Paragraph text changed.");
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word proofing language", $"paragraph {paragraphIndex}",
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Set Word proofing language", $"paragraph {paragraphIndex}",
                     expectedLanguageId.ToString(), newLanguageId.ToString(),
                     () => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
                         ? Convert.ToString((int)r.LanguageID) ?? "" : "[paragraph changed]",
@@ -216,7 +216,7 @@ public static class WordStructureTools
                 dynamic v = view;
                 zoom = v.Zoom;
                 dynamic z = zoom;
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Change Word view zoom", "active Word window",
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Change Word view zoom", "active Word window",
                     expectedPercent.ToString(), newPercent.ToString(),
                     () => Convert.ToString((int)z.Percentage) ?? "",
                     () => z.Percentage = newPercent);
@@ -250,7 +250,7 @@ public static class WordStructureTools
                         return "[mixed or undefined]";
                     return value == -1 ? "true" : "false";
                 }
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Change Word section header/footer mode",
                     $"section {sectionIndex}, {mode}",
                     expectedEnabled ? "true" : "false",
@@ -311,9 +311,9 @@ public static class WordStructureTools
                     (bool)hf.LinkToPrevious == expectedLinked &&
                     WordContext.CleanText((string)((dynamic)currentRange).Text, 1000) == currentText &&
                     (sectionIndex == 1 ||
-                        (bool)((dynamic)previous).Exists == previousExists &&
-                        (!previousExists ||
-                            WordContext.CleanText((string)((dynamic)previousRange).Text, 1000) == previousText));
+                        (previous is not null && (bool)((dynamic)previous).Exists == previousExists &&
+                         (!previousExists || (previousRange is not null &&
+                             WordContext.CleanText((string)((dynamic)previousRange).Text, 1000) == previousText))));
                 if (!Matches())
                     return WordContext.Error("edit_conflict", "Header/footer link state or content changed.");
                 string originalPath = (string)d.FullName;
@@ -439,7 +439,7 @@ public static class WordStructureTools
             if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root) ||
                 root.StartsWith(@"\\", StringComparison.Ordinal))
                 return WordContext.Error("export_directory_required", "Set MSMCP_EXPORT_DIRECTORY to an existing absolute local directory.");
-            if (!Regex.IsMatch(outputFileName ?? "", @"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.pdf$",
+            if (string.IsNullOrWhiteSpace(outputFileName) || !Regex.IsMatch(outputFileName, @"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}\.pdf$",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250)))
                 return WordContext.Error("invalid_filename", "Output must be a simple safe .pdf filename.");
             string path = Path.Combine(Path.GetFullPath(root), outputFileName);
