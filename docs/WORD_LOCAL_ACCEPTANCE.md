@@ -151,7 +151,7 @@ None of these checks are marked as passed without real Windows Word results.
       cycles; inspect formatting changes throughout the document.
 - [ ] `WordContinuePreviousList` joins an eligible list and rejects
       incompatible bullet/numbered templates or stale list text.
-- [ ] `WordConfigureSectionLineNumbering` tests active/inactive state,
+- [ ] `WordReplaceInlinePicture` rejects unallowlisted/non-image files,\n      linked/OLE shapes, stale range/dimensions/alt text and changed source\n      file hash. On approved replacement inspect image content, width, crop\n      and inline positioning. Declined consent must leave Word unchanged.\n- [ ] `WordConfigureSectionLineNumbering` tests active/inactive state,
       restart mode and count intervals on distinct sections.
 - [ ] `WordReadabilityStatistics` returns native cached statistics or a
       clear unavailable response, without triggering correction or writing.
