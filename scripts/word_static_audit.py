@@ -50,6 +50,7 @@ WORD_SOURCE = [
     "WordStylePageEssentials.cs",
     "WordCompareEssentialTools.cs",
     "WordLegacyFormTools.cs",
+    "WordInspectionAndLanguageTools.cs",
 ]
 errors = []
 
@@ -328,6 +329,23 @@ check("WordContext.Read" in legacy_source and
       "Type: fieldType" in legacy_source and
       "InsertLegacyField(" in legacy_source,
       "Legacy form tools must use one consent-gated insertion path")
+check(all(name in tools for name in (
+    "WordInspectCompatibilityMode", "WordInspectRangeProofingLanguage",
+    "WordInspectPermissionStatus", "WordInspectPrivacyMetadata",
+    "WordThesaurusSuggestions", "WordSetLegacyTextInputResult",
+    "WordInspectLegacyTextInputOptions", "WordSetLegacyTextInputDefault")),
+      "Word inspection and legacy text input tools must be registered")
+inspection_source = (CODE_DIR / "WordInspectionAndLanguageTools.cs").read_text(encoding="utf-8")
+check(inspection_source.count("WordContext.Read(") >= 6 and
+      inspection_source.count("WordContext.Apply(") == 2 and
+      "WordContext.Write(" in inspection_source and
+      not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", inspection_source),
+      "Word inspection tools must be read-only except for opt-in legacy text edits")
+check(all(x in inspection_source for x in (
+    "d.CompatibilityMode", "r.LanguageIDFarEast",
+    "d.Permission", "d.BuiltInDocumentProperties",
+    "SynonymInfo(", "f.Result = newResult", "t.Default = newDefault")),
+      "Word diagnostic and legacy text tools must use native COM operations")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
