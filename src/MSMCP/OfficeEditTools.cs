@@ -16,7 +16,7 @@ public static class OfficeEditTools
 {
     private sealed record EditRequest(
         string Application, int DocumentIndex, string ExpectedName,
-        string Selection, int Index1, int Index2,
+        string Selection, string Address, int Index1, int Index2,
         string ExpectedValue, string ReplacementValue);
 
     private sealed record EditSnapshot(EditRequest Request, string DocumentPath,
@@ -41,8 +41,8 @@ public static class OfficeEditTools
             return Error("invalid_selection", "Worksheet name is required.");
 
         return Perform(new EditRequest("excel", documentIndex,
-            expectedDocumentName, worksheetName, 0, 0,
-            expectedFormula, replacementFormula), cellAddress);
+            expectedDocumentName, worksheetName, cellAddress, 0, 0,
+            expectedFormula, replacementFormula));
     }
 
     [McpServerTool, Description(
@@ -58,8 +58,8 @@ public static class OfficeEditTools
         if ((replacementText ?? "").Contains('\r') || (replacementText ?? "").Contains('\n'))
             return Error("invalid_content", "Paragraph replacement must be one line.");
         return Perform(new EditRequest("word", documentIndex,
-            expectedDocumentName, "", paragraphIndex, 0,
-            expectedText, replacementText), "");
+            expectedDocumentName, "", "", paragraphIndex, 0,
+            expectedText, replacementText));
     }
 
     [McpServerTool, Description(
@@ -73,8 +73,8 @@ public static class OfficeEditTools
         if (slideIndex < 1 || slideIndex > 500 || shapeIndex < 1 || shapeIndex > 500)
             return Error("invalid_selection", "Slide and shape indices must be 1–500.");
         return Perform(new EditRequest("powerpoint", documentIndex,
-            expectedDocumentName, "", slideIndex, shapeIndex,
-            expectedText, replacementText), "");
+            expectedDocumentName, "", "", slideIndex, shapeIndex,
+            expectedText, replacementText));
     }
 
     [McpServerTool, Description(
@@ -95,7 +95,7 @@ public static class OfficeEditTools
                     ExpectedValue = snapshot.After,
                     ReplacementValue = snapshot.Before
                 };
-                string result = WithTarget(request, "", (target, path) =>
+                string result = WithTarget(request, (target, path) =>
                 {
                     if (!string.Equals(path, snapshot.DocumentPath, StringComparison.OrdinalIgnoreCase))
                         return Error("stale_document", "The document path changed; refusing undo.");
@@ -118,7 +118,7 @@ public static class OfficeEditTools
         catch (Exception ex) { return Handle(ex); }
     }
 
-    private static string Perform(EditRequest request, string address)
+    private static string Perform(EditRequest request)
     {
         if (!WriteEnabled()) return Error("write_disabled",
             "Writes are disabled by default. Configure MSMCP_ENABLE_WRITES=1 locally.");
@@ -133,7 +133,7 @@ public static class OfficeEditTools
 
         try
         {
-            return OfficeCom.RunInSta(ct => WithTarget(request, address, (target, path) =>
+            return OfficeCom.RunInSta(ct => WithTarget(request, (target, path) =>
             {
                 string actual = target.Read();
                 if (actual != request.ExpectedValue)
@@ -174,7 +174,7 @@ public static class OfficeEditTools
         // This must be a local user action, not an MCP client's automatic "yes".
         // No document mutation is attempted if the dialog is declined.
         string details = request.Application + " / " + request.ExpectedName + "\n" +
-            "Target: " + (request.Selection.Length > 0 ? request.Selection :
+            "Target: " + (request.Selection.Length > 0 ? request.Selection + (request.Address.Length > 0 ? "!" + request.Address : "") :
                 request.Index1 + (request.Index2 > 0 ? " / " + request.Index2 : "")) + "\n\n" +
             "Before:\n" + Abbreviate(before) + "\n\nAfter:\n" + Abbreviate(after) +
             "\n\nApply to OPEN document? The file will NOT be saved automatically.";
@@ -185,7 +185,7 @@ public static class OfficeEditTools
     private static string Abbreviate(string value) =>
         value.Length <= 500 ? value : value[..500] + "…";
 
-    private static string WithTarget(EditRequest request, string address,
+    private static string WithTarget(EditRequest request,
         Func<EditTarget, string, string> action)
     {
         if (!DocumentAccessPolicy.HasAllowlist)
@@ -224,13 +224,13 @@ public static class OfficeEditTools
             if (!DocumentAccessPolicy.IsAllowed(fullName))
                 return Error("document_not_allowed", "Document path is not in MSMCP_ALLOWED_FILES.");
 
-            using EditTarget target = ResolveTarget(doc, request, address);
+            using EditTarget target = ResolveTarget(doc, request);
             return action(target, fullName);
         }
         finally { OfficeCom.Release(document); OfficeCom.Release(instance); }
     }
 
-    private static EditTarget ResolveTarget(dynamic doc, EditRequest request, string address)
+    private static EditTarget ResolveTarget(dynamic doc, EditRequest request)
     {
         object? container = null;
         object? transient = null;
@@ -242,7 +242,7 @@ public static class OfficeEditTools
                 case "excel":
                     container = doc.Worksheets.Item(request.Selection);
                     dynamic sheet = container;
-                    handle = sheet.Range[address];
+                    handle = sheet.Range[request.Address];
                     return new EditTarget(handle, "excel");
 
                 case "word":
