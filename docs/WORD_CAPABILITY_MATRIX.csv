@@ -182,7 +182,7 @@
 "W-11-010","公式與符號","MathML import","OMaths","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.omaths"
 "W-12-001","目錄與參照","list fields","Fields","code_present_unverified","WordListFields","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-002","目錄與參照","insert field","Fields","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.field"
-"W-12-003","目錄與參照","update field","Fields","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.field"
+"W-12-003","目錄與參照","update field","Fields","code_present_unverified","WordUpdateSafeFields","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-004","目錄與參照","unlink field","Fields","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-005","目錄與參照","list table of contents","Fields","code_present_unverified","WordListToc","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-006","目錄與參照","insert table of contents","Fields","code_present_unverified","WordInsertTocAtStart","https://learn.microsoft.com/en-us/office/vba/api/word.field"
