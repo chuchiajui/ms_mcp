@@ -158,11 +158,12 @@ def main():
             "wordsorttablebycolumn",
             "wordsetcustomstylebase",
             "wordcontinuepreviouslist",
-            "wordconfiguresectionlinenumbering", "wordreadabilitystatistics"
+            "wordconfiguresectionlinenumbering", "wordreadabilitystatistics",
+            "wordreplaceinlinepicture"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 187, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 188, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -244,7 +245,7 @@ def main():
             denied = response(ident)
             assert "write_disabled" in json.dumps(denied), (
                 normalized_name + " must refuse without local write opt-in")
-        print("PASS: MCP handshake, 187 tools, read and write default-deny")
+        print("PASS: MCP handshake, 188 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
