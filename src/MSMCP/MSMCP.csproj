@@ -5,6 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>MSMCP</AssemblyName>
     <RootNamespace>MSMCP</RootNamespace>
   </PropertyGroup>
