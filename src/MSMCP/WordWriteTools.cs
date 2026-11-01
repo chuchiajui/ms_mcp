@@ -23,7 +23,10 @@ public static class WordWriteTools
         int start, string expectedText, string replacementText) =>
         WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
         {
-            if (start < 0 || expectedText is null || replacementText is null || expectedText.Length > 5000 || replacementText.Length > 5000)
+            if (start < 0 || expectedText is null || replacementText is null ||
+                expectedText.Length > 5000 || replacementText.Length > 5000 ||
+                expectedText.IndexOfAny(['\r', '\n', '\a']) >= 0 ||
+                replacementText.IndexOfAny(['\r', '\n', '\a']) >= 0)
                 return WordContext.Error("invalid_range", "Offset must be nonnegative and text size <=5000.");
             object? content = null, range = null;
             try
@@ -147,7 +150,8 @@ public static class WordWriteTools
         {
             if (tableIndex < 1 || tableIndex > (int)d.Tables.Count ||
                 rowIndex < 1 || columnIndex < 1 || rowIndex > 10000 || columnIndex > 1000 ||
-                expectedText is null || newText is null || newText.Contains('\a'))
+                expectedText is null || newText is null ||
+                newText.IndexOfAny(['\r', '\n', '\a']) >= 0)
                 return WordContext.Error("invalid_cell", "Invalid table coordinates or text.");
             object? table = null, cell = null, span = null, duplicate = null;
             try
@@ -178,7 +182,8 @@ public static class WordWriteTools
         WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
         {
             if (sectionIndex < 1 || sectionIndex > (int)d.Sections.Count ||
-                newPoints < 0 || newPoints > 2000 || double.IsNaN(newPoints) ||
+                newPoints < 0 || newPoints > 2000 ||
+                !double.IsFinite(expectedPoints) || !double.IsFinite(newPoints) ||
                 !PageProperties.Contains(property))
                 return WordContext.Error("invalid_page_dimension", "Invalid section or point measurement.");
             object? section = null, setup = null;
@@ -376,7 +381,7 @@ public static class WordWriteTools
         "Bold" or "Italic" => value is "-1" or "0",
         "Underline" => int.TryParse(value, out int underline) && underline is >= 0 and <= 20,
         "Size" => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture,
-            out double size) && size is >= 1 and <= 200,
+            out double size) && double.IsFinite(size) && size is >= 1 and <= 200,
         "Name" => !string.IsNullOrWhiteSpace(value) && value.Length <= 100,
         "Color" => int.TryParse(value, out _),
         _ => false
@@ -411,7 +416,7 @@ public static class WordWriteTools
         "Alignment" => int.TryParse(value, out int alignment) && alignment is >= 0 and <= 3,
         "LeftIndent" or "RightIndent" or "SpaceBefore" or "SpaceAfter" or "LineSpacing" =>
             double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture,
-                out double points) && points is >= 0 and <= 2000,
+                out double points) && double.IsFinite(points) && points is >= 0 and <= 2000,
         "KeepWithNext" => value is "-1" or "0",
         _ => false
     };
