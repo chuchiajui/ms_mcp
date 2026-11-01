@@ -51,6 +51,11 @@ are part of the trusted environment.
 - The allowlist compares normalized path strings, not a volume/file identity.
   NTFS junctions/reparse points and filesystem races are **not** defended
   against as a hostile security boundary.
+- Table row/column insertion and applying styles can change adjacent table
+  formatting or page layout; only uniform tables are accepted for appends.
+  Merge/split/delete operations are not yet provided in the Word extension.
+- Shape resize can reflow pagination, and shape indexes are not stable
+  identifiers across document edits.
 - Word paragraph replacement and PowerPoint shape replacement may lose
   inline text formatting. Excel formulas can coerce or reformat values.
 - Undo is not durable. Power loss, app crash or an Office restart removes the
