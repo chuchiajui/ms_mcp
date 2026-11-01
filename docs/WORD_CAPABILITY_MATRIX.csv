@@ -227,7 +227,7 @@
 "W-14-006","表單與欄位","set control title and tag","ContentControls","code_present_unverified","WordSetContentControlTitleTag","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrol.title"
 "W-14-007","表單與欄位","control validation","ContentControls","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrols"
 "W-14-008","表單與欄位","lock content control","ContentControls","code_present_unverified","WordSetContentControlLocks","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrol.lockcontents"
-"W-14-009","表單與欄位","insert form field","ContentControls","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrols"
+"W-14-009","表單與欄位","insert form field","ContentControls","code_present_unverified","WordInsertLegacyTextInput","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrols"
 "W-14-010","表單與欄位","form field properties","ContentControls","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrols"
 "W-14-011","表單與欄位","content control binding","ContentControls","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrols"
 "W-14-012","表單與欄位","document variables","ContentControls","code_present_unverified","WordListDocumentVariables","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrols"
