@@ -275,4 +275,144 @@ public static class WordAcademicReferencesTools
             }
             finally { OfficeCom.Release(inserted); OfficeCom.Release(range); OfficeCom.Release(body); }
         });
+
+    [McpServerTool, Description(
+        "List available cross-reference targets in Word's current heading or " +
+        "caption index. Returns bounded current item numbers and titles for " +
+        "subsequent exact-target cross-reference insertion; read-only.")]
+    public static string WordListCrossReferenceTargets(
+        int documentIndex, string expectedDocumentName,
+        string referenceType, string captionLabel = "", int startIndex = 1,
+        int pageSize = 20) =>
+        WordContext.Read(documentIndex, expectedDocumentName, d =>
+        {
+            if (referenceType is not ("heading" or "caption") ||
+                (referenceType == "caption" &&
+                    (string.IsNullOrWhiteSpace(captionLabel) || captionLabel.Length > 60)) ||
+                startIndex is < 1 or > 20000 || pageSize is < 1 or > 30)
+                return WordContext.Error("invalid_reference_type",
+                    "Specify heading or an existing caption label; startIndex 1+, pageSize 1-30.");
+            object? items = null;
+            try
+            {
+                // Word's VARIANT result is a 1-based SAFEARRAY; preserve
+                // its actual lower bound as the ReferenceItem index.
+                items = d.GetCrossReferenceItems(
+                    referenceType == "heading" ? (object)1 : captionLabel);
+                if (items is not Array values || values.Rank != 1)
+                    return WordContext.Error("reference_unavailable",
+                        "Word did not return a one-dimensional cross-reference item list.");
+                int first = values.GetLowerBound(0), last = values.GetUpperBound(0);
+                var result = new List<object>();
+                for (int index = Math.Max(startIndex, first);
+                     index <= Math.Min(last, startIndex + pageSize - 1); index++)
+                    result.Add(new {
+                        itemIndex = index,
+                        title = WordContext.Short(Convert.ToString(values.GetValue(index)), 300)
+                    });
+                return Json(new {
+                    referenceType, captionLabel, total = values.Length,
+                    arrayLowerBound = first, startIndex, items = result,
+                    note = "Target positions may change after editing captions/headings. Read immediately before insertion."
+                });
+            }
+            catch
+            {
+                return WordContext.Error("reference_unavailable",
+                    "Word cannot provide cross-reference targets for this type or label.");
+            }
+            finally { OfficeCom.Release(items); }
+        });
+
+    [McpServerTool, Description(
+        "Insert a Word-native cross-reference to an existing heading or caption " +
+        "identified by WordListCrossReferenceTargets, with exact current target " +
+        "display text and body anchors. Supported outputs: page, full caption, " +
+        "label and number. Uses native approval; no automatic save.")]
+    public static string WordInsertCrossReferenceToTarget(
+        int documentIndex, string expectedDocumentName, int position,
+        string expectedLeftText, string expectedRightText,
+        string referenceType, string captionLabel,
+        int targetIndex, string expectedTargetDisplayText, string referenceKind) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (position < 0 || !SafeRangeText(expectedLeftText) ||
+                !SafeRangeText(expectedRightText) ||
+                referenceType is not ("heading" or "caption") ||
+                (referenceType == "caption" &&
+                    (string.IsNullOrWhiteSpace(captionLabel) || captionLabel.Length > 60)) ||
+                targetIndex < 1 || targetIndex > 20000 ||
+                string.IsNullOrWhiteSpace(expectedTargetDisplayText) ||
+                expectedTargetDisplayText.Length > 300 ||
+                referenceKind is not ("page" or "full_caption" or "label_number"))
+                return WordContext.Error("invalid_reference",
+                    "Use an inspected heading/caption target, exact text anchors and supported kind.");
+            if (referenceType == "heading" && referenceKind != "page")
+                return WordContext.Error("unsupported_reference_kind",
+                    "Heading reference currently supports page number only.");
+            object? body = null, range = null;
+            try
+            {
+                body = d.Content;
+                if (position < expectedLeftText.Length ||
+                    position + expectedRightText.Length >= (int)((dynamic)body).End)
+                    return WordContext.Error("invalid_range", "Reference insertion offset must lie inside document body.");
+                range = d.Range(position, position);
+                dynamic anchor = range;
+                int fields = (int)d.Fields.Count;
+                object referenceArg = referenceType == "heading" ? (object)1 : captionLabel;
+                bool Matches()
+                {
+                    object? targets = null, left = null, right = null;
+                    try
+                    {
+                        targets = d.GetCrossReferenceItems(referenceArg);
+                        if (targets is not Array items || items.Rank != 1 ||
+                            targetIndex < items.GetLowerBound(0) ||
+                            targetIndex > items.GetUpperBound(0) ||
+                            WordContext.Short(Convert.ToString(items.GetValue(targetIndex)), 300)
+                                != expectedTargetDisplayText)
+                            return false;
+                        left = d.Range(position - expectedLeftText.Length, position);
+                        right = d.Range(position, position + expectedRightText.Length);
+                        return (int)anchor.Start == position && (int)anchor.End == position &&
+                            (int)anchor.Tables.Count == 0 &&
+                            (int)d.Fields.Count == fields &&
+                            (string)((dynamic)left).Text == expectedLeftText &&
+                            (string)((dynamic)right).Text == expectedRightText;
+                    }
+                    catch { return false; }
+                    finally
+                    {
+                        OfficeCom.Release(right); OfficeCom.Release(left);
+                        OfficeCom.Release(targets);
+                    }
+                }
+                if (!Matches()) return WordContext.Error("edit_conflict", "Cross-reference item or text anchors changed.");
+                string oldPath = (string)d.FullName;
+                if (!WordContext.Approve("Insert Word heading/caption reference",
+                    "offset " + position + " → " + expectedTargetDisplayText,
+                    "No new reference field", "Insert " + referenceKind + " reference, linked to Word item " +
+                    targetIndex))
+                    return WordContext.Error("cancelled", "Local user declined cross-reference.");
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, oldPath) || !Matches())
+                    return WordContext.Error("scope_changed",
+                        "Cross-reference item or document changed during consent.");
+                int kind = referenceKind switch {
+                    "page" => 7, "full_caption" => 2, "label_number" => 3, _ => 7
+                };
+                anchor.InsertCrossReference(ReferenceType: referenceArg,
+                    ReferenceKind: kind, ReferenceItem: targetIndex,
+                    InsertAsHyperlink: true);
+                int nowFields = (int)d.Fields.Count;
+                return Json(new {
+                    status = nowFields > fields ? "applied" : "invoked_unverified",
+                    referenceType, targetIndex, referenceKind, saved = false,
+                    note = "Inspect reference text and update fields after Word changes pagination."
+                });
+            }
+            finally { OfficeCom.Release(range); OfficeCom.Release(body); }
+        });
+
 }
