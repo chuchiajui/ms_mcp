@@ -31,6 +31,8 @@ are part of the trusted environment.
   MSMCP_EXPORT_DIRECTORY; it refuses existing files and does not Save/SaveAs
   the original Word document. Output is not automatically scanned for private
   comments or tracked-change information; inspect PDFs before sharing.
+- All new Word editing operations are restricted to saved local .docx files.
+  Macro-enabled .docm and legacy .doc write operations are refused by this backend.
 - Newly added Word COM operations are not yet verified with a real Windows Word installation.
 - No public network listener; stdio only.
 - No GitHub Actions or hosted Actions-based CI.
