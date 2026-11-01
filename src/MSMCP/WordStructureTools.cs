@@ -224,6 +224,88 @@ public static class WordStructureTools
             finally { OfficeCom.Release(zoom); OfficeCom.Release(view); OfficeCom.Release(window); }
         });
 
+    [McpServerTool, Description(
+        "Append a PAGE or NUMPAGES field to an existing unlinked Word header/footer. " +
+        "Checks exact current text and field count; requires local Windows approval.")]
+    public static string WordInsertPageNumberField(int documentIndex,
+        string expectedDocumentName, int sectionIndex, string kind, string variant,
+        string expectedHeaderText, int expectedFieldCount, string fieldKind) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (sectionIndex < 1 || sectionIndex > (int)d.Sections.Count ||
+                (kind != "header" && kind != "footer") ||
+                expectedHeaderText is null || expectedHeaderText.Length > 5000 ||
+                expectedFieldCount is < 0 or > 100 ||
+                (fieldKind != "page" && fieldKind != "total_pages"))
+                return WordContext.Error("invalid_page_field", "Invalid section, header/footer, expected text, count or field kind.");
+            int type = variant switch { "primary" => 1, "first" => 2, "even" => 3, _ => 0 };
+            if (type == 0) return WordContext.Error("invalid_variant", "Use primary, first or even.");
+            int fieldType = fieldKind == "page" ? 33 : 26; // wdFieldPage / wdFieldNumPages
+            object? section = null, headerFooter = null, fullRange = null,
+                visibleRange = null, insertRange = null, field = null;
+            try
+            {
+                section = d.Sections.Item(sectionIndex);
+                dynamic sec = section;
+                headerFooter = kind == "header" ? sec.Headers.Item(type) : sec.Footers.Item(type);
+                dynamic hf = headerFooter;
+                if (!(bool)hf.Exists)
+                    return WordContext.Error("header_not_enabled", "This header/footer variant is not enabled.");
+                if ((bool)hf.LinkToPrevious)
+                    return WordContext.Error("linked_header", "Unlink this header/footer from the previous section before inserting a field.");
+                fullRange = hf.Range;
+                dynamic full = fullRange;
+                visibleRange = full.Duplicate;
+                dynamic visible = visibleRange;
+                if ((int)visible.End > (int)visible.Start)
+                    visible.End = (int)visible.End - 1; // preserve final paragraph mark
+                if (WordContext.CleanText((string)visible.Text, 5000) != expectedHeaderText)
+                    return WordContext.Error("edit_conflict", "Header/footer text differs from expected.");
+                int currentCount = (int)full.Fields.Count;
+                if (currentCount != expectedFieldCount)
+                    return WordContext.Error("edit_conflict", "Header/footer field count differs from expected.");
+
+                string originalPath = (string)d.FullName;
+                if (!WordContext.Approve("Insert Word page field",
+                    $"section {sectionIndex}, {kind} {variant}",
+                    $"{expectedHeaderText} | {currentCount} fields",
+                    $"Append {(fieldKind == "page" ? "PAGE" : "NUMPAGES")} field"))
+                    return WordContext.Error("cancelled", "User declined page field insertion.");
+
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath) ||
+                    !(bool)hf.Exists || (bool)hf.LinkToPrevious)
+                    return WordContext.Error("scope_changed", "Document or header/footer linkage changed during confirmation.");
+                if (WordContext.CleanText((string)visible.Text, 5000) != expectedHeaderText ||
+                    (int)full.Fields.Count != expectedFieldCount)
+                    return WordContext.Error("edit_conflict", "Header/footer changed during confirmation.");
+
+                insertRange = visible.Duplicate;
+                dynamic insertion = insertRange;
+                insertion.Collapse(0); // wdCollapseEnd
+                field = insertion.Fields.Add(insertRange, fieldType, Type.Missing, true);
+                int observedCount = (int)full.Fields.Count;
+                bool verified = observedCount == expectedFieldCount + 1 &&
+                    (int)((dynamic)field).Type == fieldType;
+                return Json(new {
+                    status = verified ? "applied" : "verification_failed",
+                    fieldKind, sectionIndex, kind, variant, fieldCount = observedCount,
+                    savedByMsmcp = false, automaticRollback = false,
+                    note = "Update fields and inspect the rendered page number in Word."
+                });
+            }
+            catch
+            {
+                return WordContext.Error("page_field_failed", "Word could not insert the page field; inspect the header/footer manually.");
+            }
+            finally
+            {
+                OfficeCom.Release(field); OfficeCom.Release(insertRange);
+                OfficeCom.Release(visibleRange); OfficeCom.Release(fullRange);
+                OfficeCom.Release(headerFooter); OfficeCom.Release(section);
+            }
+        });
+
     [McpServerTool, Description("Export the allowlisted open Word document as a new PDF to MSMCP_EXPORT_DIRECTORY. Refuses overwrite, arbitrary paths and UNC/network destinations; requires native approval.")]
     public static string WordExportPdf(int documentIndex, string expectedDocumentName,
         string outputFileName) =>
