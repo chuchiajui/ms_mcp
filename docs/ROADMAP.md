@@ -23,6 +23,15 @@
 This first public-source candidate is not a guaranteed supported production
 release and not a feature-complete cross-Office orchestration engine.
 
+## Word coverage expansion (in separate development PR)
+
+- 269 atomic Word capability records across 16 categories.
+- 73 records mapped to new/source-present Word capabilities; **none verified on Windows yet**.
+- 196 records remain not implemented. Do not claim full Word support.
+- 44 additional Word-specific MCP tools under source review.
+- Dedicated local Word acceptance protocol and source-level catalog audit.
+- Existing non-Word Office functionality remains unchanged.
+
 ## v1.x — after Windows acceptance
 
 - Add explicit file identity checks stronger than path comparison.
