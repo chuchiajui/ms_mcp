@@ -51,8 +51,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **180 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**187 MCP tools total**). They include structured reads and limited,
+The Word extension contains **181 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**188 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -115,7 +115,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 216 have source mappings and 64 remain not implemented.
+across 16 domains; 217 have source mappings and 63 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
@@ -261,7 +261,7 @@ Eleven additional Word tool definitions target serious reports and long document
   uninspectable ancestry.
 - Continue Word numbering from an existing compatible prior list using its
   original ListTemplate. Word may renumber neighboring paragraphs.
-- Configure a section's native line numbering (count interval, starting
+- Replace one embedded Word picture in place using a separately allowed PNG/JPG,\n  an exact old-image snapshot and local approval. The new image may lose crop\n  or other formatting; inspect it in Word before saving.\n- Configure a section's native line numbering (count interval, starting
   number and restart mode). Retrieve Word's cached readability metrics
   without launching any external correction/translation service.
 
