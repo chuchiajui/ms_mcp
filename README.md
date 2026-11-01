@@ -47,8 +47,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **92 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**99 MCP tools total**). They include structured reads and limited,
+The Word extension contains **102 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**109 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -63,8 +63,12 @@ individually approved edits in many Word domains.
   cell text, section size/orientation, bookmarks, review comments,
   change-tracking state, table of contents, simple lists, header/footer text,
   inline image alternative text, content controls, proofing language and zoom.
-- Word-native Find with actual range offsets; reference tools for Word statistics,
-  footnotes, endnotes, HTTPS hyperlinks, removing bookmarks and inserting TOC.
+- Word-native literal and wildcard Find with actual range offsets; guarded
+  replace-all (up to 100 matches), text insertion/deletion, exact UI selection,
+  paragraph split/merge and page/section break insertion. Wildcard search is
+  bounded to 400,000 characters; clipboard and global Undo/Redo are not exposed.
+- Reference tools for Word statistics, footnotes, endnotes, HTTPS hyperlinks,
+  removing bookmarks and inserting TOC.
 - Rectangular-table geometry inspection, appending one row/column, setting
   row height (preserving the current HeightRule) and column width, toggling the first-row repeat-header flag,
   applying an existing table style, and setting AutoFit to fixed/content/window;
@@ -93,7 +97,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 132 have source mappings and 148 remain not implemented.
+across 16 domains; 142 have source mappings and 138 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
