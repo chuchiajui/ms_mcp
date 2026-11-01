@@ -103,6 +103,9 @@ public static class WordReviewBatchTools
                 }
                 if (!Matches())
                     return WordContext.Error("edit_conflict", "Comment author, text, anchor or count changed.");
+                if ((int)c.Replies.Count != 0)
+                    return WordContext.Error("threaded_comment_unsupported",
+                        "Comments containing replies cannot be deleted by this tool.");
 
                 string originalPath = (string)d.FullName;
                 if (!WordContext.Approve("Delete Word review comment",
@@ -113,10 +116,14 @@ public static class WordReviewBatchTools
                 ct.ThrowIfCancellationRequested();
                 if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
                     return WordContext.Error("scope_changed", "Document identity or write permission changed.");
-                if (!Matches())
-                    return WordContext.Error("edit_conflict", "Comment changed during confirmation.");
+                if (!Matches() || (int)c.Replies.Count != 0)
+                    return WordContext.Error("edit_conflict",
+                        "Comment or reply thread changed during confirmation.");
 
-                c.Delete();
+                // Official Word Comment.DeleteRecursively removes replies too.
+                // Refuse threaded comments with replies rather than deleting
+                // additional review history without explicit authorization.
+                c.DeleteRecursively();
                 bool countReduced = (int)d.Comments.Count == expectedCommentCount - 1;
                 object? remainingAnchor = null;
                 try
