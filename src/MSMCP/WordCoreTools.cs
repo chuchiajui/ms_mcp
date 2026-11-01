@@ -290,10 +290,13 @@ public static class WordCoreTools
                 return false;
             string? cfg = Environment.GetEnvironmentVariable("MSMCP_ALLOWED_ASSETS");
             if (string.IsNullOrWhiteSpace(cfg)) return false;
+            // C# forbids capturing an out parameter inside a lambda. Capture
+            // a normal local instead while retaining the exact-path allowlist.
+            string approvedCandidate = fullPath;
             return cfg.Split('|', StringSplitOptions.RemoveEmptyEntries)
                 .Select(x => x.Trim())
                 .Any(x => Path.IsPathFullyQualified(x) &&
-                    string.Equals(Path.GetFullPath(x), fullPath,
+                    string.Equals(Path.GetFullPath(x), approvedCandidate,
                         StringComparison.OrdinalIgnoreCase));
         }
         catch { return false; }
