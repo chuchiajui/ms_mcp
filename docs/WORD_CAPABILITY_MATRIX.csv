@@ -277,4 +277,4 @@
 "W-10-023","圖片與圖形","floating shape alternative text","Shapes","code_present_unverified","WordSetFloatingShapeAltText","https://learn.microsoft.com/en-us/office/vba/api/word.shape.alternativetext"
 "W-09-024","表格","inspect table row","Rows/Columns","code_present_unverified","WordInspectTableRow","https://learn.microsoft.com/en-us/office/vba/api/word.table"
 "W-09-025","表格","inspect table column","Rows/Columns","code_present_unverified","WordInspectTableColumn","https://learn.microsoft.com/en-us/office/vba/api/word.table"
-"W-04-020","段落格式","inspect tab stops","ParagraphFormat.TabStops","code_present_unverified","WordListParagraphTabStops","https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.word.paragraphformatclass?view=word-pia"
+"W-04-021","段落格式","inspect tab stops","ParagraphFormat.TabStops","code_present_unverified","WordListParagraphTabStops","https://learn.microsoft.com/en-us/dotnet/api/microsoft.office.interop.word.paragraphformatclass?view=word-pia"
