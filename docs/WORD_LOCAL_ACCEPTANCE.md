@@ -55,6 +55,10 @@ Create a separate protected and read-only test document.
 - [ ] WordReadHeaderFooter handles primary, first, even and missing variants.
 - [ ] Insert PAGE and NUMPAGES fields in primary/first/even headers and footers;
       refuse linked-to-previous sections and header/footer tables; verify values.
+- [ ] Toggle first-page and odd/even modes on sections with populated variants;
+      inspect whether content is hidden/revealed and whether links are preserved.
+- [ ] Link and unlink individual header/footer variants; verify that linking
+      can replace independent text with previous-section content.
 - [ ] WordFindText returns Word-native Range.Start and Range.End offsets; verify Unicode
       surrogate pairs and mixed Chinese/English text. Reject Word ^ escape sequences.
 - [ ] All reference/footnote/endnote statistics and insertion operations pass
@@ -124,6 +128,8 @@ For **each** write tool:
 | WordInsertTableAtEnd | Creates one bounded table; count changes by exactly one |
 | WordSetHeaderFooterText | Refuses linked-to-previous until manually unlinked |
 | WordInsertPageNumberField | Append PAGE/NUMPAGES to unlinked header/footer; verify field count and rendered result |
+| WordSetSectionHeaderFooterMode | Toggle first-page and odd/even modes; inspect variant content and page output |
+| WordSetHeaderFooterLinkToPrevious | Link/unlink one variant; verify previous content preview and resulting section text |
 | WordSetSimpleList | Bullet/number/none; inspect linked list side effects |
 | WordSetContentControlText | Unlocked rich/plain text only |
 | WordSetInlineShapeAltText | Updates one image's alternative text |
