@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Text.Json;
 using ModelContextProtocol.Server;
 
@@ -8,6 +9,75 @@ namespace MSMCP;
 public static class WordAdvancedReadTools
 {
     private static string Json(object value) => JsonSerializer.Serialize(value);
+
+    [McpServerTool, Description("Read selected built-in Word document properties (title, subject, author, keywords, dates, revision and document statistics). Some properties may be unset or unavailable.")]
+    public static string WordReadDocumentProperties(int documentIndex,
+        string expectedDocumentName) =>
+        WordContext.Read(documentIndex, expectedDocumentName, d =>
+        {
+            object? properties = null;
+            var result = new Dictionary<string, object?>();
+            var selected = new (int index, string name)[] {
+                (1, "title"), (2, "subject"), (3, "author"), (4, "keywords"),
+                (5, "comments"), (6, "template"), (7, "lastAuthor"),
+                (8, "revisionNumber"), (9, "applicationName"), (10, "lastPrintDate"),
+                (11, "creationDate"), (12, "lastSaveTime"), (13, "totalEditingMinutes"),
+                (14, "pages"), (15, "words"), (16, "characters"),
+                (17, "security"), (18, "category"), (19, "format"),
+                (20, "manager"), (21, "company"), (22, "bytes"),
+                (23, "lines"), (24, "paragraphs"), (29, "hyperlinkBase"),
+                (30, "charactersWithSpaces")
+            };
+            try
+            {
+                properties = d.BuiltInDocumentProperties;
+                dynamic collection = properties;
+                foreach (var item in selected)
+                {
+                    object? property = null;
+                    try
+                    {
+                        property = collection.Item(item.index);
+                        object? value = ((dynamic)property).Value;
+                        result[item.name] = value switch
+                        {
+                            null => null,
+                            DateTime date => date.ToString("O", CultureInfo.InvariantCulture),
+                            string text => WordContext.Short(text, 1000),
+                            bool or byte or short or int or long or float or double or decimal => value,
+                            _ => WordContext.Short(Convert.ToString(value, CultureInfo.InvariantCulture), 1000)
+                        };
+                    }
+                    catch { result[item.name] = null; }
+                    finally { OfficeCom.Release(property); }
+                }
+                return Json(new { documentName = (string)d.Name, properties = result,
+                    note = "Unset or unsupported built-in properties are returned as null." });
+            }
+            finally { OfficeCom.Release(properties); }
+        });
+
+    [McpServerTool, Description("Read Word document protection and write-state metadata without changing protection or accessing passwords.")]
+    public static string WordReadDocumentProtection(int documentIndex,
+        string expectedDocumentName) =>
+        WordContext.Read(documentIndex, expectedDocumentName, d =>
+        {
+            int protection = (int)d.ProtectionType;
+            string protectionName = protection switch {
+                -1 => "none", 0 => "allow_only_revisions", 1 => "allow_only_comments",
+                2 => "allow_only_form_fields", 3 => "allow_only_reading",
+                _ => "unknown"
+            };
+            return Json(new {
+                protectionType = protection, protectionName,
+                readOnly = (bool)d.ReadOnly,
+                readOnlyRecommended = (bool)d.ReadOnlyRecommended,
+                writeReserved = (bool)d.WriteReserved,
+                hasOpenPassword = (bool)d.HasPassword,
+                saved = (bool)d.Saved,
+                note = "Password values are never read or returned."
+            });
+        });
 
     [McpServerTool, Description("Inspect Word header/footer text in one section (primary/first/even); does not modify document.")]
     public static string WordReadHeaderFooter(int documentIndex, string expectedDocumentName,
