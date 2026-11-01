@@ -95,10 +95,17 @@ public static class WordPictureReplacementTools
                     added.LockAspectRatio = -1;
                     added.Width = (float)expectedWidthPt;
                     added.AlternativeText = newAltText;
-                    bool verified = (int)d.InlineShapes.Count == oldCount &&
-                        (int)added.Type == 3 &&
-                        (int)((dynamic)added.Range).Start == expectedRangeStart &&
-                        (Convert.ToString(added.AlternativeText) ?? "") == newAltText;
+                    object? newRange = null;
+                    bool verified;
+                    try
+                    {
+                        newRange = added.Range;
+                        verified = (int)d.InlineShapes.Count == oldCount &&
+                            (int)added.Type == 3 &&
+                            (int)((dynamic)newRange).Start == expectedRangeStart &&
+                            (Convert.ToString(added.AlternativeText) ?? "") == newAltText;
+                    }
+                    finally { OfficeCom.Release(newRange); }
                     return JsonSerializer.Serialize(new {
                         status = verified ? "applied" : "verification_failed",
                         saved = false, automaticRollback = false,
