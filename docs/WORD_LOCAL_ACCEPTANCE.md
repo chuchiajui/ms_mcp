@@ -161,6 +161,34 @@ None of these checks are marked as passed without real Windows Word results.
 
 All cases remain UNVERIFIED until exercised in native desktop Word.
 
+## Word styles, page borders, comparison and legacy forms
+
+- [ ] `WordDeleteCustomStyle`: refuse built-in styles and changed counts;
+      decline and verify nothing changed; approve deletion on disposable
+      custom styles both in use and unused. Inspect any reformatting.
+- [ ] `WordSetSectionColumnLayout`: use an actual multi-column section,
+      verify spacing in points and vertical dividing lines, refuse stale
+      expected spacing/column count and uneven columns.
+- [ ] `WordSetSectionPageBorder`: set and remove top/bottom/left/right
+      borders individually; confirm the three unselected sides remain
+      unchanged and no document auto-save occurs.
+- [ ] `WordCompareOpenDocuments`: test two different saved, open,
+      allowlisted DOCX files, decline and approve comparison. Confirm a
+      NEW unsaved result window containing tracked differences, while both
+      originals remain unchanged on disk. Test an unallowlisted second
+      document, unsaved changes in either document and index changes.
+      Test accidental duplicates and error/timeout before retrying.
+- [ ] `WordListLegacyFormFields`: verify field names/types and checkbox
+      states in a disposable test document.
+- [ ] `WordInsertLegacyCheckbox` and `WordInsertLegacyTextInput`:
+      reject duplicate names, stale form-field counts, wrong body offsets,
+      protected documents and declined consent. Confirm inserted field types.
+- [ ] `WordSetLegacyCheckboxState`: flip a named checkbox and refuse
+      a stale name, wrong type or stale previous checked state. Confirm no
+      file is auto-saved.
+
+These are unexecuted manual acceptance cases, not passed test results.
+
 ## Fixture A — document.docx
 
 Prepare a file manually in Word with:
