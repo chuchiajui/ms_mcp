@@ -51,8 +51,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **201 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**208 MCP tools total**). They include structured reads and limited,
+The Word extension contains **226 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**233 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -115,7 +115,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 232 have source mappings and 48 remain not implemented.
+across 16 domains; 236 have source mappings and 44 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
@@ -327,6 +327,34 @@ operations still require their separate local opt-ins.
 
 All added implementations remain **unverified in real Word** and must be
 tested with disposable files before a production release.
+
+## Advanced list templates and structured content controls (25 tools; UNVERIFIED)
+
+The latest Word batch adds **25 distinct MCP tool definitions** backed by
+native Word COM methods/properties (10 list-template tools, 15 content-control
+tools). See [the full method checklist](docs/WORD_25_TOOL_BATCH.md).
+
+**List templates (10):** enumerate existing document templates/levels; create a
+new named 9-level outline template; apply a document-owned template to an exact
+paragraph; set its number format, number style, trailing separator, start
+value, tab position and numbering alignment. Existing document-owned templates
+can be **shared across multiple paragraphs**: editing one level may reformat
+the entire document. Built-in list galleries are not edited.
+
+**Content controls (15):** inspect complete dropdown/combo option
+labels/values and a SHA-256 snapshot; add, rename, change stored value,
+remove, clear, select, move up/down; inspect advanced control
+attributes; change appearance, color and date display/storage/locale.
+These tools require an exact original control ID, unchanged option snapshot,
+a native Windows approval for mutations, and post-consent identity rechecks.
+Controls bound to XML are **refused for editing**, not silently unbound.
+Selecting a dropdown entry returns `invoked_unverified` until visible
+Word content is checked. Each tool uses the existing write opt-in and never
+saves the document automatically.
+
+A successful MCP list response or successful `npm test` does **not** prove
+real-Office compatibility. Exercise the acceptance cases on disposable
+Windows DOCX files before making this branch production-ready.
 
 ## npm verification entrypoint (Windows)
 
