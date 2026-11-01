@@ -113,6 +113,10 @@ For **each** write tool:
       ensure width/color remain unchanged when the line style changes.
 - [ ] Verify paragraph border changes apply to only the target paragraph and
       do not leak into adjacent paragraphs or linked style definitions.
+- [ ] For all ten advanced font operations, test consent decline, stale range,
+      mixed-format expected sentinel, invalid values, read-back and Word Undo.
+- [ ] Verify Word's documented mutual-exclusion side effects for strike pairs,
+      superscript/subscript and small-caps/all-caps.
 
 ### Tool-specific Word checks
 
@@ -120,6 +124,16 @@ For **each** write tool:
 | --- | --- |
 | WordReplaceTextSpan | Replace short plain span; do not overwrite final paragraph mark |
 | WordSetFont | Bold, Italic, Underline, Size, Name, Color |
+| WordSetRangeHighlightColor | Apply/remove WdColorIndex on an exact range; verify 0 clears highlight |
+| WordSetFontStrikeThrough | Enable/disable single strike; enabling clears double strike |
+| WordSetFontDoubleStrikeThrough | Enable/disable double strike; enabling clears single strike |
+| WordSetFontSuperscript | Enable/disable superscript; enabling clears subscript |
+| WordSetFontSubscript | Enable/disable subscript; enabling clears superscript |
+| WordSetFontCharacterSpacing | Test negative, zero and positive point spacing; inspect wrapping and pagination |
+| WordSetFontScaling | Test 1, 100 and 600 percent; reject outside 1–600 |
+| WordSetFontSmallCaps | Enable/disable small caps; enabling clears all-caps |
+| WordSetFontAllCaps | Enable/disable all-caps; enabling clears small-caps |
+| WordSetEastAsianFont | Change NameFarEast with exact old font; verify CJK text and do not claim font installation |
 | WordSetParagraphFormat | Alignment, indents, line spacing, keep-with-next |
 | WordSetParagraphStyle | Use existing style, reject nonexistent name |
 | WordSetTableCellText | Regular 3×3 table, check end-of-cell marker |
