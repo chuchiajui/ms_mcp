@@ -47,6 +47,8 @@ WORD_SOURCE = [
     "WordDocumentStructureTools.cs",
     "WordPageAndProofingTools.cs",
     "WordPictureReplacementTools.cs",
+    "WordStylePageEssentials.cs",
+    "WordCompareEssentialTools.cs",
 ]
 errors = []
 
@@ -291,6 +293,28 @@ check("WordCoreTools.ApprovedImagePath" in picture_source and
       "WordContext.IsWritableTarget" in picture_source and
       "InlineShapes.AddPicture" in picture_source,
       "Image replacement must be exact-allowlisted, content-bound and consent gated")
+check(all(name in tools for name in (
+    "WordDeleteCustomStyle", "WordSetSectionColumnLayout",
+    "WordSetSectionPageBorder", "WordCompareOpenDocuments")),
+      "Word page/style/comparison tools must be MCP registered")
+page_style_source = (CODE_DIR / "WordStylePageEssentials.cs").read_text(encoding="utf-8")
+compare_source = (CODE_DIR / "WordCompareEssentialTools.cs").read_text(encoding="utf-8")
+check("WordContext.Apply" in page_style_source and
+      "WordContext.IsWritableTarget" in page_style_source and
+      "WordContext.Approve" in page_style_source and
+      "st.Delete()" in page_style_source and
+      "TextColumns" in page_style_source and
+      "LineStyle" in page_style_source,
+      "Custom style deletion, section columns and page border must preserve consent/scope")
+check("WordContext.Approve" in compare_source and
+      "WordContext.IsWritableTarget" in compare_source and
+      "DocumentAccessPolicy.IsAllowed(originalPath)" in compare_source and
+      "DocumentAccessPolicy.IsAllowed(revisedPath)" in compare_source and
+      "Destination: 2" in compare_source and
+      "CompareDocuments" in compare_source and
+      ".Saved" in compare_source and
+      not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", compare_source),
+      "Native comparison must use a NEW result and protect both allowlisted originals")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
