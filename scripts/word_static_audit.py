@@ -189,6 +189,17 @@ check("edit_conflict" in context, "Conflict detection missing")
 check("verification_failed" in context, "Read-after-write verification missing")
 check("OfficeCom.RunInSta" in context, "COM calls must be serialized")
 
+# Prevent a regression discovered by real Windows /warnaserror compilation:
+# passing a dynamic COM document into an otherwise static Apply call makes
+# C# dynamically dispatch the whole invocation and rejects delegate arguments.
+check(not re.search(
+    r"WordContext\\.Apply\\(ct,\\s*(?:d|doc|document)\\s*,", source),
+    "WordContext.Apply must statically bind the document argument (cast to object)")
+text_ops = (CODE_DIR / "WordTextOperationTools.cs").read_text(encoding="utf-8")
+check(not re.search(r"ScanMatches\\(d\\s*,", text_ops),
+      "ScanMatches must statically bind its out/discard arguments")
+
+
 if errors:
     for error in errors:
         print("FAIL:", error, file=sys.stderr)
