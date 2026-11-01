@@ -187,7 +187,8 @@ public static class WordStructureTools
                     return WordContext.Error("edit_conflict", "Paragraph text changed.");
                 return WordContext.Apply(ct, "Set Word proofing language", $"paragraph {paragraphIndex}",
                     expectedLanguageId.ToString(), newLanguageId.ToString(),
-                    () => Convert.ToString((int)r.LanguageID) ?? "",
+                    () => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
+                        ? Convert.ToString((int)r.LanguageID) ?? "" : "[paragraph changed]",
                     () => r.LanguageID = newLanguageId);
             }
             finally { OfficeCom.Release(range); OfficeCom.Release(paragraph); }
