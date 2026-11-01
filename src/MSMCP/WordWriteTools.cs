@@ -25,8 +25,8 @@ public static class WordWriteTools
         {
             if (start < 0 || expectedText is null || replacementText is null ||
                 expectedText.Length > 5000 || replacementText.Length > 5000 ||
-                expectedText.IndexOfAny(['\r', '\n', '\a']) >= 0 ||
-                replacementText.IndexOfAny(['\r', '\n', '\a']) >= 0)
+                expectedText.IndexOfAny(new[] { '\r', '\n', '\a' }) >= 0 ||
+                replacementText.IndexOfAny(new[] { '\r', '\n', '\a' }) >= 0)
                 return WordContext.Error("invalid_range", "Offset must be nonnegative and text size <=5000.");
             object? content = null, range = null;
             try
@@ -151,7 +151,7 @@ public static class WordWriteTools
             if (tableIndex < 1 || tableIndex > (int)d.Tables.Count ||
                 rowIndex < 1 || columnIndex < 1 || rowIndex > 10000 || columnIndex > 1000 ||
                 expectedText is null || newText is null ||
-                newText.IndexOfAny(['\r', '\n', '\a']) >= 0)
+                newText.IndexOfAny(new[] { '\r', '\n', '\a' }) >= 0)
                 return WordContext.Error("invalid_cell", "Invalid table coordinates or text.");
             object? table = null, cell = null, span = null, duplicate = null;
             try
