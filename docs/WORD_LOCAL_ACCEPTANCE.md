@@ -85,6 +85,46 @@ still applies; do not infer that other tools persist changes.
 
 No live acceptance evidence has yet been attached to these new tools.\n\n## Essential layout actions — manual checks\n\n- [ ] Insert a table at a specific offset between verified left/right text anchors; test an offset inside an existing table, stale table count and declined consent.\n- [ ] Set A4 and Letter sizes on two different sections, validate Word Page Setup and page count changes; reject stale expected size.\n- [ ] Insert a text box, verify visible text and actual position/dimensions; update text by verified shape name; check a non-text-box refusal.\n- [ ] Set one floating shape to square, top/bottom and in-front wrapping; verify unchanged unrelated shapes, stale anchor rejection and native UI.\n- [ ] No action should implicitly save the source DOCX; no GitHub Actions are used.
 
+## Everyday Word functionality — mandatory real-Office checks
+
+- [ ] WordRevisionSnapshot returns a stable hash for unchanged revision set;
+      reject changed revision count, revised text, author/type, and a revision
+      text exceeding 3000 chars. Test individual accept/reject and bulk
+      accept/reject on disposable tracked-change files.
+- [ ] WordClearDirectCharacterFormatting resets only the target character
+      range and leaves its text unchanged. Inspect inherited style after.
+- [ ] WordApplyCharacterStyle refuses non-character styles and stale text;
+      verify an actual character style is shown in Word.
+- [ ] WordSetParagraphBulletOrNumbering supports bullet/number/none; inspect
+      neighboring list numbering and indentation. No global list edits.
+- [ ] WordConvertEquationDisplay toggles linear and professional display
+      and refuses a stale equation index or source text.
+- [ ] WordInspectProofingErrors reads both spelling and grammar issues;
+      WordSpellingSuggestions reflects installed dictionaries and does
+      not silently replace text.
+- [ ] WordSetInlinePictureCrop works per edge on embedded pictures;
+      WordMoveFloatingShape repositions only a matching named shape.
+      Create both a rectangle and ellipse, inspect RGB fill/line.
+- [ ] WordListDocumentVariables, WordSetDocumentVariable and
+      WordAddDocumentVariable preserve private values and only modify
+      exactly allowlisted disposable documents.
+- [ ] WordShowPrintPreview does not submit pages to a printer. Only with
+      MSMCP_ENABLE_PRINTING=1 and deliberate approval, verify
+      WordPrintOneCopy targets the exact expected active printer and is
+      limited to one copy. Print submission is not proof of physical output.
+- [ ] WordInsertTableCaption uses an existing localized Word caption
+      label and creates a numbered caption attached to the intended table.
+- [ ] WordExportXps creates a new .xps file without overwriting and
+      without saving the original Word file; inspect XPS visually.
+- [ ] WordDuplicateFormattedText copies bold, italic, font size and
+      mixed spans between two separate offsets in one document; reject
+      embedded fields, tables, pictures and paragraph boundaries.
+- [ ] WordConvertTableToText and WordConvertTextToTable preserve
+      expected cell contents with tab delimiters, refuse merged tables,
+      reject stale snapshots, and do not auto-save.
+
+None of these checks are marked as passed without real Windows Word results.
+
 ## Fixture A — document.docx
 
 Prepare a file manually in Word with:
