@@ -146,7 +146,7 @@
 "W-09-015","表格","cell shading","Tables","code_present_unverified","WordSetTableCellShadingColor","https://learn.microsoft.com/en-us/office/vba/api/word.table"
 "W-09-016","表格","cell borders","Tables","code_present_unverified","WordSetTableCellBorderStyle","https://learn.microsoft.com/en-us/office/vba/api/word.table"
 "W-09-017","表格","table style","Tables","code_present_unverified","WordSetTableStyle","https://learn.microsoft.com/en-us/office/vba/api/word.table"
-"W-09-018","表格","autofit","Tables","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.table"
+"W-09-018","表格","autofit","Tables","code_present_unverified","WordSetTableAutoFitBehavior","https://learn.microsoft.com/en-us/office/vba/api/word.table"
 "W-09-019","表格","sort table","Tables","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.table"
 "W-09-020","表格","convert table to text","Tables","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.table"
 "W-09-021","表格","convert text to table","Tables","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.table"
