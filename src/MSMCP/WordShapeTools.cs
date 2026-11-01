@@ -91,7 +91,7 @@ public static class WordShapeTools
                     return WordContext.Error("edit_conflict", "Shape name or anchor changed.");
                 string Read() => Matches()
                     ? (Convert.ToString(s.AlternativeText) ?? "") : "[shape identity changed]";
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Set floating shape alternative text", $"shape {shapeIndex}: {expectedShapeName}",
                     expectedAlternativeText, newAlternativeText, Read,
                     () => s.AlternativeText = newAlternativeText);
