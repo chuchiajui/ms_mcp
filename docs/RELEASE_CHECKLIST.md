@@ -4,7 +4,8 @@
 
 - [x] Default-deny access to document content.
 - [x] Edit features require MSMCP_ENABLE_WRITES=1 AND a local Windows Yes/No prompt.
-- [x] No automatic Save, SaveAs, VBA, arbitrary command execution or cloud endpoint.\n- [ ] Validate the separate consent-gated WordSaveDocument file-I/O permission and persistent changes in real Word.
+- [x] No automatic Save, SaveAs, VBA, arbitrary command execution or cloud endpoint.
+- [ ] Validate the separate consent-gated WordSaveDocument file-I/O permission and persistent changes in real Word.
 - [x] No sample personal documents, environment files, secrets or credentials added.
 - [x] MIT LICENSE added.
 - [x] Security disclosure guidance and installation instructions documented.
