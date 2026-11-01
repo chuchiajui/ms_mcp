@@ -46,7 +46,8 @@ check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", source),
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
-check("WordInspectTableCellFormatting" in source and "WordSetTableCellShadingColor" in source,
+check("WordInspectTableCellFormatting" in source and "WordSetTableCellShadingColor" in source and
+      "WordSetTableCellBorderStyle" in source,
       "Word table cell formatting tools missing")
 check("WordSetParagraphShadingColor" in source and "WordAddParagraphTabStop" in source,
       "Word paragraph shading/tab-stop tools missing")
