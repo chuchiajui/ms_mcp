@@ -48,7 +48,7 @@ see its contents. Only connect trusted clients. Read
 ## Word advanced prototype (development branch)
 
 The Word extension contains **79 Word-specific tool definitions** beyond the
-seven pre-existing Office tools. They include structured reads and limited,
+seven pre-existing Office tools (**86 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -62,7 +62,7 @@ individually approved edits in many Word domains.
   inline image alternative text, content controls, proofing language and zoom.
 - Word-native Find with actual range offsets; reference tools for Word statistics,
   footnotes, endnotes, HTTPS hyperlinks, removing bookmarks and inserting TOC.
-- Rectangular-table geometry inspection, appending one row/column, setting row
+- Rectangular-table geometry inspection, appending one row/column, setting
   row height (preserving the current HeightRule) and column width, toggling the first-row repeat-header flag,
   applying an existing table style, and setting AutoFit to fixed/content/window;
   merged/nonrectangular tables are rejected by structural dimension operations.
@@ -73,10 +73,9 @@ individually approved edits in many Word domains.
   to the previous section with explicit content preview.
 - Create, rename and modify a limited subset of custom paragraph styles,
   while refusing to modify built-in Word style definitions.
-- Inspect paragraph tab stops, add a single tab stop with alignment/leader, and
-  set paragraph shading background color using Word WdColor values, and
-  set individual paragraph/table-cell border line styles while preserving
-  existing width and color.
+- Inspect paragraph tab stops, add a single tab stop with alignment/leader,
+  set paragraph shading background color using Word WdColor values, and set
+  individual paragraph/table-cell border line styles while preserving width/color.
 - Inspect table cell ranges/text/shading/borders, change one cell's background
   color, and set a single edge's border line style while preserving width/color.
   All edits use old-value and stable-range checks. No arbitrary
