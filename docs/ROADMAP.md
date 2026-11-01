@@ -1,66 +1,49 @@
 # MSMCP roadmap
 
-## Scope
+## v1.0 — local desktop MCP source release candidate
 
-MSMCP is a local-first MCP bridge for Microsoft Office desktop applications.
-It is not affiliated with or endorsed by Microsoft.
+| Item | Status |
+| --- | --- |
+| .NET 10 MCP stdio server | Implemented; local compile pending |
+| Word / Excel / PowerPoint running app detection | Implemented; real Office validation pending |
+| List only allowed saved local files | Implemented; real Office validation pending |
+| Read a bounded Office document preview | Implemented; real Office validation pending |
+| Exact file allowlist (fail closed) | Implemented; test execution pending |
+| Excel compare-and-set single cell/formula | Implemented; Office validation pending |
+| Word replace one paragraph | Implemented; style/paragraph validation pending |
+| PowerPoint replace one text shape | Implemented; style validation pending |
+| Windows local approval with default No | Implemented; UX validation pending |
+| Single edit rollback, conflict-detecting | Implemented; failure-case tests pending |
+| No automatic Save/SaveAs | Implemented |
+| Local PowerShell + Python protocol test | Implemented; execution pending |
+| Open-source README, MIT license, security policy | Implemented |
+| GitHub Actions workflows | **Prohibited; never use** |
+| Stable v1.0 tag/public binary release | **Blocked on real Windows acceptance** |
 
-### v0.1 — read-only proof of concept (code added; Windows acceptance pending)
+This first public-source candidate is not a guaranteed supported production
+release and not a feature-complete cross-Office orchestration engine.
 
-- [x] C# MCP stdio server skeleton
-- [x] Detect an already-running Word, Excel, or PowerPoint instance via COM ROT
-- [x] List document names and 1-based indices (up to 100)
-- [x] Preview text from one explicitly selected document
-- [x] Require the expected name when reading a document, to detect a changed index
-- [x] Bound text, sheet, slide and paragraph previews
-- [x] Default-deny document content: allow only locally saved file paths explicitly listed in MSMCP_ALLOWED_FILES
-- [x] Local policy assertions (not yet executed in Windows environment)
-- [x] Serialize Office operations on STA with a timeout
-- [x] No write, Save, macro, UI automation or arbitrary command execution tools
-- [x] Local-only verification instructions; no GitHub Actions
-- [x] Documented a step-by-step manual Windows acceptance checklist
-- [ ] Restore and compile on Windows with .NET 10
-- [ ] Execute local allowlist policy tests
-- [ ] Verify MCP initialize, tools/list and tool calls locally
-- [ ] Validate behavior in real Word, Excel and PowerPoint
-- [ ] Check error behavior for an unresponsive or elevated Office instance
+## v1.x — after Windows acceptance
 
-### v0.2 — safety foundations before any write tools
+- Add explicit file identity checks stronger than path comparison.
+- Improve Excel formula/value typing and preview precision.
+- Preserve Word and PowerPoint rich text formatting where possible.
+- Add robust read pagination, document-specific conflict tokens and audit log.
+- Add recovery journal, durable rollback proposals and more extensive offline tests.
+- Test multi-instance COM behavior and modal dialogs.
+- Publish repeatable local binaries after safety review.
 
-- Stronger file identity and explicit window scope (v0.1 has absolute-path allowlist)
-- Per-operation authorization and a user-visible change preview
-- Backup, rollback, idempotency and integrity checks
-- Object identity stronger than document index plus name
-- Integration tests against Office fixtures on a local Windows host
-- Permission boundary and prompt injection review
+## Future
 
-### v0.3 — controlled edits
+- Transaction-aware cross-document operation plans with compensating actions.
+- Optional Office.js backend for macOS/web, separate from Windows COM.
+- Optional Microsoft Graph/OneDrive cloud integration with explicit OAuth scopes.
+- Additional apps only if tested and supportable.
 
-- Word text changes
-- Excel cell/formula changes
-- PowerPoint slide changes
-- Read-back verification, conflict detection and rollback
+## Non-negotiable
 
-### Later
+**No GitHub Actions.** Do not add .github/workflows, use hosted Actions
+CI/release automation, or treat missing GitHub status checks as a blocker.
+Use only local/manual verification.
 
-- Cross-document transaction orchestration (best-effort with compensating actions)
-- Microsoft Graph / OneDrive permissions and cloud files
-- Optional Office.js backend for macOS and web
-
-## Project rule: NO GITHUB ACTIONS
-
-Do not add .github/workflows, use a GitHub Actions workflow, or make CI a release prerequisite.
-Use local developer-run build, test and validation scripts. Review and merge are manual.
-
-## Known v0.1 limitations
-
-- Windows interactive desktop only, one accessible running COM application instance per app.
-- COM ROT registration can lag application startup.
-- A timed-out COM call cannot be safely aborted inside a thread; this implementation
-  blocks additional Office requests until the prior STA worker exits.
-- Data exposed by MCP tools is sent to the configured MCP client; do not connect
-  this server to an untrusted client or read confidential documents inadvertently.
-- Output is a bounded preview, not a lossless document export.
-- Unsaved documents, cloud-backed URLs and files not explicitly allowlisted are deliberately inaccessible.
-- MSMCP_ALLOWED_FILES uses | as delimiter, which is not permitted within a Windows local file name.
-- No claim of successful local compilation or Windows/Office integration testing yet.
+See docs/RELEASE_CHECKLIST.md for authoritative acceptance gates.
