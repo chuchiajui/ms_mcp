@@ -26,9 +26,9 @@ release and not a feature-complete cross-Office orchestration engine.
 ## Word coverage expansion (in separate development PR)
 
 - 280 atomic Word capability records across 16 categories.
-- 115 records mapped to new/source-present Word capabilities; **none verified on Windows yet**.
-- 165 records remain not implemented. Do not claim full Word support.
-- 76 additional Word-specific MCP tools under source review.
+- 116 records mapped to new/source-present Word capabilities; **none verified on Windows yet**.
+- 164 records remain not implemented. Do not claim full Word support.
+- 77 additional Word-specific MCP tools under source review.
 - Dedicated local Word acceptance protocol and source-level catalog audit.
 - Existing non-Word Office functionality remains unchanged.
 
