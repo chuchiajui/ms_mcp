@@ -273,7 +273,7 @@ public static class WordStructureTools
                     return WordContext.Error("output_conflict", "Output already exists or could not be claimed; original file was not replaced.");
                 }
                 return Json(new { status = "exported", outputFileName,
-                    bytes = new FileInfo(path).Length, sourceDocumentSaved = false,
+                    bytes = new FileInfo(path).Length, sourceDocumentSavedByMsmcp = false,
                     reviewExport = true });
             }
             finally
