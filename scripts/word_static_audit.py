@@ -49,6 +49,8 @@ check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
 check("WordInspectTableCellFormatting" in source and "WordSetTableCellShadingColor" in source and
       "WordSetTableCellBorderStyle" in source,
       "Word table cell formatting tools missing")
+check("WordSetSectionHeaderFooterMode" in source and "WordSetHeaderFooterLinkToPrevious" in source,
+      "Word section header/footer mode and linkage tools missing")
 check("WordInsertPageNumberField" in source,
       "Word page field insertion tool missing")
 check("WordSetParagraphBorderLineStyle" in source,
