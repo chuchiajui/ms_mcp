@@ -61,6 +61,11 @@ text_operation_tools = {
     "WordInsertPageBreak", "WordInsertSectionBreak",
 }
 check(text_operation_tools <= tools, "One or more guarded text-operation tools are missing")
+section_layout_tools = {
+    "WordSetSectionVerticalAlignment", "WordSetSectionStartMode",
+    "WordSetSectionColumnCount",
+}
+check(section_layout_tools <= tools, "One or more section layout tools are missing")
 check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", source),
       "Unexpected direct save or macro-run invocation in Word tool sources")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
