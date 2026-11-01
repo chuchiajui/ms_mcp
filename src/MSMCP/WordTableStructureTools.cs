@@ -151,6 +151,254 @@ public static class WordTableStructureTools
         }
     }
 
+    [McpServerTool, Description("Inspect a table row's exact Word range, height and repeat-header state for a later guarded edit.")]
+    public static string WordInspectTableRow(int documentIndex, string expectedDocumentName,
+        int tableIndex, int rowIndex) =>
+        WordContext.Read(documentIndex, expectedDocumentName, d =>
+        {
+            if (tableIndex < 1 || tableIndex > (int)d.Tables.Count)
+                return WordContext.Error("invalid_table", "Invalid table index.");
+            object? table = null, row = null, range = null;
+            try
+            {
+                table = d.Tables.Item(tableIndex);
+                dynamic t = table;
+                if (rowIndex < 1 || rowIndex > (int)t.Rows.Count)
+                    return WordContext.Error("invalid_row", "Invalid table row index or nonuniform table.");
+                row = t.Rows.Item(rowIndex);
+                dynamic rr = row;
+                range = rr.Range;
+                dynamic r = range;
+                return Json(new {
+                    tableIndex, rowIndex, tableRangeStart = (int)((dynamic)t.Range).Start,
+                    rangeStart = (int)r.Start, rangeEnd = (int)r.End,
+                    heightPt = (double)rr.Height, heightRule = (int)rr.HeightRule,
+                    repeatHeader = (int)rr.HeadingFormat
+                });
+            }
+            catch
+            {
+                return WordContext.Error("nonrectangular_table", "Word could not inspect this row, often due to merged cells.");
+            }
+            finally { OfficeCom.Release(range); OfficeCom.Release(row); OfficeCom.Release(table); }
+        });
+
+    [McpServerTool, Description("Inspect one Word table column's range boundaries and width. Refuses nonuniform merged-cell columns.")]
+    public static string WordInspectTableColumn(int documentIndex, string expectedDocumentName,
+        int tableIndex, int columnIndex) =>
+        WordContext.Read(documentIndex, expectedDocumentName, d =>
+        {
+            if (tableIndex < 1 || tableIndex > (int)d.Tables.Count)
+                return WordContext.Error("invalid_table", "Invalid table index.");
+            object? table = null, column = null, cells = null, first = null, last = null,
+                firstRange = null, lastRange = null, tableRange = null;
+            try
+            {
+                table = d.Tables.Item(tableIndex);
+                dynamic t = table;
+                if (columnIndex < 1 || columnIndex > (int)t.Columns.Count)
+                    return WordContext.Error("invalid_column", "Invalid table column index or nonuniform table.");
+                column = t.Columns.Item(columnIndex);
+                dynamic col = column;
+                cells = col.Cells;
+                dynamic cs = cells;
+                int count = (int)cs.Count;
+                if (count < 1) return WordContext.Error("empty_column", "Column has no accessible cells.");
+                first = cs.Item(1);
+                last = cs.Item(count);
+                firstRange = ((dynamic)first).Range;
+                lastRange = ((dynamic)last).Range;
+                tableRange = t.Range;
+                return Json(new {
+                    tableIndex, columnIndex, tableRangeStart = (int)((dynamic)tableRange).Start,
+                    rangeStart = (int)((dynamic)firstRange).Start,
+                    rangeEnd = (int)((dynamic)lastRange).End,
+                    widthPt = (double)col.Width, cells = count
+                });
+            }
+            catch
+            {
+                return WordContext.Error("nonrectangular_table", "Word could not inspect this column, often due to merged cells.");
+            }
+            finally
+            {
+                OfficeCom.Release(tableRange); OfficeCom.Release(lastRange);
+                OfficeCom.Release(firstRange); OfficeCom.Release(last);
+                OfficeCom.Release(first); OfficeCom.Release(cells);
+                OfficeCom.Release(column); OfficeCom.Release(table);
+            }
+        });
+
+    [McpServerTool, Description("Set a Word table row's minimum height in points. Checks table/row ranges and old height, then asks for local approval.")]
+    public static string WordSetTableRowHeight(int documentIndex, string expectedDocumentName,
+        int tableIndex, int expectedTableRangeStart, int rowIndex,
+        int expectedRowRangeStart, int expectedRowRangeEnd,
+        int expectedRows, int expectedColumns, double expectedHeightPt, double newHeightPt) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (tableIndex < 1 || tableIndex > (int)d.Tables.Count ||
+                expectedTableRangeStart < 0 || rowIndex < 1 ||
+                expectedRows is < 1 or > 200 || expectedColumns is < 1 or > 50 ||
+                !double.IsFinite(expectedHeightPt) || !double.IsFinite(newHeightPt) ||
+                expectedHeightPt < 0 || expectedHeightPt > 2000 ||
+                newHeightPt is < 1 or > 1000)
+                return WordContext.Error("invalid_row_height", "Invalid table row or point values.");
+            object? table = null, row = null, range = null, tableRange = null;
+            try
+            {
+                table = d.Tables.Item(tableIndex);
+                dynamic t = table;
+                if ((int)t.Rows.Count != expectedRows || (int)t.Columns.Count != expectedColumns)
+                    return WordContext.Error("edit_conflict", "Table shape changed.");
+                tableRange = t.Range;
+                if ((int)((dynamic)tableRange).Start != expectedTableRangeStart)
+                    return WordContext.Error("edit_conflict", "Table range changed.");
+                row = t.Rows.Item(rowIndex);
+                dynamic rr = row;
+                range = rr.Range;
+                dynamic r = range;
+                bool Matches() => (int)((dynamic)tableRange).Start == expectedTableRangeStart &&
+                    (int)r.Start == expectedRowRangeStart && (int)r.End == expectedRowRangeEnd &&
+                    (int)t.Rows.Count == expectedRows && (int)t.Columns.Count == expectedColumns &&
+                    Math.Abs((double)rr.Height - expectedHeightPt) <= 0.1;
+                if (!Matches()) return WordContext.Error("edit_conflict", "Row identity or height changed.");
+                string originalPath = (string)d.FullName;
+                if (!WordContext.Approve("Set Word table row minimum height",
+                    $"table {tableIndex}, row {rowIndex}",
+                    $"{F(expectedHeightPt)} pt", $"{F(newHeightPt)} pt (minimum)"))
+                    return WordContext.Error("cancelled", "User declined row height change.");
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
+                    return WordContext.Error("scope_changed", "Document identity or permission changed.");
+                if (!Matches()) return WordContext.Error("edit_conflict", "Row changed during confirmation.");
+                rr.Height = newHeightPt; // preserves the row's existing HeightRule
+                double observed = (double)rr.Height;
+                return Json(new { status = Math.Abs(observed - newHeightPt) <= 0.1
+                    ? "applied" : "verification_failed", heightPt = observed,
+                    heightRule = (int)rr.HeightRule, savedByMsmcp = false,
+                    automaticRollback = false });
+            }
+            catch { return WordContext.Error("table_operation_failed", "Word rejected the row height operation; inspect the table manually."); }
+            finally
+            {
+                OfficeCom.Release(tableRange); OfficeCom.Release(range);
+                OfficeCom.Release(row); OfficeCom.Release(table);
+            }
+        });
+
+    [McpServerTool, Description("Set one Word table column width in points. Uses the first/last cell ranges as identity and refuses merged/nonuniform columns.")]
+    public static string WordSetTableColumnWidth(int documentIndex, string expectedDocumentName,
+        int tableIndex, int expectedTableRangeStart, int columnIndex,
+        int expectedColumnRangeStart, int expectedColumnRangeEnd,
+        int expectedRows, int expectedColumns, double expectedWidthPt, double newWidthPt) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (tableIndex < 1 || tableIndex > (int)d.Tables.Count ||
+                expectedTableRangeStart < 0 || columnIndex < 1 ||
+                expectedRows is < 1 or > 200 || expectedColumns is < 1 or > 50 ||
+                !double.IsFinite(expectedWidthPt) || !double.IsFinite(newWidthPt) ||
+                expectedWidthPt is < 1 or > 2000 || newWidthPt is < 1 or > 1000)
+                return WordContext.Error("invalid_column_width", "Invalid table column or point values.");
+            object? table = null, column = null, cells = null, first = null, last = null,
+                firstRange = null, lastRange = null, tableRange = null;
+            try
+            {
+                table = d.Tables.Item(tableIndex);
+                dynamic t = table;
+                if ((int)t.Rows.Count != expectedRows || (int)t.Columns.Count != expectedColumns)
+                    return WordContext.Error("edit_conflict", "Table shape changed.");
+                tableRange = t.Range;
+                if ((int)((dynamic)tableRange).Start != expectedTableRangeStart)
+                    return WordContext.Error("edit_conflict", "Table range changed.");
+                column = t.Columns.Item(columnIndex);
+                dynamic col = column;
+                cells = col.Cells;
+                dynamic cs = cells;
+                int count = (int)cs.Count;
+                if (count != expectedRows)
+                    return WordContext.Error("nonrectangular_table", "Column cell count differs from row count.");
+                first = cs.Item(1); last = cs.Item(count);
+                firstRange = ((dynamic)first).Range; lastRange = ((dynamic)last).Range;
+                bool Matches() => (int)((dynamic)tableRange).Start == expectedTableRangeStart &&
+                    (int)((dynamic)firstRange).Start == expectedColumnRangeStart &&
+                    (int)((dynamic)lastRange).End == expectedColumnRangeEnd &&
+                    (int)t.Rows.Count == expectedRows && (int)t.Columns.Count == expectedColumns &&
+                    Math.Abs((double)col.Width - expectedWidthPt) <= 0.1;
+                if (!Matches()) return WordContext.Error("edit_conflict", "Column identity or width changed.");
+                string originalPath = (string)d.FullName;
+                if (!WordContext.Approve("Set Word table column width",
+                    $"table {tableIndex}, column {columnIndex}",
+                    $"{F(expectedWidthPt)} pt", $"{F(newWidthPt)} pt"))
+                    return WordContext.Error("cancelled", "User declined column width change.");
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
+                    return WordContext.Error("scope_changed", "Document identity or permission changed.");
+                if (!Matches()) return WordContext.Error("edit_conflict", "Column changed during confirmation.");
+                col.Width = newWidthPt;
+                double observed = (double)col.Width;
+                return Json(new { status = Math.Abs(observed - newWidthPt) <= 0.1
+                    ? "applied" : "verification_failed", widthPt = observed,
+                    savedByMsmcp = false, automaticRollback = false });
+            }
+            catch { return WordContext.Error("table_operation_failed", "Word rejected the column width operation; inspect the table manually."); }
+            finally
+            {
+                OfficeCom.Release(tableRange); OfficeCom.Release(lastRange);
+                OfficeCom.Release(firstRange); OfficeCom.Release(last);
+                OfficeCom.Release(first); OfficeCom.Release(cells);
+                OfficeCom.Release(column); OfficeCom.Release(table);
+            }
+        });
+
+    [McpServerTool, Description("Enable or disable repeating the first row of a Word table on subsequent pages, with range and old-state checks.")]
+    public static string WordSetFirstRowRepeatHeader(int documentIndex, string expectedDocumentName,
+        int tableIndex, int expectedTableRangeStart, int expectedRows, int expectedColumns,
+        int expectedHeaderFormat, int newHeaderFormat) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (tableIndex < 1 || tableIndex > (int)d.Tables.Count ||
+                expectedTableRangeStart < 0 || expectedRows is < 1 or > 200 ||
+                expectedColumns is < 1 or > 50 ||
+                expectedHeaderFormat is not (-1 or 0) || newHeaderFormat is not (-1 or 0))
+                return WordContext.Error("invalid_header_row", "Header format must be -1 (enabled) or 0 (disabled).");
+            object? table = null, row = null, range = null, tableRange = null;
+            try
+            {
+                table = d.Tables.Item(tableIndex);
+                dynamic t = table;
+                if ((int)t.Rows.Count != expectedRows || (int)t.Columns.Count != expectedColumns)
+                    return WordContext.Error("edit_conflict", "Table shape changed.");
+                tableRange = t.Range;
+                row = t.Rows.Item(1);
+                dynamic rr = row;
+                range = rr.Range;
+                dynamic r = range;
+                bool Matches() => (int)((dynamic)tableRange).Start == expectedTableRangeStart &&
+                    (int)t.Rows.Count == expectedRows && (int)t.Columns.Count == expectedColumns &&
+                    (int)rr.HeadingFormat == expectedHeaderFormat;
+                if (!Matches()) return WordContext.Error("edit_conflict", "Table or first-row header state changed.");
+                string originalPath = (string)d.FullName;
+                if (!WordContext.Approve("Set repeating Word table header",
+                    $"table {tableIndex}, first row ({(int)r.Start}–{(int)r.End})",
+                    expectedHeaderFormat.ToString(), newHeaderFormat.ToString()))
+                    return WordContext.Error("cancelled", "User declined header row change.");
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
+                    return WordContext.Error("scope_changed", "Document identity or permission changed.");
+                if (!Matches()) return WordContext.Error("edit_conflict", "Table changed during confirmation.");
+                rr.HeadingFormat = newHeaderFormat;
+                return Json(new { status = (int)rr.HeadingFormat == newHeaderFormat
+                    ? "applied" : "verification_failed", repeatHeader = (int)rr.HeadingFormat,
+                    savedByMsmcp = false, automaticRollback = false });
+            }
+            catch { return WordContext.Error("table_operation_failed", "Word rejected the repeat-header operation."); }
+            finally
+            {
+                OfficeCom.Release(tableRange); OfficeCom.Release(range);
+                OfficeCom.Release(row); OfficeCom.Release(table);
+            }
+        });
+
     [McpServerTool, Description(
         "Apply an existing built-in or custom Word table style by exact style name, " +
         "checking current style, table range and rectangular dimensions. " +
