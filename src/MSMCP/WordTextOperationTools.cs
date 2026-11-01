@@ -316,6 +316,7 @@ public static class WordTextOperationTools
 
             object? paragraph = null;
             object? range = null;
+            object? listFormat = null;
             object? point = null;
             try
             {
@@ -326,6 +327,10 @@ public static class WordTextOperationTools
                 if ((bool)r.Information(12))
                     return WordContext.Error("table_paragraph_unsupported",
                         "Paragraph splitting inside tables is not supported by this operation.");
+                listFormat = r.ListFormat;
+                if ((int)((dynamic)listFormat).ListType != 0)
+                    return WordContext.Error("list_paragraph_unsupported",
+                        "Paragraph splitting in a numbered or bulleted list is refused to avoid changing list numbering.");
                 int start = (int)r.Start;
                 int end = (int)r.End;
                 int count = (int)d.Paragraphs.Count;
@@ -348,8 +353,9 @@ public static class WordTextOperationTools
                 if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
                     return WordContext.Error("scope_changed", "Document identity or write permission changed during confirmation.");
                 if ((int)d.Paragraphs.Count != count ||
+                    (int)((dynamic)listFormat).ListType != 0 ||
                     !ParagraphMatches(d, paragraphIndex, start, end, expectedParagraphText))
-                    return WordContext.Error("edit_conflict", "Paragraph changed during confirmation.");
+                    return WordContext.Error("edit_conflict", "Paragraph text, list state or range changed during confirmation.");
 
                 point = d.Range(position, position);
                 ((dynamic)point).Text = "\r";
@@ -388,6 +394,7 @@ public static class WordTextOperationTools
             finally
             {
                 OfficeCom.Release(point);
+                OfficeCom.Release(listFormat);
                 OfficeCom.Release(range);
                 OfficeCom.Release(paragraph);
             }
@@ -563,6 +570,7 @@ public static class WordTextOperationTools
 
             object? paragraph = null;
             object? range = null;
+            object? listFormat = null;
             object? point = null;
             try
             {
@@ -573,6 +581,10 @@ public static class WordTextOperationTools
                 if ((bool)r.Information(12))
                     return WordContext.Error("table_paragraph_unsupported",
                         "Section breaks inside tables are not supported.");
+                listFormat = r.ListFormat;
+                if ((int)((dynamic)listFormat).ListType != 0)
+                    return WordContext.Error("list_paragraph_unsupported",
+                        "Section breaks inside numbered or bulleted paragraphs are refused.");
                 int start = (int)r.Start, end = (int)r.End;
                 if (WordContext.CleanText((string)r.Text, 20000) != expectedParagraphText)
                     return WordContext.Error("edit_conflict", "Paragraph text changed.");
@@ -591,8 +603,9 @@ public static class WordTextOperationTools
                 if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
                     return WordContext.Error("scope_changed", "Document identity or write permission changed during confirmation.");
                 if ((int)d.Sections.Count != expectedSectionCount ||
+                    (int)((dynamic)listFormat).ListType != 0 ||
                     !ParagraphMatches(d, paragraphIndex, start, end, expectedParagraphText))
-                    return WordContext.Error("edit_conflict", "Paragraph or section count changed during confirmation.");
+                    return WordContext.Error("edit_conflict", "Paragraph, list state or section count changed during confirmation.");
 
                 point = d.Range(position, position);
                 ((dynamic)point).InsertBreak(type);
@@ -634,6 +647,7 @@ public static class WordTextOperationTools
             finally
             {
                 OfficeCom.Release(point);
+                OfficeCom.Release(listFormat);
                 OfficeCom.Release(range);
                 OfficeCom.Release(paragraph);
             }
