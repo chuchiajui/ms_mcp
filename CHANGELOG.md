@@ -2,8 +2,10 @@
 
 ## [Unreleased] — Word capability foundation
 
-- Added 272-row, 16-domain Word capability coverage matrix with official source references.
-- Added 50 source-only Word tools for structured document inspection and consent-gated edits.
+- Added 276-row, 16-domain Word capability coverage matrix with official source references.
+- Added 58 source-only Word tools for structured document inspection and consent-gated edits.
+- Added table inspection/append/style operations and shape inspection,
+  alternative text and aspect-locked resize (source-only, unverified).
 - Added native Word Find offsets, protected PDF export commit, post-consent
   document identity checks and reference tools (notes/hyperlinks/bookmark/TOC).
 - Added Word-only file access/consent gate, bounded reads, PDF export output-scope guard,
