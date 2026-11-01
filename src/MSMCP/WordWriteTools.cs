@@ -17,6 +17,7 @@ public static class WordWriteTools
 {
     private static string Json(object obj) => JsonSerializer.Serialize(obj);
     private static string Numeric(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+    private static string F(double value) => Numeric(value);
 
     [McpServerTool, Description("Replace an exact Word character range by start/length and expected original content, with local approval. Formatting may change.")]
     public static string WordReplaceTextSpan(int documentIndex, string expectedDocumentName,
@@ -37,7 +38,7 @@ public static class WordWriteTools
                     return WordContext.Error("invalid_range", "Refusing to modify the final paragraph mark.");
                 range = d.Range(start, start + expectedText.Length);
                 dynamic r = range;
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Replace selected Word text", $"char {start}", expectedText,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Replace selected Word text", $"char {start}", expectedText,
                     replacementText, () => (string)r.Text, () => r.Text = replacementText);
             }
             finally { OfficeCom.Release(range); OfficeCom.Release(content); }
@@ -67,7 +68,7 @@ public static class WordWriteTools
                 string Read() => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
                     ? FontValue(f, property) : "[paragraph changed]";
                 void Write() => SetFontValue(f, property, newValue);
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word font " + property,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Set Word font " + property,
                     $"paragraph {paragraphIndex}", expectedValue, newValue, Read, Write);
             }
             finally { OfficeCom.Release(font); OfficeCom.Release(span); OfficeCom.Release(para); }
@@ -93,7 +94,7 @@ public static class WordWriteTools
                     return WordContext.Error("edit_conflict", "Paragraph text changed.");
                 fmt = r.ParagraphFormat;
                 dynamic v = fmt;
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word paragraph " + property,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Set Word paragraph " + property,
                     $"paragraph {paragraphIndex}", expectedValue, newValue,
                     () => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
                         ? ParagraphValue(v, property) : "[paragraph changed]",
@@ -126,7 +127,7 @@ public static class WordWriteTools
                 format = r.ParagraphFormat;
                 shading = ((dynamic)format).Shading;
                 dynamic sh = shading;
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Set Word paragraph shading color", $"paragraph {paragraphIndex}",
                     expectedColor.ToString(CultureInfo.InvariantCulture),
                     newColor.ToString(CultureInfo.InvariantCulture),
@@ -245,7 +246,7 @@ public static class WordWriteTools
                 string Read() => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
                     ? Convert.ToString((int)bd.LineStyle, CultureInfo.InvariantCulture) ?? ""
                     : "[paragraph changed]";
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Set Word paragraph border line style", $"paragraph {paragraphIndex}, edge {edge}",
                     expectedLineStyle.ToString(CultureInfo.InvariantCulture),
                     newLineStyle.ToString(CultureInfo.InvariantCulture), Read,
@@ -298,7 +299,7 @@ public static class WordWriteTools
                     }
                     finally { OfficeCom.Release(original); }
                 }
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word paragraph style",
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Set Word paragraph style",
                     $"paragraph {paragraphIndex}", expectedStyleName, finalName,
                     () => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
                         ? Read() : "[paragraph changed]",
@@ -329,7 +330,7 @@ public static class WordWriteTools
                 duplicate = full.Duplicate;
                 dynamic r = duplicate;
                 r.End = (int)r.End - 2; // exclude Word cell end marks CR + BEL
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Replace Word table cell",
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Replace Word table cell",
                     $"table {tableIndex}, cell ({rowIndex},{columnIndex})",
                     expectedText, newText, () => (string)r.Text, () => r.Text = newText);
             }
@@ -360,7 +361,7 @@ public static class WordWriteTools
                 string before = Numeric(PageValue(p, property));
                 string expected = Numeric(expectedPoints);
                 string next = Numeric(newPoints);
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Change Word page setup " + property,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Change Word page setup " + property,
                     $"section {sectionIndex}", expected, next,
                     () => Numeric(PageValue(p, property)),
                     () => SetPageValue(p, property, newPoints));
@@ -382,7 +383,7 @@ public static class WordWriteTools
                 section = d.Sections.Item(sectionIndex);
                 setup = ((dynamic)section).PageSetup;
                 dynamic p = setup;
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Set Word section vertical alignment", $"section {sectionIndex}",
                     expectedAlignment.ToString(CultureInfo.InvariantCulture),
                     newAlignment.ToString(CultureInfo.InvariantCulture),
@@ -406,7 +407,7 @@ public static class WordWriteTools
                 section = d.Sections.Item(sectionIndex);
                 setup = ((dynamic)section).PageSetup;
                 dynamic p = setup;
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Change Word section start mode", $"section {sectionIndex}",
                     expectedMode.ToString(CultureInfo.InvariantCulture),
                     newMode.ToString(CultureInfo.InvariantCulture),
@@ -431,7 +432,7 @@ public static class WordWriteTools
                 setup = ((dynamic)section).PageSetup;
                 columns = ((dynamic)setup).TextColumns;
                 dynamic tc = columns;
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName,
                     "Set Word section text columns", $"section {sectionIndex}",
                     expectedColumnCount.ToString(CultureInfo.InvariantCulture),
                     newColumnCount.ToString(CultureInfo.InvariantCulture),
@@ -459,7 +460,7 @@ public static class WordWriteTools
                 dynamic s = section;
                 setup = s.PageSetup;
                 dynamic p = setup;
-                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Set Word page orientation",
+                return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Set Word page orientation",
                     $"section {sectionIndex}",
                     expectedOrientation.ToString(), newOrientation.ToString(),
                     () => Convert.ToString((int)p.Orientation) ?? "",
@@ -475,7 +476,7 @@ public static class WordWriteTools
         {
             string expected = expectedEnabled ? "true" : "false";
             string next = newEnabled ? "true" : "false";
-            return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName, "Toggle Word Track Changes",
+            return WordContext.Apply(ct, (object)d, expectedDocumentName, (string)d.FullName, "Toggle Word Track Changes",
                 "document-level setting", expected, next,
                 () => ((bool)d.TrackRevisions) ? "true" : "false",
                 () => d.TrackRevisions = newEnabled);
@@ -487,7 +488,7 @@ public static class WordWriteTools
         WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
         {
             if (start < 0 || expectedText is null || expectedText.Length > 5000 ||
-                !Regex.IsMatch(bookmarkName ?? "", @"^[A-Za-z][A-Za-z0-9_]{0,39}$",
+                bookmarkName is null || !Regex.IsMatch(bookmarkName, @"^[A-Za-z][A-Za-z0-9_]{0,39}$",
                     RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250)))
                 return WordContext.Error("invalid_bookmark", "Bookmark name must start with a letter and contain at most 40 letters/digits/underscores.");
             if ((bool)d.Bookmarks.Exists(bookmarkName))
