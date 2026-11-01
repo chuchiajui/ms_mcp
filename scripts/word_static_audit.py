@@ -57,6 +57,8 @@ check("WordSetParagraphBorderLineStyle" in source,
       "Word paragraph border line-style tool missing")
 check("WordSetParagraphShadingColor" in source and "WordAddParagraphTabStop" in source,
       "Word paragraph shading/tab-stop tools missing")
+check("WordSetTableAutoFitBehavior" in source,
+      "Word table AutoFit behavior tool missing")
 check("WordSetTableRowHeight" in source and "WordSetTableColumnWidth" in source and
       "WordSetFirstRowRepeatHeader" in source, "Word table dimension tools missing")
 check("WordRenameCustomParagraphStyle" in source,
