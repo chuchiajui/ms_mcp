@@ -139,6 +139,23 @@ on an interactive Windows machine before trusting the implementation.
 macOS, Office Online and remote Microsoft 365/Graph are **not supported** by
 the current COM backend.
 
+## npm verification entrypoint (Windows)
+
+Node.js 20+ is optional; the server itself is **C#/.NET 10**, not npm.
+The npm scripts are convenience wrappers over the actual local verification.
+
+~~~powershell
+npm test                # .NET release build, policy checks, Word scope checks, Python source audits and MCP handshake
+npm run test:source     # Source/catalog checks only; does NOT compile or talk to Office
+npm run test:office     # Print manual Office acceptance requirements; NOT a passing test
+~~~
+
+Full `npm test` requires Windows, .NET 10 SDK and Python 3; a passing exit
+code **does not certify Word/Excel/PowerPoint desktop behavior**. Before any
+stable release, follow `docs/WORD_LOCAL_ACCEPTANCE.md` and
+`docs/LOCAL_ACCEPTANCE.md` with harmless local fixtures and record the result.
+Neither npm nor the repository runs GitHub Actions.
+
 ## Build and verify locally
 
 Clone the repository and open PowerShell from the project root:
