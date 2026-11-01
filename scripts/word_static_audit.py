@@ -53,6 +53,8 @@ WORD_SOURCE = [
     "WordInspectionAndLanguageTools.cs",
     "WordListNavigationEssentials.cs",
     "WordEquationEditTools.cs",
+    "WordAdvancedListTools.cs",
+    "WordAdvancedContentControlTools.cs",
 ]
 errors = []
 
@@ -363,6 +365,55 @@ check("WordContext.Approve" in math_edit_source and
       "partial_failure" in math_edit_source and
       "BuildUp()" in math_edit_source,
       "Equation replacement must be consented with partial-failure reporting")
+check(all(name in tools for name in (
+    "WordInspectDocumentListTemplates",
+    "WordInspectDocumentListLevel",
+    "WordCreateOutlineListTemplate",
+    "WordApplyDocumentListTemplate",
+    "WordSetListLevelNumberFormat",
+    "WordSetListLevelNumberStyle",
+    "WordSetListLevelTrailingCharacter",
+    "WordSetListLevelStartAt",
+    "WordSetListLevelTabPosition",
+    "WordSetListLevelNumberAlignment",
+    "WordInspectContentControlOptions",
+    "WordAddContentControlOption",
+    "WordRenameContentControlOption",
+    "WordSetContentControlOptionValue",
+    "WordDeleteContentControlOption",
+    "WordClearContentControlOptions",
+    "WordSelectContentControlOption",
+    "WordMoveContentControlOptionUp",
+    "WordMoveContentControlOptionDown",
+    "WordInspectAdvancedControlSettings",
+    "WordSetContentControlAppearance",
+    "WordSetContentControlColor",
+    "WordSetDateControlDisplayFormat",
+    "WordSetDateControlStorageFormat",
+    "WordSetDateControlLocale",
+)), "Advanced list/content-control tool count or registration incomplete")
+advanced_lists = (CODE_DIR / "WordAdvancedListTools.cs").read_text(encoding="utf-8")
+advanced_controls = (CODE_DIR / "WordAdvancedContentControlTools.cs").read_text(encoding="utf-8")
+check("d.ListTemplates" in advanced_lists and
+      "WordContext.Apply" in advanced_lists and
+      "WordContext.Approve" in advanced_lists and
+      "WordContext.IsWritableTarget" in advanced_lists and
+      "ApplyListTemplateWithLevel" in advanced_lists and
+      "ListLevels" in advanced_lists,
+      "Advanced list template operations must be bounded and consented")
+check("SHA256.HashData" in advanced_controls and
+      "WordContext.Approve" in advanced_controls and
+      "WordContext.IsWritableTarget" in advanced_controls and
+      "XMLMapping" in advanced_controls and
+      "mapped_xml_unsupported" in advanced_controls and
+      "invoked_unverified" in advanced_controls and
+      "DropdownChange(" in advanced_controls,
+      "Dropdown changes must compare complete option snapshots and reject mapped XML")
+check(all(x in advanced_controls for x in (
+      "e.Delete()", "e.MoveUp()", "e.MoveDown()", "e.Select()",
+      "options.Add(", "DateDisplayFormat", "DateStorageFormat",
+      "DateDisplayLocale", "Appearance", "Color")),
+      "Dropdown/date-control operations must use native Word APIs")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
