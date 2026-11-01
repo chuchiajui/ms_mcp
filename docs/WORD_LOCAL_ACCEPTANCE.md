@@ -87,6 +87,8 @@ For **each** write tool:
       edited text while the native approval dialog is open.
 - [ ] Custom paragraph style must reject built-in style mutation and duplicate
       names; inspect cascading formatting changes in all affected paragraphs.
+- [ ] Rename a style in use and verify all paragraphs, TOC/outline references
+      and style based-on relationships remain intact.
 - [ ] Verify table row/column dimension changes do not silently mutate another
       table after a reorder; merged-cell tables must refuse dimension writes.
 - [ ] Verify repeating header row on a multi-page table and verify it does not
@@ -141,6 +143,7 @@ For **each** write tool:
 | WordResizeInlineShapeWidth | Locked aspect ratio only; verify resulting width and proportion within tolerance |
 | WordCreateParagraphStyle | Create new name once with expected Styles.Count; verify built-in false and count +1; reject duplicate |
 | WordSetCustomParagraphStyleFont | Change Bold/Italic/Size/Name on custom paragraph style only; reject built-in and changed old value |
+| WordRenameCustomParagraphStyle | Rename custom paragraph style; reject built-in style and a name collision introduced during confirmation |
 | WordInspectTableRow | Inspect row range, height and repeat-header state |
 | WordInspectTableColumn | Inspect first/last cell ranges and column width; merged cells must fail closed |
 | WordSetTableRowHeight | Set row height with stable table/row ranges and read-back |
