@@ -118,6 +118,7 @@ public static class WordTextOperationTools
                     "The document or match positions changed during confirmation; nothing was replaced.");
 
             int applied = 0;
+            int attempted = 0;
             try
             {
                 foreach (MatchSpan match in matches.OrderByDescending(x => x.Start))
@@ -139,6 +140,7 @@ public static class WordTextOperationTools
                                 message = "A match changed while applying replacements. Inspect the document manually."
                             });
 
+                        attempted++;
                         r.Text = replacementText;
                         verify = d.Range(match.Start, match.Start + replacementText.Length);
                         if (!string.Equals((string)((dynamic)verify).Text,
@@ -146,7 +148,9 @@ public static class WordTextOperationTools
                             return JsonSerializer.Serialize(new
                             {
                                 status = "partial_failure",
-                                appliedCount = applied + 1,
+                                appliedCount = applied,
+                                attemptedCount = attempted,
+                                currentReplacementMayHaveApplied = true,
                                 saved = false,
                                 automaticRollback = false,
                                 message = "Read-back failed after a replacement. Inspect the document manually."
@@ -166,6 +170,8 @@ public static class WordTextOperationTools
                 {
                     status = "partial_failure",
                     appliedCount = applied,
+                    attemptedCount = attempted,
+                    currentReplacementMayHaveApplied = attempted > applied,
                     saved = false,
                     automaticRollback = false,
                     message = "Word stopped during replace-all. Some replacements may already be applied; inspect the document before retrying."
