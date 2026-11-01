@@ -43,6 +43,8 @@ WORD_SOURCE = [
     "WordExportEssentialTools.cs",
     "WordRichTextEssentialTools.cs",
     "WordTableConversionTools.cs",
+    "WordAcademicReferencesTools.cs",
+    "WordDocumentStructureTools.cs",
 ]
 errors = []
 
@@ -243,6 +245,28 @@ table_conversion_source = (CODE_DIR / "WordTableConversionTools.cs").read_text(e
 check("WordContext.Approve" in table_conversion_source and
       "WordContext.IsWritableTarget" in table_conversion_source,
       "Table conversion must be native-consent and scope gated")
+check(all(name in tools for name in (
+    "WordInsertBookmarkCrossReference", "WordListCrossReferenceTargets",
+    "WordInsertCrossReferenceToTarget", "WordInsertTableOfFigures",
+    "WordMarkIndexEntry", "WordInsertAlphabeticIndex",
+    "WordSortTableByColumn", "WordSetCustomStyleBase",
+    "WordContinuePreviousList"
+)), "Word academic references, table sorting and style/list tools must be registered")
+academic_source = (CODE_DIR / "WordAcademicReferencesTools.cs").read_text(encoding="utf-8")
+structure_source = (CODE_DIR / "WordDocumentStructureTools.cs").read_text(encoding="utf-8")
+check("WordContext.Approve" in academic_source and
+      "WordContext.IsWritableTarget" in academic_source and
+      "GetCrossReferenceItems" in academic_source and
+      "TablesOfFigures.Add" in academic_source and
+      "Indexes.MarkEntry" in academic_source and
+      "Indexes.Add" in academic_source,
+      "Academic references must be Word-native, confirmed and scope-checked")
+check("WordContext.Approve" in structure_source and
+      "WordContext.IsWritableTarget" in structure_source and
+      "expectedTableTextSha256" in structure_source and
+      "style_base_depth" in structure_source and
+      "CanContinuePreviousList" in structure_source,
+      "Table sort, style inheritance and list continuation guards missing")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
