@@ -119,6 +119,13 @@ public static class WordRevisionEssentialTools
         object? selected = null, range = null;
         try
         {
+            // Document.AcceptAllRevisions / RejectAllRevisions may touch
+            // header/footer and other stories not fully represented by the
+            // main document revision snapshot. Fail closed for multi-story
+            // documents rather than accepting unseen changes.
+            if (all && (int)d.StoryRanges.Count != 1)
+                return WordContext.Error("unsupported_multistory_review",
+                    "Bulk revision decisions require a single-story Word document.");
             if ((int)d.Revisions.Count != expectedCount ||
                 !string.Equals(Snapshot(d), expectedHash, StringComparison.Ordinal))
                 return WordContext.Error("edit_conflict", "Tracked revisions changed since inspection.");
