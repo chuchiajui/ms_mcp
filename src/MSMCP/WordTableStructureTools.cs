@@ -296,7 +296,7 @@ public static class WordTableStructureTools
             }
         });
 
-    [McpServerTool, Description("Set a Word table row's minimum height in points. Checks table/row ranges and old height, then asks for local approval.")]
+    [McpServerTool, Description("Set a Word table row's height in points while preserving its current HeightRule (Auto becomes AtLeast). Checks table/row ranges and old height.")]
     public static string WordSetTableRowHeight(int documentIndex, string expectedDocumentName,
         int tableIndex, int expectedTableRangeStart, int rowIndex,
         int expectedRowRangeStart, int expectedRowRangeEnd,
@@ -344,7 +344,7 @@ public static class WordTableStructureTools
                 if (!WordContext.Approve("Set Word table row minimum height",
                     $"table {tableIndex}, row {rowIndex}",
                     expectedHeightValue == "auto" ? "automatic height" : $"{expectedHeightValue} pt",
-                    $"{F(newHeightPt)} pt (minimum)"))
+                    $"{F(newHeightPt)} pt (preserve current height rule)"))
                     return WordContext.Error("cancelled", "User declined row height change.");
                 ct.ThrowIfCancellationRequested();
                 if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
