@@ -26,6 +26,9 @@ if ($LASTEXITCODE -ne 0) { throw 'Document policy tests failed' }
 $python = Get-Command python -ErrorAction SilentlyContinue
 if ($python) {
     Write-Host 'MSMCP | Local MCP handshake smoke test'
+    Write-Host 'MSMCP | Local public-source baseline audit'
+    & python (Join-Path $root 'scripts/prepublish_audit.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Prepublication audit failed' }
     & python (Join-Path $root 'scripts/smoke.py')
     if ($LASTEXITCODE -ne 0) { throw 'MCP smoke test failed' }
 } else {
