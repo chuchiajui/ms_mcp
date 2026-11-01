@@ -193,10 +193,10 @@ check("OfficeCom.RunInSta" in context, "COM calls must be serialized")
 # passing a dynamic COM document into an otherwise static Apply call makes
 # C# dynamically dispatch the whole invocation and rejects delegate arguments.
 check(not re.search(
-    r"WordContext\\.Apply\\(ct,\\s*(?:d|doc|document)\\s*,", source),
+    r"WordContext\.Apply\(ct,\s*(?:d|doc|document)\s*,", source),
     "WordContext.Apply must statically bind the document argument (cast to object)")
 text_ops = (CODE_DIR / "WordTextOperationTools.cs").read_text(encoding="utf-8")
-check(not re.search(r"ScanMatches\\(d\\s*,", text_ops),
+check(not re.search(r"ScanMatches\(d\s*,", text_ops),
       "ScanMatches must statically bind its out/discard arguments")
 
 
