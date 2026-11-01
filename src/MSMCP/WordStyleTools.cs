@@ -66,6 +66,39 @@ public static class WordStyleTools
         });
 
     [McpServerTool, Description(
+        "Rename one existing custom paragraph style. Built-in styles are refused. " +
+        "The new name must be unique; all paragraphs using this style continue to use the renamed style.")]
+    public static string WordRenameCustomParagraphStyle(int documentIndex,
+        string expectedDocumentName, string styleName, string newStyleName) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, doc) =>
+        {
+            if (string.IsNullOrWhiteSpace(styleName) || styleName.Length > 100 ||
+                string.IsNullOrWhiteSpace(newStyleName) || newStyleName.Length > 100 ||
+                newStyleName.IndexOfAny(new[] { '\r', '\n', '\a' }) >= 0 ||
+                string.Equals(styleName, newStyleName, StringComparison.OrdinalIgnoreCase))
+                return WordContext.Error("invalid_style", "Style names must be distinct plain names of 1–100 characters.");
+            object? selected = null;
+            try
+            {
+                selected = doc.Styles.Item(styleName);
+                dynamic st = selected;
+                if ((bool)st.BuiltIn || (int)st.Type != 1 ||
+                    !string.Equals((string)st.NameLocal, styleName, StringComparison.OrdinalIgnoreCase))
+                    return WordContext.Error("not_custom_style", "Only a user-defined paragraph style can be renamed.");
+                if (Exists(doc, newStyleName))
+                    return WordContext.Error("already_exists", "A style with the new name already exists.");
+                string originalPath = (string)doc.FullName;
+                return WordContext.Apply(ct, doc, expectedDocumentName, originalPath,
+                    "Rename custom Word paragraph style", styleName,
+                    styleName, newStyleName,
+                    () => !(bool)st.BuiltIn && (int)st.Type == 1
+                        ? (string)st.NameLocal : "[style identity changed]",
+                    () => st.NameLocal = newStyleName);
+            }
+            finally { OfficeCom.Release(selected); }
+        });
+
+    [McpServerTool, Description(
         "Modify exactly one font property on an existing CUSTOM paragraph style " +
         "(not Word built-in styles): Bold, Italic, Size or Name. Requires expected old " +
         "value and local approval. All text using this style may reformat.")]
