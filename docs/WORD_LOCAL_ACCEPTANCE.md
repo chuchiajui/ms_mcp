@@ -6,7 +6,8 @@ Every tool in this branch is source-implemented but unverified with actual Word.
 ## Preconditions
 
 1. Install the .NET 10 SDK and desktop Microsoft Word on Windows 10/11.
-2. Run PowerShell locally: .\scripts\verify.ps1
+2. Run PowerShell locally: .\scripts\verify.ps1 (includes 10
+   fake-document Word post-consent identity and permission checks)
 3. Create **new, synthetic, non-sensitive** files in C:\MSMCP-Test.
 4. Set per-MCP-server MSMCP_ALLOWED_FILES to explicit full paths.
 5. Enable edits only for the test MCP server by setting MSMCP_ENABLE_WRITES=1.
