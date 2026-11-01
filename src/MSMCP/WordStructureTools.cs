@@ -251,11 +251,35 @@ public static class WordStructureTools
                     return WordContext.Error("scope_changed", "Word document identity, permission or write opt-in changed during local confirmation.");
             if (File.Exists(path))
                 return WordContext.Error("output_conflict", "A file appeared at the requested destination.");
-            // wdExportFormatPDF = 17. Does not call Document.Save or SaveAs.
-            d.ExportAsFixedFormat(path, 17);
-            if (!File.Exists(path))
-                return WordContext.Error("verification_failed", "No PDF was found after export.");
-            return Json(new { status = "exported", outputFileName, bytes = new FileInfo(path).Length,
-                sourceDocumentSaved = false, reviewExport = true });
+            // Export to a randomly named temporary file in the SAME directory.
+            // This avoids the check-then-overwrite race on the final user path.
+            // File.Move without overwrite atomically claims the final name.
+            string temporary = Path.Combine(Path.GetDirectoryName(path)!,
+                ".msmcp-" + Guid.NewGuid().ToString("N") + ".pdf");
+            try
+            {
+                // wdExportFormatPDF = 17. Does not call Document.Save or SaveAs.
+                d.ExportAsFixedFormat(temporary, 17);
+                if (!File.Exists(temporary) || new FileInfo(temporary).Length == 0)
+                    return WordContext.Error("verification_failed", "Word did not produce a nonempty PDF.");
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalFullPath))
+                    return WordContext.Error("scope_changed", "Source changed while Word exported the PDF.");
+                try
+                {
+                    File.Move(temporary, path, overwrite: false);
+                }
+                catch (IOException)
+                {
+                    return WordContext.Error("output_conflict", "Output already exists or could not be claimed; original file was not replaced.");
+                }
+                return Json(new { status = "exported", outputFileName,
+                    bytes = new FileInfo(path).Length, sourceDocumentSaved = false,
+                    reviewExport = true });
+            }
+            finally
+            {
+                try { if (File.Exists(temporary)) File.Delete(temporary); }
+                catch (IOException) { /* orphaned partial export requires local cleanup */ }
+            }
         });
 }
