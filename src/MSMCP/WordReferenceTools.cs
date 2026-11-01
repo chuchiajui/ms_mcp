@@ -183,4 +183,115 @@ public static class WordReferenceTools
             }
             finally { OfficeCom.Release(toc); OfficeCom.Release(position); }
         });
+    [McpServerTool, Description(
+        "Update only safe built-in Word fields (PAGE, NUMPAGES, DATE, TIME, word/character counts, filename, title, subject, author and revision/date metadata) inside one exact text range. " +
+        "External, database, DDE, INCLUDETEXT, mail-merge and unknown fields cause a refusal.")]
+    public static string WordUpdateSafeFields(int documentIndex, string expectedDocumentName,
+        int start, string expectedText, int expectedFieldCount) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (start < 0 || string.IsNullOrEmpty(expectedText) || expectedText.Length > 8000 ||
+                expectedFieldCount is < 1 or > 100)
+                return WordContext.Error("invalid_field_range", "Expected 1–100 fields in a bounded, nonempty text range.");
+            object? content = null, range = null, fields = null;
+            var fieldTypes = new List<int>();
+            try
+            {
+                content = d.Content;
+                int documentEnd = (int)((dynamic)content).End;
+                if (start > documentEnd || expectedText.Length > documentEnd - start)
+                    return WordContext.Error("invalid_field_range", "Field range exceeds document content.");
+                range = d.Range(start, start + expectedText.Length);
+                dynamic r = range;
+                if (WordContext.CleanText((string)r.Text, 8000) != expectedText)
+                    return WordContext.Error("edit_conflict", "Field range text differs from expected.");
+                fields = r.Fields;
+                dynamic collection = fields;
+                int count = (int)collection.Count;
+                if (count != expectedFieldCount)
+                    return WordContext.Error("edit_conflict", "Field count differs from expected.");
+
+                var allowed = new HashSet<int> {
+                    15, 16, 17, 20, 21, 22, 24, 26, 27, 28, 29, 31, 32, 33
+                };
+                var previews = new List<object>();
+                for (int i = 1; i <= count; i++)
+                {
+                    object? item = null;
+                    try
+                    {
+                        item = collection.Item(i);
+                        dynamic field = item;
+                        int type = (int)field.Type;
+                        if (!allowed.Contains(type))
+                            return WordContext.Error("unsafe_field_type",
+                                $"Field {i} has type {type}, which is not in the safe-update allowlist; nothing was updated.");
+                        fieldTypes.Add(type);
+                        previews.Add(new {
+                            index = i, type,
+                            code = WordContext.Short(Convert.ToString(field.Code.Text), 250),
+                            result = WordContext.Short(Convert.ToString(field.Result), 250)
+                        });
+                    }
+                    finally { OfficeCom.Release(item); }
+                }
+
+                string originalPath = (string)d.FullName;
+                if (!WordContext.Approve("Update safe Word fields",
+                    $"document range {start}–{start + expectedText.Length}",
+                    $"{count} allowlisted fields; {WordContext.Short(Json(previews), 650)}",
+                    "Update field results; pagination and displayed values may change"))
+                    return WordContext.Error("cancelled", "User declined field update.");
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
+                    return WordContext.Error("scope_changed", "Document identity, permission or write opt-in changed.");
+                if (WordContext.CleanText((string)r.Text, 8000) != expectedText ||
+                    (int)collection.Count != expectedFieldCount)
+                    return WordContext.Error("edit_conflict", "Field range or collection changed during confirmation.");
+
+                var outcomes = new List<object>();
+                int updated = 0, failed = 0;
+                for (int i = 1; i <= expectedFieldCount; i++)
+                {
+                    object? item = null;
+                    try
+                    {
+                        item = collection.Item(i);
+                        dynamic field = item;
+                        int type = (int)field.Type;
+                        if (type != fieldTypes[i - 1] || !allowed.Contains(type))
+                        {
+                            failed++;
+                            outcomes.Add(new { index = i, status = "identity_changed", type });
+                            continue;
+                        }
+                        try
+                        {
+                            bool ok = (bool)field.Update();
+                            if (ok) updated++; else failed++;
+                            outcomes.Add(new {
+                                index = i, type, status = ok ? "updated" : "not_updated",
+                                result = WordContext.Short(Convert.ToString(field.Result), 250)
+                            });
+                        }
+                        catch
+                        {
+                            failed++;
+                            outcomes.Add(new { index = i, type, status = "update_failed" });
+                        }
+                    }
+                    finally { OfficeCom.Release(item); }
+                }
+                return Json(new {
+                    status = failed == 0 ? "applied" : updated > 0 ? "partial" : "failed",
+                    fieldCount = expectedFieldCount, updated, failed, outcomes,
+                    savedByMsmcp = false, automaticRollback = false
+                });
+            }
+            finally
+            {
+                OfficeCom.Release(fields); OfficeCom.Release(range); OfficeCom.Release(content);
+            }
+        });
+
 }
