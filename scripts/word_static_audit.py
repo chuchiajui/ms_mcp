@@ -33,6 +33,13 @@ WORD_SOURCE = [
     "WordFileLifecycleTools.cs",
     "WordTableEssentialTools.cs",
     "WordLayoutEssentialTools.cs",
+    "WordRevisionEssentialTools.cs",
+    "WordEverydayFormattingTools.cs",
+    "WordProofingEssentialTools.cs",
+    "WordGraphicsEssentialTools.cs",
+    "WordVariableTools.cs",
+    "WordPrintEssentialTools.cs",
+    "WordCaptionTools.cs",
 ]
 errors = []
 
@@ -178,6 +185,39 @@ check("WordContext.IsWritableTarget" in layout_source and
       "WordContext.Apply" in layout_source and
       not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", layout_source),
       "Word layout tools must use scope and local consent without direct save")
+check(all(name in tools for name in (
+    "WordRevisionSnapshot",
+    "WordAcceptSelectedRevision",
+    "WordRejectSelectedRevision",
+    "WordAcceptAllRevisions",
+    "WordRejectAllRevisions",
+    "WordClearDirectCharacterFormatting",
+    "WordApplyCharacterStyle",
+    "WordSetParagraphBulletOrNumbering",
+    "WordConvertEquationDisplay",
+    "WordInspectProofingErrors",
+    "WordSpellingSuggestions",
+    "WordSetInlinePictureCrop",
+    "WordMoveFloatingShape",
+    "WordInsertBasicShape",
+    "WordSetShapeRgbColor",
+    "WordListDocumentVariables",
+    "WordSetDocumentVariable",
+    "WordAddDocumentVariable",
+    "WordPrintOneCopy",
+    "WordShowPrintPreview",
+    "WordInsertTableCaption",
+)), "Everyday Word editor tools must be MCP registered")
+for file in ("WordRevisionEssentialTools.cs", "WordEverydayFormattingTools.cs",
+             "WordGraphicsEssentialTools.cs", "WordVariableTools.cs",
+             "WordPrintEssentialTools.cs", "WordCaptionTools.cs"):
+    contents = (CODE_DIR / file).read_text(encoding="utf-8")
+    check("WordContext.Approve" in contents or "WordContext.Apply" in contents,
+          file + " lacks native local approval")
+    check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", contents),
+          file + " unexpectedly saves or executes macros")
+check("MSMCP_ENABLE_PRINTING" in (CODE_DIR / "WordPrintEssentialTools.cs").read_text(encoding="utf-8"),
+      "Physical printing must have a separate opt-in")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
