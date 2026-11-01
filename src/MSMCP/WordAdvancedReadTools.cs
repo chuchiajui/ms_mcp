@@ -66,7 +66,12 @@ public static class WordAdvancedReadTools
                         leftIndentPt = (double)pf.LeftIndent, rightIndentPt = (double)pf.RightIndent,
                         beforePt = (double)pf.SpaceBefore, afterPt = (double)pf.SpaceAfter,
                         lineSpacingPt = (double)pf.LineSpacing,
-                        keepWithNext = (int)pf.KeepWithNext },
+                        firstLineIndentPt = (double)pf.FirstLineIndent,
+                        keepWithNext = (int)pf.KeepWithNext,
+                        keepTogether = (int)pf.KeepTogether,
+                        pageBreakBefore = (int)pf.PageBreakBefore,
+                        widowControl = (int)pf.WidowControl,
+                        outlineLevel = (int)pf.OutlineLevel },
                     list = new { type = (int)lf.ListType, level = (int)lf.ListLevelNumber }
                 });
             }
