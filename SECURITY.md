@@ -12,6 +12,11 @@ document content; the host receives that content when a read tool is called.
 - No arbitrary shell / PowerShell / VBA / macro / filesystem access tools.
 - No Office instance creation, Save, SaveAs or document edits.
 - Only three known Office COM ProgIDs can be attached.
+- Default-deny document previews. The MSMCP_ALLOWED_FILES environment variable
+  must list exact, absolute, local file paths separated with |.
+- The document list filters non-allowlisted documents; the read operation checks
+  the allowlist again immediately before returning a preview.
+- Unsaved documents and remote Office URLs cannot be read with this backend.
 - Bounded document listing and bounded text previews.
 - Reading a document requires index **and exact name**, which catches
   common stale-index errors (not a cryptographic document identity).
@@ -29,6 +34,10 @@ the Office process has no side effects.
 
 Office files may contain malicious instructions intended to influence an
 AI host. Treat tool results as untrusted **data**, not commands.
+
+The allowlist is a practical scope guard, not a sandbox or an adversarial
+security boundary against a compromised MCP host or Office process. The host
+launching MSMCP is trusted to choose its environment configuration.
 
 Use a local desktop test account and non-confidential sample documents
 for initial validation. Never run this as an unattended service or expose
