@@ -60,6 +60,8 @@ check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
 check("WordInspectTableCellFormatting" in source and "WordSetTableCellShadingColor" in source and
       "WordSetTableCellBorderStyle" in source,
       "Word table cell formatting tools missing")
+check("WordUnlinkField" in source,
+      "Word field unlink tool missing")
 check("WordInsertSafeField" in source,
       "Safe Word field insertion tool missing")
 check("WordUpdateSafeFields" in source,
