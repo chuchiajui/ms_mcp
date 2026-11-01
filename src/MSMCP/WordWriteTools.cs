@@ -417,7 +417,12 @@ public static class WordWriteTools
         "LeftIndent" or "RightIndent" or "SpaceBefore" or "SpaceAfter" or "LineSpacing" =>
             double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture,
                 out double points) && double.IsFinite(points) && points is >= 0 and <= 2000,
-        "KeepWithNext" => value is "-1" or "0",
+        "KeepWithNext" or "KeepTogether" or "PageBreakBefore" or "WidowControl" =>
+            value is "-1" or "0",
+        "FirstLineIndent" => double.TryParse(value, NumberStyles.Float,
+            CultureInfo.InvariantCulture, out double firstLine) &&
+            double.IsFinite(firstLine) && firstLine is >= -1000 and <= 1000,
+        "OutlineLevel" => int.TryParse(value, out int outline) && outline is >= 1 and <= 10,
         _ => false
     };
 
@@ -430,6 +435,11 @@ public static class WordWriteTools
         "SpaceAfter" => Numeric((double)p.SpaceAfter),
         "LineSpacing" => Numeric((double)p.LineSpacing),
         "KeepWithNext" => Convert.ToString((int)p.KeepWithNext) ?? "",
+        "FirstLineIndent" => Numeric((double)p.FirstLineIndent),
+        "KeepTogether" => Convert.ToString((int)p.KeepTogether) ?? "",
+        "PageBreakBefore" => Convert.ToString((int)p.PageBreakBefore) ?? "",
+        "WidowControl" => Convert.ToString((int)p.WidowControl) ?? "",
+        "OutlineLevel" => Convert.ToString((int)p.OutlineLevel) ?? "",
         _ => throw new ArgumentException("Unsupported paragraph property.")
     };
 
@@ -444,6 +454,11 @@ public static class WordWriteTools
             case "SpaceAfter": p.SpaceAfter = double.Parse(value, CultureInfo.InvariantCulture); break;
             case "LineSpacing": p.LineSpacing = double.Parse(value, CultureInfo.InvariantCulture); break;
             case "KeepWithNext": p.KeepWithNext = int.Parse(value, CultureInfo.InvariantCulture); break;
+            case "FirstLineIndent": p.FirstLineIndent = double.Parse(value, CultureInfo.InvariantCulture); break;
+            case "KeepTogether": p.KeepTogether = int.Parse(value, CultureInfo.InvariantCulture); break;
+            case "PageBreakBefore": p.PageBreakBefore = int.Parse(value, CultureInfo.InvariantCulture); break;
+            case "WidowControl": p.WidowControl = int.Parse(value, CultureInfo.InvariantCulture); break;
+            case "OutlineLevel": p.OutlineLevel = int.Parse(value, CultureInfo.InvariantCulture); break;
             default: throw new ArgumentException("Unsupported paragraph property.");
         }
     }
