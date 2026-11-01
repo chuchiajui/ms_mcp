@@ -88,7 +88,7 @@ public static class WordStyleTools
                 if (Exists(doc, newStyleName))
                     return WordContext.Error("already_exists", "A style with the new name already exists.");
                 string originalPath = (string)doc.FullName;
-                return WordContext.Apply(ct, doc, expectedDocumentName, originalPath,
+                return WordContext.Apply(ct, (object)doc, expectedDocumentName, originalPath,
                     "Rename custom Word paragraph style", styleName,
                     styleName, newStyleName,
                     () =>
@@ -160,7 +160,7 @@ public static class WordStyleTools
                     ? double.Parse(newValue, CultureInfo.InvariantCulture)
                         .ToString("0.##", CultureInfo.InvariantCulture)
                     : newValue;
-                return WordContext.Apply(ct, doc, expectedDocumentName, (string)doc.FullName,
+                return WordContext.Apply(ct, (object)doc, expectedDocumentName, (string)doc.FullName,
                     "Update custom Word style font " + property,
                     $"style {styleName} (affects all text using it)", expectedValue,
                     canonicalNext, Read, Write);
