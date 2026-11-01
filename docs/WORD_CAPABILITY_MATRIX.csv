@@ -109,7 +109,7 @@
 "W-07-008","版面與分節","set paper width","PageSetup","code_present_unverified","WordSetPageDimension","https://learn.microsoft.com/en-us/office/vba/api/word.pagesetup"
 "W-07-009","版面與分節","set paper height","PageSetup","code_present_unverified","WordSetPageDimension","https://learn.microsoft.com/en-us/office/vba/api/word.pagesetup"
 "W-07-010","版面與分節","paper size preset","PageSetup","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.pagesetup"
-"W-07-011","版面與分節","columns layout","PageSetup","code_present_unverified","WordSetSectionColumnCount","https://learn.microsoft.com/en-us/office/vba/api/word.pagesetup"
+"W-07-011","版面與分節","columns layout","PageSetup","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.pagesetup"
 "W-07-012","版面與分節","page borders","PageSetup","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.pagesetup"
 "W-07-013","版面與分節","section break","PageSetup","code_present_unverified","WordInsertSectionBreak","https://learn.microsoft.com/en-us/office/vba/api/word.pagesetup"
 "W-07-014","版面與分節","page break","PageSetup","code_present_unverified","WordInsertPageBreak","https://learn.microsoft.com/en-us/office/vba/api/word.pagesetup"
