@@ -55,17 +55,34 @@ public static class WordLegacyFormTools
         });
 
     [McpServerTool, Description(
-        "Insert a legacy Word checkbox form field at a collapsed exact body text " +
-        "position, with a unique name, expected form-field count and native " +
-        "Windows approval. Does not protect the document or auto-save.")]
+        "Insert a legacy Word CHECKBOX at a collapsed exact body offset. " +
+        "Requires a unique form field name, original count and native consent.")]
     public static string WordInsertLegacyCheckbox(int documentIndex,
         string expectedDocumentName, int position, string expectedLeftText,
-        string expectedRightText, string checkboxName, int expectedFormFieldCount) =>
+        string expectedRightText, string fieldName, int expectedFormFieldCount) =>
+        InsertLegacyField(documentIndex, expectedDocumentName, position,
+            expectedLeftText, expectedRightText, fieldName, expectedFormFieldCount,
+            71, "checkbox");
+
+    [McpServerTool, Description(
+        "Insert a legacy Word TEXT INPUT form field at a collapsed body offset. " +
+        "Requires unique name, exact old form field count and native consent.")]
+    public static string WordInsertLegacyTextInput(int documentIndex,
+        string expectedDocumentName, int position, string expectedLeftText,
+        string expectedRightText, string fieldName, int expectedFormFieldCount) =>
+        InsertLegacyField(documentIndex, expectedDocumentName, position,
+            expectedLeftText, expectedRightText, fieldName, expectedFormFieldCount,
+            70, "text input");
+
+    private static string InsertLegacyField(int documentIndex,
+        string expectedDocumentName, int position, string expectedLeftText,
+        string expectedRightText, string fieldName, int expectedFormFieldCount,
+        int fieldType, string fieldKind) =>
         WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
         {
-            if (position < 0 || string.IsNullOrWhiteSpace(checkboxName) ||
-                checkboxName.Length > 35 ||
-                !checkboxName.All(x => char.IsLetterOrDigit(x) || x == '_') ||
+            if (position < 0 || string.IsNullOrWhiteSpace(fieldName) ||
+                fieldName.Length > 35 ||
+                !fieldName.All(x => char.IsLetterOrDigit(x) || x == '_') ||
                 expectedFormFieldCount is < 0 or > 1000 ||
                 expectedLeftText is null || expectedRightText is null ||
                 expectedLeftText.Length > 80 || expectedRightText.Length > 80 ||
@@ -92,7 +109,7 @@ public static class WordLegacyFormTools
                         if ((int)collection.Count != expectedFormFieldCount ||
                             (int)target.Start != position || (int)target.End != position ||
                             (int)target.Tables.Count != 0 ||
-                            (bool)d.Bookmarks.Exists(checkboxName))
+                            (bool)d.Bookmarks.Exists(fieldName))
                             return false;
                         for (int i = 1; i <= expectedFormFieldCount; i++)
                         {
@@ -100,7 +117,7 @@ public static class WordLegacyFormTools
                             try
                             {
                                 item = collection.Item(i);
-                                if (string.Equals((string)((dynamic)item).Name, checkboxName,
+                                if (string.Equals((string)((dynamic)item).Name, fieldName,
                                     StringComparison.OrdinalIgnoreCase))
                                     return false;
                             }
@@ -117,28 +134,28 @@ public static class WordLegacyFormTools
                 if (!Matches())
                     return WordContext.Error("edit_conflict", "Form field name, count or insertion anchor changed.");
                 string path = (string)d.FullName;
-                if (!WordContext.Approve("Insert legacy Word checkbox",
-                    checkboxName + " at position " + position,
-                    "No matching legacy form field", "Add a new unchecked legacy checkbox; no automatic save"))
-                    return WordContext.Error("cancelled", "User declined checkbox insertion.");
+                if (!WordContext.Approve("Insert legacy Word " + fieldKind,
+                    fieldName + " at position " + position,
+                    "No matching legacy form field", "Add a new legacy " + fieldKind + "; no automatic save"))
+                    return WordContext.Error("cancelled", "User declined form-field insertion.");
                 ct.ThrowIfCancellationRequested();
                 if (!WordContext.IsWritableTarget(d, expectedDocumentName, path) || !Matches())
                     return WordContext.Error("scope_changed", "Document or form field changed during confirmation.");
-                inserted = collection.Add(Range: range, Type: 71); // wdFieldFormCheckBox
+                inserted = collection.Add(Range: range, Type: fieldType);
                 dynamic created = inserted;
-                created.Name = checkboxName;
+                created.Name = fieldName;
                 return Json(new {
                     status = (int)collection.Count == expectedFormFieldCount + 1 &&
-                        (int)created.Type == 71 && (string)created.Name == checkboxName
+                        (int)created.Type == fieldType && (string)created.Name == fieldName
                             ? "applied" : "verification_failed",
-                    checkboxName, saved = false, automaticRollback = false,
+                    fieldName, saved = false, automaticRollback = false,
                     note = "Inspect the inserted legacy form field in Word. Form protection is not enabled."
                 });
             }
             catch
             {
                 return WordContext.Error("partial_failure",
-                    "Word may have inserted a checkbox before an error. Inspect fields before retrying.");
+                    "Word may have inserted a form field before an error. Inspect fields before retrying.");
             }
             finally
             {
@@ -146,6 +163,7 @@ public static class WordLegacyFormTools
                 OfficeCom.Release(range); OfficeCom.Release(body);
             }
         });
+
 
     [McpServerTool, Description(
         "Set one named legacy Word checkbox's checked state, using exact old " +
