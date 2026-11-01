@@ -25,7 +25,10 @@ are part of the trusted environment.
   there is **no reliable MSMCP-wide undo stack**.
 - Ordinary edit tools do **not** save. The separate WordSaveDocument tool can
   Save an already-open, allowlisted .docx only with MSMCP_ENABLE_FILE_IO=1,
-  MSMCP_ENABLE_WRITES=1 and native local approval; no replacement of the open document through SaveAs is exposed.\n- WordCreateDocument creates a *new* file only after exact MSMCP_ALLOWED_NEW_FILES\n  approval and no-overwrite publication. WordCopySavedDocument copies only\n  already saved disk bytes, not unsaved document edits. Creation uses a\n  temporary Word SaveAs2 and then a no-overwrite file move. Test for partial\n  failure before relying on these operations.
+  MSMCP_ENABLE_WRITES=1 and native local approval; the source disk file cannot be overwritten by the Save As workflow.
+  WordSaveAsNewDocx writes to a temporary file and moves it into an unused
+  allowed destination; the active Word document may change identity, so
+  partial failures must be manually reconciled before retrying.\n- WordCreateDocument creates a *new* file only after exact MSMCP_ALLOWED_NEW_FILES\n  approval and no-overwrite publication. WordCopySavedDocument copies only\n  already saved disk bytes, not unsaved document edits. Creation uses a\n  temporary Word SaveAs2 and then a no-overwrite file move. Test for partial\n  failure before relying on these operations.
 - WordInsertInlinePicture embeds explicitly allowlisted local images only
   (MSMCP_ALLOWED_ASSETS); never pass sensitive files while testing.
 - Logs are sent to stderr, not MCP stdio stdout. No intentional logging of
