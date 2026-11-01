@@ -40,6 +40,9 @@ WORD_SOURCE = [
     "WordVariableTools.cs",
     "WordPrintEssentialTools.cs",
     "WordCaptionTools.cs",
+    "WordExportEssentialTools.cs",
+    "WordRichTextEssentialTools.cs",
+    "WordTableConversionTools.cs",
 ]
 errors = []
 
@@ -218,6 +221,24 @@ for file in ("WordRevisionEssentialTools.cs", "WordEverydayFormattingTools.cs",
           file + " unexpectedly saves or executes macros")
 check("MSMCP_ENABLE_PRINTING" in (CODE_DIR / "WordPrintEssentialTools.cs").read_text(encoding="utf-8"),
       "Physical printing must have a separate opt-in")
+check(all(name in tools for name in (
+    "WordExportXps", "WordDuplicateFormattedText",
+    "WordConvertTableToText", "WordConvertTextToTable")),
+      "XPS/rich-text/table-conversion tools must be registered")
+rich_source = (CODE_DIR / "WordRichTextEssentialTools.cs").read_text(encoding="utf-8")
+check("FormattedText" in rich_source and
+      not re.search(r"\\bClipboard\\s*\\.", rich_source),
+      "Rich-text copying must not use system clipboard")
+xps_source = (CODE_DIR / "WordExportEssentialTools.cs").read_text(encoding="utf-8")
+check("ExportAsFixedFormat" in xps_source and
+      "File.Move(temp, destination, overwrite: false)" in xps_source and
+      "WordContext.IsWritableTarget" in xps_source and
+      not re.search(r"\\.\\s*(?:Save|SaveAs|SaveAs2|Run)\\s*\\(", xps_source),
+      "XPS export must be scope-gated, no-overwrite and never save source DOCX")
+table_conversion_source = (CODE_DIR / "WordTableConversionTools.cs").read_text(encoding="utf-8")
+check("WordContext.Approve" in table_conversion_source and
+      "WordContext.IsWritableTarget" in table_conversion_source,
+      "Table conversion must be native-consent and scope gated")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
