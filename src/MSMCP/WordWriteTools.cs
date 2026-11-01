@@ -368,6 +368,82 @@ public static class WordWriteTools
             finally { OfficeCom.Release(setup); OfficeCom.Release(section); }
         });
 
+    [McpServerTool, Description("Set vertical page alignment for one section: 0=top, 1=center, 2=justify, 3=bottom. Checks old value and requires local approval.")]
+    public static string WordSetSectionVerticalAlignment(int documentIndex,
+        string expectedDocumentName, int sectionIndex, int expectedAlignment, int newAlignment) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (sectionIndex < 1 || sectionIndex > (int)d.Sections.Count ||
+                expectedAlignment is < 0 or > 3 || newAlignment is < 0 or > 3)
+                return WordContext.Error("invalid_vertical_alignment", "Vertical alignment must be 0=top, 1=center, 2=justify or 3=bottom.");
+            object? section = null, setup = null;
+            try
+            {
+                section = d.Sections.Item(sectionIndex);
+                setup = ((dynamic)section).PageSetup;
+                dynamic p = setup;
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                    "Set Word section vertical alignment", $"section {sectionIndex}",
+                    expectedAlignment.ToString(CultureInfo.InvariantCulture),
+                    newAlignment.ToString(CultureInfo.InvariantCulture),
+                    () => Convert.ToString((int)p.VerticalAlignment, CultureInfo.InvariantCulture) ?? "",
+                    () => p.VerticalAlignment = newAlignment);
+            }
+            finally { OfficeCom.Release(setup); OfficeCom.Release(section); }
+        });
+
+    [McpServerTool, Description("Set the section break mode before a section: 0=continuous, 1=new column, 2=next page, 3=even page, 4=odd page. Section 1 has no preceding break and is refused.")]
+    public static string WordSetSectionStartMode(int documentIndex,
+        string expectedDocumentName, int sectionIndex, int expectedMode, int newMode) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (sectionIndex < 2 || sectionIndex > (int)d.Sections.Count ||
+                expectedMode is < 0 or > 4 || newMode is < 0 or > 4)
+                return WordContext.Error("invalid_section_start", "Use section 2+ and modes 0–4; section 1 has no preceding section break.");
+            object? section = null, setup = null;
+            try
+            {
+                section = d.Sections.Item(sectionIndex);
+                setup = ((dynamic)section).PageSetup;
+                dynamic p = setup;
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                    "Change Word section start mode", $"section {sectionIndex}",
+                    expectedMode.ToString(CultureInfo.InvariantCulture),
+                    newMode.ToString(CultureInfo.InvariantCulture),
+                    () => Convert.ToString((int)p.SectionStart, CultureInfo.InvariantCulture) ?? "",
+                    () => p.SectionStart = newMode);
+            }
+            finally { OfficeCom.Release(setup); OfficeCom.Release(section); }
+        });
+
+    [McpServerTool, Description("Set equal-width text columns for one section, 1–12 columns. Checks old column count and requires local approval; layout and pagination may reflow.")]
+    public static string WordSetSectionColumnCount(int documentIndex,
+        string expectedDocumentName, int sectionIndex, int expectedColumnCount, int newColumnCount) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (sectionIndex < 1 || sectionIndex > (int)d.Sections.Count ||
+                expectedColumnCount is < 1 or > 12 || newColumnCount is < 1 or > 12)
+                return WordContext.Error("invalid_column_count", "Section column count must be between 1 and 12.");
+            object? section = null, setup = null, columns = null;
+            try
+            {
+                section = d.Sections.Item(sectionIndex);
+                setup = ((dynamic)section).PageSetup;
+                columns = ((dynamic)setup).TextColumns;
+                dynamic tc = columns;
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                    "Set Word section text columns", $"section {sectionIndex}",
+                    expectedColumnCount.ToString(CultureInfo.InvariantCulture),
+                    newColumnCount.ToString(CultureInfo.InvariantCulture),
+                    () => Convert.ToString((int)tc.Count, CultureInfo.InvariantCulture) ?? "",
+                    () => tc.SetCount(newColumnCount));
+            }
+            finally
+            {
+                OfficeCom.Release(columns); OfficeCom.Release(setup); OfficeCom.Release(section);
+            }
+        });
+
     [McpServerTool, Description("Set Word section page orientation: portrait (0) or landscape (1) with old-value check and native confirmation.")]
     public static string WordSetPageOrientation(int documentIndex, string expectedDocumentName,
         int sectionIndex, int expectedOrientation, int newOrientation) =>
@@ -514,7 +590,8 @@ public static class WordWriteTools
         });
 
     private static readonly HashSet<string> PageProperties = new(StringComparer.Ordinal)
-    { "TopMargin", "BottomMargin", "LeftMargin", "RightMargin", "PageWidth", "PageHeight" };
+    { "TopMargin", "BottomMargin", "LeftMargin", "RightMargin", "PageWidth", "PageHeight",
+      "Gutter", "HeaderDistance", "FooterDistance" };
 
     private static double PageValue(dynamic p, string property) => property switch
     {
@@ -524,6 +601,9 @@ public static class WordWriteTools
         "RightMargin" => (double)p.RightMargin,
         "PageWidth" => (double)p.PageWidth,
         "PageHeight" => (double)p.PageHeight,
+        "Gutter" => (double)p.Gutter,
+        "HeaderDistance" => (double)p.HeaderDistance,
+        "FooterDistance" => (double)p.FooterDistance,
         _ => throw new ArgumentException("Unsupported page property.")
     };
     private static void SetPageValue(dynamic p, string property, double value)
@@ -536,6 +616,9 @@ public static class WordWriteTools
             case "RightMargin": p.RightMargin = value; break;
             case "PageWidth": p.PageWidth = value; break;
             case "PageHeight": p.PageHeight = value; break;
+            case "Gutter": p.Gutter = value; break;
+            case "HeaderDistance": p.HeaderDistance = value; break;
+            case "FooterDistance": p.FooterDistance = value; break;
             default: throw new ArgumentException("Unsupported page property.");
         }
     }
