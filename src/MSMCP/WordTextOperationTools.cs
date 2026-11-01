@@ -35,12 +35,14 @@ public static class WordTextOperationTools
                     "Provide a 1–255 character wildcard pattern without paragraph/cell marks and maxMatches 1–100.");
 
             List<MatchSpan> matches = ScanMatches(d, wildcardPattern, true,
-                matchCase, matchWholeWord, maxMatches,
-                out int scannedEnd, out bool scanTruncated, out bool resultLimited,
+                matchCase, matchWholeWord, maxMatches + 1,
+                out int scannedEnd, out bool scanTruncated, out _,
                 out bool invalidRange);
             if (invalidRange)
                 return WordContext.Error("invalid_find_range",
                     "Word Find returned a zero-length, backward or out-of-scope range.");
+            bool resultLimited = matches.Count > maxMatches;
+            if (resultLimited) matches.RemoveAt(matches.Count - 1);
 
             var previews = matches.Select(m => new
             {
@@ -519,7 +521,7 @@ public static class WordTextOperationTools
     public static string WordInsertPageBreak(int documentIndex,
         string expectedDocumentName, int position,
         string expectedLeftContext, string expectedRightContext) =>
-        InsertBreakAtParagraphBoundary(documentIndex, expectedDocumentName,
+        InsertPageBreakAtOffset(documentIndex, expectedDocumentName,
             position, expectedLeftContext, expectedRightContext,
             breakType: 7);
 
@@ -705,7 +707,7 @@ public static class WordTextOperationTools
             }
         });
 
-    private static string InsertBreakAtParagraphBoundary(int documentIndex,
+    private static string InsertPageBreakAtOffset(int documentIndex,
         string documentName, int position, string leftContext,
         string rightContext, int breakType) =>
         WordContext.Write(documentIndex, documentName, (ct, d) =>
