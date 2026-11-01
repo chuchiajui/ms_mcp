@@ -50,8 +50,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **138 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**145 MCP tools total**). They include structured reads and limited,
+The Word extension contains **143 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**150 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -114,7 +114,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 178 have source mappings and 102 remain not implemented.
+across 16 domains; 182 have source mappings and 98 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
@@ -198,6 +198,15 @@ Neither deletion nor splitting automatically saves or provides rollback.
 
 **Do not interpret successful npm test as a live Microsoft Word integration
 test.** Manually test with disposable fixture documents before public release.
+
+## Essential layout controls (development, unverified)
+
+Five additional Word tools cover work that was previously impossible or overly
+restricted: `WordInsertTableAtPosition`, `WordSetPaperSizePreset` (Letter/A3/A4/
+A5/B5), `WordInsertTextBox`, `WordSetTextBoxText`, and
+`WordSetFloatingShapeWrap`. Changes require exact preconditions and local
+consent, do not auto-save and may reflow pages. Inspect placement, layout,
+text content, and Word Undo using disposable fixtures before trusting output.
 
 ## npm verification entrypoint (Windows)
 
