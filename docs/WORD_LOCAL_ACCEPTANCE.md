@@ -125,6 +125,42 @@ No live acceptance evidence has yet been attached to these new tools.\n\n## Esse
 
 None of these checks are marked as passed without real Windows Word results.
 
+## Academic references, sorting and layout — manual acceptance (unverified)
+
+- [ ] `WordInsertBookmarkCrossReference` inserts a live page/content reference
+      only to an existing unchanged bookmark; reject stale insertion context
+      and bookmarks deleted while native approval is pending.
+- [ ] `WordListCrossReferenceTargets` returns the correct current 1-based
+      Word heading/caption item indexes; test localized captions, page limits,
+      and a document with no reference targets.
+- [ ] `WordInsertCrossReferenceToTarget` inserts the intended heading page
+      or caption number/text, not a different heading after an index shifts.
+      Reject changed target text, changed title/index, and table anchors.
+- [ ] `WordInsertTableOfFigures` uses the existing caption label,
+      produces a real Word list with fields, and refuses mismatched original
+      table-of-figures count.
+- [ ] `WordMarkIndexEntry` creates one XE field on the precise source span;
+      `WordInsertAlphabeticIndex` generates an index containing only
+      the intended entries. Inspect page numbers and field refresh.
+- [ ] `WordSortTableByColumn` sorts one rectangular table while retaining
+      every complete row's text, protecting header when requested. Test
+      duplicate sort keys, multilingual data, merged/nonrectangular tables,
+      changed text hashes, and layout/formatting effects.
+- [ ] `WordSetCustomStyleBase` changes only an allowed custom style,
+      rejects built-in styles, incompatible base style types and inheritance
+      cycles; inspect formatting changes throughout the document.
+- [ ] `WordContinuePreviousList` joins an eligible list and rejects
+      incompatible bullet/numbered templates or stale list text.
+- [ ] `WordConfigureSectionLineNumbering` tests active/inactive state,
+      restart mode and count intervals on distinct sections.
+- [ ] `WordReadabilityStatistics` returns native cached statistics or a
+      clear unavailable response, without triggering correction or writing.
+- [ ] Repeat all mutation cases with declined consent and document rename,
+      protection and allowlist changes while permission dialog is displayed.
+- [ ] In every case, confirm that the document is not automatically saved.
+
+All cases remain UNVERIFIED until exercised in native desktop Word.
+
 ## Fixture A — document.docx
 
 Prepare a file manually in Word with:
