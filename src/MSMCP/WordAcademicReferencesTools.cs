@@ -46,7 +46,10 @@ public static class WordAcademicReferencesTools
                 bookmarkRange = ((dynamic)bookmark).Range;
                 int bookmarkStart = (int)((dynamic)bookmarkRange).Start;
                 int bookmarkEnd = (int)((dynamic)bookmarkRange).End;
-                string bookmarkText = WordContext.Short((string)((dynamic)bookmarkRange).Text, 2000);
+                string bookmarkText = (string)((dynamic)bookmarkRange).Text;
+                if (bookmarkText.Length > 2000)
+                    return WordContext.Error("bookmark_too_large",
+                        "Refuse a bookmark whose full text cannot be revalidated.");
                 range = d.Range(position, position);
                 dynamic anchor = range;
                 int oldFields = (int)d.Fields.Count;
@@ -65,7 +68,7 @@ public static class WordAcademicReferencesTools
                             (bool)d.Bookmarks.Exists(bookmarkName) &&
                             (int)((dynamic)bookmarkRange).Start == bookmarkStart &&
                             (int)((dynamic)bookmarkRange).End == bookmarkEnd &&
-                            WordContext.Short((string)((dynamic)bookmarkRange).Text, 2000) == bookmarkText;
+                            (string)((dynamic)bookmarkRange).Text == bookmarkText;
                     }
                     catch { return false; }
                     finally { OfficeCom.Release(right); OfficeCom.Release(left); }
@@ -306,10 +309,14 @@ public static class WordAcademicReferencesTools
                 var result = new List<object>();
                 for (int index = Math.Max(startIndex, first);
                      index <= Math.Min(last, startIndex + pageSize - 1); index++)
+                {
+                    string title = Convert.ToString(values.GetValue(index)) ?? "";
                     result.Add(new {
                         itemIndex = index,
-                        title = WordContext.Short(Convert.ToString(values.GetValue(index)), 300)
+                        title = WordContext.Short(title, 300),
+                        eligibleForInsertion = title.Length is > 0 and <= 300
                     });
+                }
                 return Json(new {
                     referenceType, captionLabel, total = values.Length,
                     arrayLowerBound = first, startIndex, items = result,
@@ -370,7 +377,7 @@ public static class WordAcademicReferencesTools
                         if (targets is not Array items || items.Rank != 1 ||
                             targetIndex < items.GetLowerBound(0) ||
                             targetIndex > items.GetUpperBound(0) ||
-                            WordContext.Short(Convert.ToString(items.GetValue(targetIndex)), 300)
+                            Convert.ToString(items.GetValue(targetIndex))
                                 != expectedTargetDisplayText)
                             return false;
                         left = d.Range(position - expectedLeftText.Length, position);
