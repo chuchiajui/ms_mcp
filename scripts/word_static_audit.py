@@ -60,6 +60,8 @@ check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
 check("WordInspectTableCellFormatting" in source and "WordSetTableCellShadingColor" in source and
       "WordSetTableCellBorderStyle" in source,
       "Word table cell formatting tools missing")
+check("WordUpdateSafeFields" in source,
+      "Safe Word field update tool missing")
 check("WordReadDocumentProperties" in source and "WordReadDocumentProtection" in source,
       "Word document metadata/protection read tools missing")
 check("WordSetSectionHeaderFooterMode" in source and "WordSetHeaderFooterLinkToPrevious" in source,
