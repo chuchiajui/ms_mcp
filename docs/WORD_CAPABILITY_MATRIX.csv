@@ -72,7 +72,7 @@
 "W-04-014","段落格式","page break before","ParagraphFormat","code_present_unverified","WordSetParagraphFormat","https://learn.microsoft.com/en-us/office/vba/api/word.paragraphformat"
 "W-04-015","段落格式","widow orphan","ParagraphFormat","code_present_unverified","WordSetParagraphFormat","https://learn.microsoft.com/en-us/office/vba/api/word.paragraphformat"
 "W-04-016","段落格式","tab stops","ParagraphFormat","code_present_unverified","WordAddParagraphTabStop","https://learn.microsoft.com/en-us/office/vba/api/word.paragraphformat"
-"W-04-017","段落格式","borders","ParagraphFormat","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.paragraphformat"
+"W-04-017","段落格式","borders","ParagraphFormat","code_present_unverified","WordSetParagraphBorderLineStyle","https://learn.microsoft.com/en-us/office/vba/api/word.paragraphformat"
 "W-04-018","段落格式","shading","ParagraphFormat","code_present_unverified","WordSetParagraphShadingColor","https://learn.microsoft.com/en-us/office/vba/api/word.paragraphformat"
 "W-04-019","段落格式","reading direction","ParagraphFormat","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.paragraphformat"
 "W-05-001","樣式與佈景","list styles","Styles","code_present_unverified","WordListStyles","https://learn.microsoft.com/en-us/office/vba/api/word.styles"
