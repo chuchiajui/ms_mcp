@@ -235,6 +235,29 @@ def main():
             (11, "wordexportxps", {
                 "documentIndex": 1, "expectedDocumentName": "example.docx",
                 "outputFileName": "must-not-export.xps"
+            }),
+            (12, "wordinsertbookmarkcrossreference", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "position": 0, "expectedLeftText": "",
+                "expectedRightText": "", "bookmarkName": "Test"
+            }),
+            (13, "wordsorttablebycolumn", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "tableIndex": 1, "expectedRangeStart": 0,
+                "expectedRows": 2, "expectedColumns": 2,
+                "expectedTableTextSha256": "A" * 64, "sortColumn": 1
+            }),
+            (14, "wordsetcustomstylebase", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "styleName": "MyCustom", "expectedBaseStyleName": "Normal",
+                "newBaseStyleName": "Heading 1"
+            }),
+            (15, "wordreplaceinlinepicture", {
+                "documentIndex": 1, "expectedDocumentName": "example.docx",
+                "imageIndex": 1, "expectedRangeStart": 0, "expectedRangeEnd": 1,
+                "expectedWidthPt": 100.0, "expectedHeightPt": 80.0,
+                "expectedAltText": "", "newAltText": "",
+                "newImagePath": "C:\\MSMCP-Test\\fake.png"
             })
         ):
             chosen_name = next(x["name"] for x in tools
