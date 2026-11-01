@@ -76,6 +76,14 @@ For **each** write tool:
       expect a scope_changed refusal before mutation.
 - [ ] WordExportPdf never overwrites a file that appears between permission
       dialog and destination commit. Check temporary-file cleanup.
+- [ ] Row/column append must refuse merged/nonrectangular tables, stale row or
+      column counts, changed rangeStart, and document moves during confirmation.
+- [ ] Table style change must reject non-table styles and track possible
+      changes to cell formatting, page breaks and table widths.
+- [ ] Inline image resize must reject unlocked aspect ratio or changed dimensions;
+      compare observed widths/heights with floating-point tolerance.
+- [ ] Floating-shape alternative text must reject a changed shape name or
+      edited text while the native approval dialog is open.
 
 ### Tool-specific Word checks
 
@@ -106,6 +114,14 @@ For **each** write tool:
 | WordDeleteBookmark | Deletes marker only, preserves surrounding text and coordinates |
 | WordInsertTocAtStart | TOC count changes; check heading levels 1–3 and first-page reflow |
 | WordStatistics | Compare Word native words/characters/pages/lines with Word UI and Far East text |
+| WordInspectTable | Read table index/range start/rows/columns/style for a rectangular and merged table |
+| WordAppendTableRow | Append blank row; verify row count +1, no content changes, decline and stale-range rejection |
+| WordAppendTableColumn | Append blank column; verify column count +1, no content changes, decline and stale-range rejection |
+| WordSetTableStyle | Apply pre-existing table style; inspect changed formatting and table dimensions |
+| WordInspectInlineShape | Read inline shape size, type and ratio lock |
+| WordInspectFloatingShape | Read shape name, alt text and floating coordinates |
+| WordSetFloatingShapeAltText | Verify correct shape name and old alt text; decline and approve |
+| WordResizeInlineShapeWidth | Locked aspect ratio only; verify resulting width and proportion within tolerance |
 
 ## Publication / completion gates
 
