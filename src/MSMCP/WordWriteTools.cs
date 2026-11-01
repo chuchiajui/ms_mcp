@@ -102,6 +102,120 @@ public static class WordWriteTools
             finally { OfficeCom.Release(fmt); OfficeCom.Release(span); OfficeCom.Release(para); }
         });
 
+    [McpServerTool, Description(
+        "Set one paragraph's shading background color using Word WdColor integer values. " +
+        "Checks exact paragraph text and old color; local approval required.")]
+    public static string WordSetParagraphShadingColor(int documentIndex,
+        string expectedDocumentName, int paragraphIndex, string expectedParagraphText,
+        int expectedColor, int newColor) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (paragraphIndex < 1 || paragraphIndex > (int)d.Paragraphs.Count ||
+                expectedParagraphText is null || expectedParagraphText.Length > 20000 ||
+                !ValidWordColor(expectedColor) || !ValidWordColor(newColor))
+                return WordContext.Error("invalid_shading", "Invalid paragraph or WdColor value.");
+            object? paragraph = null, range = null, format = null, shading = null;
+            try
+            {
+                paragraph = d.Paragraphs.Item(paragraphIndex);
+                dynamic p = paragraph;
+                range = p.Range;
+                dynamic r = range;
+                if (WordContext.CleanText((string)r.Text, 20000) != expectedParagraphText)
+                    return WordContext.Error("edit_conflict", "Paragraph text changed.");
+                format = r.ParagraphFormat;
+                shading = ((dynamic)format).Shading;
+                dynamic sh = shading;
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                    "Set Word paragraph shading color", $"paragraph {paragraphIndex}",
+                    expectedColor.ToString(CultureInfo.InvariantCulture),
+                    newColor.ToString(CultureInfo.InvariantCulture),
+                    () => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
+                        ? Convert.ToString((int)sh.BackgroundPatternColor, CultureInfo.InvariantCulture) ?? ""
+                        : "[paragraph changed]",
+                    () => sh.BackgroundPatternColor = newColor);
+            }
+            finally
+            {
+                OfficeCom.Release(shading); OfficeCom.Release(format);
+                OfficeCom.Release(range); OfficeCom.Release(paragraph);
+            }
+        });
+
+    [McpServerTool, Description(
+        "Add one Word paragraph tab stop by position in points, alignment (0–4) and leader (0–5). " +
+        "Checks exact paragraph range, text and existing tab-stop count; local approval required.")]
+    public static string WordAddParagraphTabStop(int documentIndex,
+        string expectedDocumentName, int paragraphIndex,
+        int expectedParagraphStart, int expectedParagraphEnd, string expectedParagraphText,
+        int expectedTabStopCount, double positionPt, int alignment, int leader) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (paragraphIndex < 1 || paragraphIndex > (int)d.Paragraphs.Count ||
+                expectedParagraphStart < 0 || expectedParagraphEnd < expectedParagraphStart ||
+                expectedParagraphText is null || expectedParagraphText.Length > 20000 ||
+                expectedTabStopCount is < 0 or > 100 ||
+                !double.IsFinite(positionPt) || positionPt is < 1 or > 2000 ||
+                alignment is < 0 or > 4 || leader is < 0 or > 5)
+                return WordContext.Error("invalid_tab_stop", "Invalid paragraph, position, alignment, leader or count.");
+            object? paragraph = null, range = null, format = null, tabs = null, added = null;
+            try
+            {
+                paragraph = d.Paragraphs.Item(paragraphIndex);
+                dynamic p = paragraph;
+                range = p.Range;
+                dynamic r = range;
+                format = r.ParagraphFormat;
+                tabs = ((dynamic)format).TabStops;
+                dynamic collection = tabs;
+                bool HasPosition()
+                {
+                    int count = (int)collection.Count;
+                    for (int i = 1; i <= count; i++)
+                    {
+                        object? item = null;
+                        try
+                        {
+                            item = collection.Item(i);
+                            if (Math.Abs((double)((dynamic)item).Position - positionPt) <= 0.05)
+                                return true;
+                        }
+                        finally { OfficeCom.Release(item); }
+                    }
+                    return false;
+                }
+                bool Matches() => (int)r.Start == expectedParagraphStart &&
+                    (int)r.End == expectedParagraphEnd &&
+                    WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText &&
+                    (int)collection.Count == expectedTabStopCount;
+                if (!Matches()) return WordContext.Error("edit_conflict", "Paragraph range, text or tab-stop count changed.");
+                if (HasPosition())
+                    return WordContext.Error("tab_stop_exists", "A tab stop already exists at this position.");
+                string originalPath = (string)d.FullName;
+                if (!WordContext.Approve("Add Word paragraph tab stop",
+                    $"paragraph {paragraphIndex} at {F(positionPt)} pt",
+                    $"{expectedTabStopCount} existing tab stops",
+                    $"position {F(positionPt)} pt, alignment {alignment}, leader {leader}"))
+                    return WordContext.Error("cancelled", "User declined tab stop insertion.");
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
+                    return WordContext.Error("scope_changed", "Document identity or permission changed.");
+                if (!Matches() || HasPosition())
+                    return WordContext.Error("edit_conflict", "Paragraph or tab stops changed during confirmation.");
+                added = collection.Add(positionPt, alignment, leader);
+                bool verified = (int)collection.Count == expectedTabStopCount + 1 && HasPosition();
+                return Json(new { status = verified ? "applied" : "verification_failed",
+                    count = (int)collection.Count, positionPt, alignment, leader,
+                    savedByMsmcp = false, automaticRollback = false });
+            }
+            finally
+            {
+                OfficeCom.Release(added); OfficeCom.Release(tabs);
+                OfficeCom.Release(format); OfficeCom.Release(range);
+                OfficeCom.Release(paragraph);
+            }
+        });
+
     [McpServerTool, Description("Change a paragraph's Word style by name after checking expected existing style and paragraph text.")]
     public static string WordSetParagraphStyle(int documentIndex, string expectedDocumentName,
         int paragraphIndex, string expectedParagraphText,
@@ -375,6 +489,9 @@ public static class WordWriteTools
             default: throw new ArgumentException("Unsupported page property.");
         }
     }
+
+    private static bool ValidWordColor(int value) =>
+        value == -16777216 || value is >= 0 and <= 16777215;
 
     private static bool ValidFont(string property, string value) => property switch
     {
