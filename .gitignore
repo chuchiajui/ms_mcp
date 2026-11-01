@@ -5,6 +5,7 @@
 *.user
 *.suo
 TestResults/
+dist/
 *.log
 *.pdb
 .DS_Store
