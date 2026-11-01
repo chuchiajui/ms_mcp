@@ -164,10 +164,21 @@ public static class WordReadTools
                     dynamic s = section;
                     setup = s.PageSetup;
                     dynamic p = setup;
-                    list.Add(new { index = i, orientation = (int)p.Orientation,
-                        pageWidthPt = (double)p.PageWidth, pageHeightPt = (double)p.PageHeight,
-                        topMarginPt = (double)p.TopMargin, bottomMarginPt = (double)p.BottomMargin,
-                        leftMarginPt = (double)p.LeftMargin, rightMarginPt = (double)p.RightMargin });
+                    object? columns = null;
+                    try
+                    {
+                        columns = p.TextColumns;
+                        list.Add(new { index = i, orientation = (int)p.Orientation,
+                            pageWidthPt = (double)p.PageWidth, pageHeightPt = (double)p.PageHeight,
+                            topMarginPt = (double)p.TopMargin, bottomMarginPt = (double)p.BottomMargin,
+                            leftMarginPt = (double)p.LeftMargin, rightMarginPt = (double)p.RightMargin,
+                            gutterPt = (double)p.Gutter, headerDistancePt = (double)p.HeaderDistance,
+                            footerDistancePt = (double)p.FooterDistance,
+                            verticalAlignment = (int)p.VerticalAlignment,
+                            sectionStart = (int)p.SectionStart,
+                            columns = (int)((dynamic)columns).Count });
+                    }
+                    finally { OfficeCom.Release(columns); }
                 }
                 finally { OfficeCom.Release(setup); OfficeCom.Release(section); }
             }
