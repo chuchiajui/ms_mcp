@@ -52,7 +52,10 @@ Create a separate protected and read-only test document.
 - [ ] WordProofingOverview reports counts and language without auto-correction.
 - [ ] WordReadView reads the active Word window state.
 - [ ] WordReadHeaderFooter handles primary, first, even and missing variants.
-- [ ] WordFindText returns correct bounded offsets and truncation flag.
+- [ ] WordFindText returns Word-native Range.Start and Range.End offsets; verify Unicode
+      surrogate pairs and mixed Chinese/English text. Reject Word ^ escape sequences.
+- [ ] All reference/footnote/endnote statistics and insertion operations pass
+      with explicit old-count and document identity checks.
 
 ## Consent-gated writes
 
@@ -69,6 +72,10 @@ For **each** write tool:
 - [ ] No source document is auto-saved.
 - [ ] Source document supports Word UI Undo where applicable.
 - [ ] A timed-out call does not silently claim success.
+- [ ] Change the document path/name/permission while the Yes/No dialog is open;
+      expect a scope_changed refusal before mutation.
+- [ ] WordExportPdf never overwrites a file that appears between permission
+      dialog and destination commit. Check temporary-file cleanup.
 
 ### Tool-specific Word checks
 
@@ -92,7 +99,13 @@ For **each** write tool:
 | WordSetInlineShapeAltText | Updates one image's alternative text |
 | WordSetParagraphLanguage | Changes proofing language, not document content |
 | WordSetZoom | Affects intended open window |
-| WordExportPdf | Requires configured existing output directory, produces NEW file, refuses overwrite |
+| WordExportPdf | Exports through private temporary file; destination is atomically claimed without overwrite; test filename race and cleanup |
+| WordInsertFootnote | Count increments, automatic reference marker; inspect paragraph, footnote area and style |
+| WordInsertEndnote | Count increments, reference marker; inspect endnote placement |
+| WordInsertHttpsHyperlink | Refuse non-HTTPS and credential-bearing URLs; preserve anchor text |
+| WordDeleteBookmark | Deletes marker only, preserves surrounding text and coordinates |
+| WordInsertTocAtStart | TOC count changes; check heading levels 1–3 and first-page reflow |
+| WordStatistics | Compare Word native words/characters/pages/lines with Word UI and Far East text |
 
 ## Publication / completion gates
 
