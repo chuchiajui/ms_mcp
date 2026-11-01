@@ -23,8 +23,11 @@ are part of the trusted environment.
 - The original OfficeUndoLastEdit supports only the most recent edit made through
   the original Office edit tools. New Word operations use native Word UI Undo;
   there is **no reliable MSMCP-wide undo stack**.
-- MSMCP does **not** call Save, SaveAs, launch Office, execute shell commands
-  or invoke macros. The user must save or discard changes in Office.
+- Ordinary edit tools do **not** save. The separate WordSaveDocument tool can
+  Save an already-open, allowlisted .docx only with MSMCP_ENABLE_FILE_IO=1,
+  MSMCP_ENABLE_WRITES=1 and native local approval; no SaveAs is exposed.
+- WordInsertInlinePicture embeds explicitly allowlisted local images only
+  (MSMCP_ALLOWED_ASSETS); never pass sensitive files while testing.
 - Logs are sent to stderr, not MCP stdio stdout. No intentional logging of
   document contents.
 - Word PDF export writes only a new file inside an explicitly configured
