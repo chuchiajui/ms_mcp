@@ -4,7 +4,7 @@ Local-first Model Context Protocol (MCP) bridge for Microsoft Word, Excel and Po
 
 **Status: v0.1 experimental.** The implementation has not yet passed Windows / Office acceptance testing.
 
-MSMCP attaches to **already-running** Microsoft Office desktop applications in the current Windows user session, using COM. It does not create Office processes, open new files, run macros, or save changes.
+MSMCP attaches to **already-running** Microsoft Office desktop applications in the current Windows user session, using COM. It does not create Office processes, open new files, run macros, or save changes. Document listing and previews are **denied by default** until you explicitly allow saved local files.
 
 ## Capabilities
 
@@ -35,6 +35,20 @@ MSMCP v0.1 is **not** a general Office editor or a complete document export API.
 - An MCP client with stdio server support.
 - Python 3 only for the optional local protocol smoke test.
 
+## Local document allowlist (required)
+
+MSMCP will **not list or read any document contents** until you configure MSMCP_ALLOWED_FILES with exact, absolute Windows paths to saved local files. Separate paths with a vertical bar (|). The configuration is read by the MSMCP process, not by Office. Unsaved documents and cloud URLs are not supported.
+
+PowerShell example (replace with your own non-sensitive test files):
+
+~~~powershell
+$env:MSMCP_ALLOWED_FILES = 'C:\test\demo.docx|C:\test\sample.xlsx|C:\test\slides.pptx'
+~~~
+
+For your MCP client, set the same variable in the server's supported environment configuration (do **not** use a system-wide variable if you only intend to grant this MCP server access).
+
+Only allow documents you intend to expose to the AI client. Do not assume that "read-only" prevents the AI client from seeing and transmitting the returned content.
+
 ## Local build (NO GitHub Actions)
 
 Open PowerShell at the repository root:
@@ -46,7 +60,8 @@ dotnet build .\src\MSMCP\MSMCP.csproj -c Release
 ~~~
 
 This builds and verifies **locally**. It does not call GitHub Actions.
-The optional smoke test checks MCP initialize and tool listing, without requiring Office.
+Local .NET policy assertions exercise the allowlist behavior. The optional Python
+smoke test checks MCP initialize and tool listing, without requiring Office.
 
 ## MCP host configuration
 
@@ -58,6 +73,9 @@ Example configuration for a client supporting the common mcpServers format:
   "mcpServers": {
     "msmcp": {
       "command": "dotnet",
+      "env": {
+        "MSMCP_ALLOWED_FILES": "C:\\test\\sample.xlsx"
+      },
       "args": [
         "C:\\YOUR\\PATH\\ms_mcp\\src\\MSMCP\\bin\\Release\\net10.0-windows\\MSMCP.dll"
       ]
@@ -87,6 +105,7 @@ window and retry; COM's Running Object Table registration is not always immediat
   the underlying STA call may continue. Further requests then remain blocked.
 - Tools return content to your MCP host. Only connect trusted hosts and use
   non-confidential documents during initial testing.
+- Only exact allowlisted saved local files are listed or read.
 - No write methods are exposed. Office itself may still perform background
   activity when properties are accessed.
 
