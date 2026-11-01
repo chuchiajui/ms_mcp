@@ -224,8 +224,9 @@ public static class WordFontAdvancedTools
                 return true;
 
             case "NameFarEast":
-                if (string.IsNullOrWhiteSpace(value) || value.Length > 100 ||
-                    value.IndexOfAny(new[] { '\r', '\n', '\a' }) >= 0) return false;
+                if (value.Length > 100 ||
+                    value.IndexOfAny(new[] { '\r', '\n', '\a' }) >= 0 ||
+                    (!allowMixed && string.IsNullOrWhiteSpace(value))) return false;
                 normalized = value.Trim();
                 return true;
 
