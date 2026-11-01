@@ -184,6 +184,83 @@ public static class WordReferenceTools
             finally { OfficeCom.Release(toc); OfficeCom.Release(position); }
         });
     [McpServerTool, Description(
+        "Insert one allowlisted built-in field in the main document story before or after an exact text anchor. " +
+        "Allowed kinds: page, total_pages, date, time, word_count, character_count, filename, title, subject, author, revision, created, saved, last_saved_by.")]
+    public static string WordInsertSafeField(int documentIndex, string expectedDocumentName,
+        int start, string expectedText, string position, int expectedDocumentFieldCount,
+        string fieldKind) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (start < 0 || string.IsNullOrEmpty(expectedText) || expectedText.Length > 3000 ||
+                expectedDocumentFieldCount is < 0 or > 10000 ||
+                (position != "before" && position != "after"))
+                return WordContext.Error("invalid_field_anchor", "Use a nonempty exact anchor, before/after position and valid field count.");
+            int fieldType = fieldKind switch {
+                "title" => 15, "subject" => 16, "author" => 17,
+                "last_saved_by" => 20, "created" => 21, "saved" => 22,
+                "revision" => 24, "total_pages" => 26, "word_count" => 27,
+                "character_count" => 28, "filename" => 29, "date" => 31,
+                "time" => 32, "page" => 33, _ => 0
+            };
+            if (fieldType == 0)
+                return WordContext.Error("unsafe_field_type", "Requested field kind is not in the built-in field allowlist.");
+            object? content = null, anchor = null, insertionRange = null, field = null;
+            try
+            {
+                content = d.Content;
+                int documentEnd = (int)((dynamic)content).End;
+                if (start > documentEnd || expectedText.Length > documentEnd - start ||
+                    start + expectedText.Length >= documentEnd)
+                    return WordContext.Error("invalid_field_anchor", "Anchor extends beyond the editable document story.");
+                anchor = d.Range(start, start + expectedText.Length);
+                dynamic a = anchor;
+                bool Matches() => (int)a.Start == start && (int)a.End == start + expectedText.Length &&
+                    string.Equals((string)a.Text, expectedText, StringComparison.Ordinal);
+                if (!Matches()) return WordContext.Error("edit_conflict", "Anchor range or text differs from expected.");
+                int fieldCount = (int)d.Fields.Count;
+                if (fieldCount != expectedDocumentFieldCount)
+                    return WordContext.Error("edit_conflict", "Document field count differs from expected.");
+
+                string originalPath = (string)d.FullName;
+                if (!WordContext.Approve("Insert safe Word field",
+                    $"main story at {position} anchor {start}–{start + expectedText.Length}",
+                    $"{expectedText} | {fieldCount} document fields",
+                    $"Insert {fieldKind} field"))
+                    return WordContext.Error("cancelled", "User declined field insertion.");
+
+                ct.ThrowIfCancellationRequested();
+                if (!WordContext.IsWritableTarget(d, expectedDocumentName, originalPath))
+                    return WordContext.Error("scope_changed", "Document identity or permission changed.");
+                if (!Matches() || (int)d.Fields.Count != expectedDocumentFieldCount)
+                    return WordContext.Error("edit_conflict", "Anchor or document field count changed during confirmation.");
+
+                insertionRange = a.Duplicate;
+                dynamic insertion = insertionRange;
+                insertion.Collapse(position == "before" ? 1 : 0); // wdCollapseStart / wdCollapseEnd
+                field = insertion.Fields.Add(insertionRange, fieldType, Type.Missing, true);
+                int observedCount = (int)d.Fields.Count;
+                bool verified = observedCount == expectedDocumentFieldCount + 1 &&
+                    (int)((dynamic)field).Type == fieldType;
+                return Json(new {
+                    status = verified ? "applied" : "verification_failed",
+                    fieldKind, position, fieldCount = observedCount,
+                    fieldCode = WordContext.Short(Convert.ToString(((dynamic)field).Code.Text), 250),
+                    result = WordContext.Short(Convert.ToString(((dynamic)field).Result), 250),
+                    savedByMsmcp = false, automaticRollback = false
+                });
+            }
+            catch
+            {
+                return WordContext.Error("field_insert_failed", "Word could not insert this field; inspect the document manually.");
+            }
+            finally
+            {
+                OfficeCom.Release(field); OfficeCom.Release(insertionRange);
+                OfficeCom.Release(anchor); OfficeCom.Release(content);
+            }
+        });
+
+    [McpServerTool, Description(
         "Update only safe built-in Word fields (PAGE, NUMPAGES, DATE, TIME, word/character counts, filename, title, subject, author and revision/date metadata) inside one exact text range. " +
         "External, database, DDE, INCLUDETEXT, mail-merge and unknown fields cause a refusal.")]
     public static string WordUpdateSafeFields(int documentIndex, string expectedDocumentName,
