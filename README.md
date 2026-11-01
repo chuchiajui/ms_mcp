@@ -241,6 +241,35 @@ The previous practical batch added 25 Word MCP tool definitions, including:
 remain `code_present_unverified`; it would be inaccurate to claim complete
 Word feature parity or production readiness.
 
+## Academic document references and structured formatting (development, not verified)
+
+Eleven additional Word tool definitions target serious reports and long documents:
+
+- Word-native bookmark cross-reference, heading/caption target listing and
+  insertion. Cross-references use Word field codes, not text copied by the AI.
+  Targets are re-read before a consented insertion. In this version heading
+  references support page numbers; caption references support page, entire
+  caption, and caption label/number.
+- Generate a Table of Figures from an existing localized caption label.
+  Mark XE index entries and generate a real alphabetic index.
+- Sort a rectangular table on one column (ascending or descending), optionally
+  keeping a header. Exact whole-table text SHA-256 is required before consent,
+  and the row-text multiset is compared after sorting. Word's language-specific
+  ordering and styling still require visual inspection.
+- Change a **custom** paragraph/character style's base style, rejecting
+  built-in style mutation, incompatible style types, apparent cycles and
+  uninspectable ancestry.
+- Continue Word numbering from an existing compatible prior list using its
+  original ListTemplate. Word may renumber neighboring paragraphs.
+- Configure a section's native line numbering (count interval, starting
+  number and restart mode). Retrieve Word's cached readability metrics
+  without launching any external correction/translation service.
+
+As in the existing prototype, these operate on an already-open, explicitly
+allowlisted .docx, require local write opt-in and native Yes/No approval for
+changes, recheck the document scope after approval, and **do not save the
+document automatically**. No actual Windows Word acceptance has been recorded.
+
 ## npm verification entrypoint (Windows)
 
 Node.js 20+ is optional; the server itself is **C#/.NET 10**, not npm.
