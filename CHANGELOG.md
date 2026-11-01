@@ -4,7 +4,10 @@
 
 - Added 280-row, 16-domain Word capability coverage matrix with official source references.
 - Added built-in document property and protection/write-state read tools.
-- Added 79 source-only Word tools for structured document inspection and consent-gated edits.
+- Added 89 source-only Word tools for structured document inspection and consent-gated edits.
+- Added ten advanced character-formatting tools: highlight, strike/double-strike,
+  superscript/subscript, character spacing, scaling, small caps, all caps and
+  East Asian font family; exact range and expected-value checks are required.
 - Added table cell formatting inspection, guarded cell shading and per-edge border line-style edits.
 - Added paragraph border line-style editing and border inspection.
 - Added paragraph tab stop inspection/insertion and paragraph shading color.
