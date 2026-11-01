@@ -47,7 +47,7 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **58 Word-specific tool definitions** beyond the
+The Word extension contains **60 Word-specific tool definitions** beyond the
 seven pre-existing Office tools. They include structured reads and limited,
 individually approved edits in many Word domains.
 
@@ -64,7 +64,9 @@ individually approved edits in many Word domains.
 - Rectangular-table geometry inspection, appending one row/column and applying an
   existing table style; merged/nonrectangular tables are rejected by the append tools.
 - Inspect existing inline/floating shape geometry, edit floating-shape alt text,
-  and adjust an inline shape's width with aspect-ratio lock. No arbitrary
+  and adjust an inline shape's width with aspect-ratio lock.
+- Create custom paragraph styles and modify a limited subset of their font
+  settings, while refusing to modify built-in Word style definitions. No arbitrary
   picture-file import is exposed in this branch.
 - Consent-gated creation of a bounded table and export to a **new** PDF file.
   PDF export additionally requires MSMCP_EXPORT_DIRECTORY to name an existing
@@ -72,7 +74,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [276 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 91 have source mappings and 185 remain not implemented.
+across 16 domains; 93 have source mappings and 183 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
