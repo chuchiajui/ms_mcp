@@ -255,6 +255,8 @@ public static class WordStructureTools
                     return WordContext.Error("linked_header", "Unlink this header/footer from the previous section before inserting a field.");
                 fullRange = hf.Range;
                 dynamic full = fullRange;
+                if ((int)full.Tables.Count > 0)
+                    return WordContext.Error("header_table_unsupported", "Page field insertion is not supported in headers/footers containing tables.");
                 visibleRange = full.Duplicate;
                 dynamic visible = visibleRange;
                 if ((int)visible.End > (int)visible.Start)
