@@ -51,8 +51,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **226 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**233 MCP tools total**). They include structured reads and limited,
+The Word extension contains **248 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**255 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -115,7 +115,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 236 have source mappings and 44 remain not implemented.
+across 16 domains; 240 have source mappings and 40 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
@@ -355,6 +355,34 @@ saves the document automatically.
 A successful MCP list response or successful `npm test` does **not** prove
 real-Office compatibility. Exercise the acceptance cases on disposable
 Windows DOCX files before making this branch production-ready.
+
+## Native charts, comments, templates and Word window view (22 tools)
+
+This source-only batch adds **22 distinct MCP tools**:
+
+- **12 chart operations**: list/inspect native inline and floating charts,
+  insert new inline/floating charts, and set type, style, title visibility/
+  text, legend visibility/position and row/column plotting. Word may activate
+  an embedded Office chart workbook. Existing workbook source data is NOT
+  modified through these tools; chart-data editing remains unsupported.
+- **4 comment-thread operations**: list and inspect threaded comments, reply
+  to an existing root comment, and set its native Done flag. Microsoft Word's
+  redesigned comments UI may not visibly apply Done; this must be verified
+  with both legacy and new comments experiences.
+- **3 template operations**: inspect the currently attached template, list
+  AutoText entry names, and attach a macro-free **.dotx** from an exactly
+  configured `MSMCP_ALLOWED_TEMPLATES` path. Dotm/macros, symlinked files,
+  network locations and unapproved templates are refused. The file's SHA-256
+  is checked again after native confirmation. No implicit DOCX Save occurs.
+- **3 active-window view operations**: inspect view options, toggle bookmark
+  indicators, and show/hide Hidden text. These do not change document content.
+
+All changes are scoped to an already-open allowlisted document, require
+`MSMCP_ENABLE_WRITES=1` and local Windows approval, and are revalidated
+after confirmation. These are *source-present, Windows-UNVERIFIED*; do not
+interpret the higher tool count as production readiness.
+
+Full list and acceptance plan: [Word 22-tool batch](docs/WORD_22_TOOL_BATCH.md).
 
 ## npm verification entrypoint (Windows)
 
