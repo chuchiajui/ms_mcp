@@ -216,6 +216,56 @@ public static class WordWriteTools
             }
         });
 
+    [McpServerTool, Description(
+        "Set one paragraph's top/left/bottom/right border line style. Keeps existing width and color; " +
+        "requires exact paragraph text and old line style, followed by local Windows confirmation.")]
+    public static string WordSetParagraphBorderLineStyle(int documentIndex,
+        string expectedDocumentName, int paragraphIndex, string expectedParagraphText,
+        int edge, int expectedLineStyle, int newLineStyle) =>
+        WordContext.Write(documentIndex, expectedDocumentName, (ct, d) =>
+        {
+            if (paragraphIndex < 1 || paragraphIndex > (int)d.Paragraphs.Count ||
+                expectedParagraphText is null || expectedParagraphText.Length > 20000 ||
+                edge is not (-1 or -2 or -3 or -4) ||
+                !ValidBorderLineStyle(expectedLineStyle) || !ValidBorderLineStyle(newLineStyle))
+                return WordContext.Error("invalid_paragraph_border", "Invalid paragraph, edge or line style.");
+            object? paragraph = null, range = null, format = null, borders = null, border = null;
+            try
+            {
+                paragraph = d.Paragraphs.Item(paragraphIndex);
+                dynamic p = paragraph;
+                range = p.Range;
+                dynamic r = range;
+                if (WordContext.CleanText((string)r.Text, 20000) != expectedParagraphText)
+                    return WordContext.Error("edit_conflict", "Paragraph text changed.");
+                format = r.ParagraphFormat;
+                borders = ((dynamic)format).Borders;
+                border = ((dynamic)borders).Item(edge);
+                dynamic bd = border;
+                string Read() => WordContext.CleanText((string)r.Text, 20000) == expectedParagraphText
+                    ? Convert.ToString((int)bd.LineStyle, CultureInfo.InvariantCulture) ?? ""
+                    : "[paragraph changed]";
+                return WordContext.Apply(ct, d, expectedDocumentName, (string)d.FullName,
+                    "Set Word paragraph border line style", $"paragraph {paragraphIndex}, edge {edge}",
+                    expectedLineStyle.ToString(CultureInfo.InvariantCulture),
+                    newLineStyle.ToString(CultureInfo.InvariantCulture), Read,
+                    () => bd.LineStyle = newLineStyle);
+            }
+            catch
+            {
+                return WordContext.Error("paragraph_border_unavailable", "Word could not access or update this paragraph border.");
+            }
+            finally
+            {
+                OfficeCom.Release(border); OfficeCom.Release(borders);
+                OfficeCom.Release(format); OfficeCom.Release(range);
+                OfficeCom.Release(paragraph);
+            }
+        });
+
+    private static bool ValidBorderLineStyle(int value) =>
+        value is 0 or 1 or 2 or 3 or 4 or 5 or 6 or 7 or 8 or 12 or 13;
+
     [McpServerTool, Description("Change a paragraph's Word style by name after checking expected existing style and paragraph text.")]
     public static string WordSetParagraphStyle(int documentIndex, string expectedDocumentName,
         int paragraphIndex, string expectedParagraphText,
