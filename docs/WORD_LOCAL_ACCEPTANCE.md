@@ -17,6 +17,42 @@ Every tool in this branch is source-implemented but unverified with actual Word.
 7. Never configure a network share, unattended service or public MCP endpoint.
 8. Never enable or execute GitHub Actions.
 
+## Priority core workflow acceptance — unverified until checked in real Word
+
+Use **disposable** files only. Run npm test first, then launch a trusted MCP
+host connecting to the locally built stdio server.
+
+- [ ] With MSMCP_ENABLE_WRITES unset, all four WordCoreTools writes refuse
+      with write_disabled, without editing or saving.
+- [ ] With writes enabled but MSMCP_ENABLE_FILE_IO unset,
+      WordSaveDocument refuses with file_io_disabled.
+- [ ] Save: use an already-open, already-saved, allowlisted .docx that has
+      unsaved harmless changes. Call WordSaveDocument(expectedSaved=false).
+      Decline the native dialog and verify disk bytes remain unchanged.
+      Approve a second time, verify the file is saved to the same path,
+      and reopen it to confirm the change persists. Verify stale name/path,
+      Saved-state mismatch, protected/readonly state and disabled opt-in.
+- [ ] Picture: set MSMCP_ALLOWED_ASSETS to ONE exact local harmless PNG/JPG
+      path. Check rejection of another path, network path, >10 MB file,
+      stale surrounding text or stale insertion offset. Decline once; verify
+      the document and shape count unchanged. Approve once; verify a single
+      embedded InlineShape and no auto-save. Inspect size/wrapping visually.
+- [ ] Table: prepare a 3x3 unmerged table. Inspect its rangeStart, row cell
+      count and two neighboring cell contents. Decline then approve merge.
+      Confirm one fewer cell in that row; both original texts remain visible
+      and original DOCX stays unsaved. Test stale texts, merged/nonuniform
+      tables and invalid indices. Inspect formatting and Word Undo.
+- [ ] Equation: insert a plain-text expression into a test paragraph and
+      capture its exact range offsets. Decline once, then approve. Confirm
+      Word shows a native editable equation (not merely formatted text).
+      Test stale ranges, final paragraph mark and text already in an equation.
+- [ ] After any Office timeout, inspect Word manually before retrying.
+      A timeout does not prove that the COM operation had no effect.
+
+Core source now supports an explicit Save operation only after local
+permission and approval. The older rule **normal edits do not auto-save**
+still applies; do not infer that other tools persist changes.
+
 ## Fixture A — document.docx
 
 Prepare a file manually in Word with:
