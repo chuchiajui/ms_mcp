@@ -17,6 +17,8 @@ def main():
     environment = os.environ.copy()
     # The handshake test must not inherit permission to read personal files.
     environment.pop("MSMCP_ALLOWED_FILES", None)
+    environment.pop("MSMCP_ENABLE_WRITES", None)
+    environment.pop("MSMCP_EXPORT_DIRECTORY", None)
     proc = subprocess.Popen(COMMAND, cwd=ROOT, env=environment, stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             text=True, encoding="utf-8", bufsize=1)
@@ -68,11 +70,13 @@ def main():
             "wordlistcomments", "wordlistrevisions", "wordlistcontentcontrols",
             "wordlisttoc", "wordreadheaderfooter", "wordinspectstyle",
             "wordsetfont", "wordsetparagraphformat", "wordsetparagraphstyle",
-            "wordsettablecelltext", "wordinserttableatend", "wordexportpdf"
+            "wordsettablecelltext", "wordinserttableatend", "wordexportpdf",
+            "wordstatistics", "wordinsertfootnote", "wordinsertendnote",
+            "wordinserthttpshyperlink", "worddeletebookmark", "wordinserttocatstart"
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 51, f"Unexpected tools exposed: {len(tools)}"
+        assert len(tools) == 57, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
@@ -105,7 +109,7 @@ def main():
         denied_word = response(5)
         assert "write_disabled" in json.dumps(denied_word), (
             "Word mutation must be refused by default")
-        print("PASS: MCP handshake, 51 tools, read and write default-deny")
+        print("PASS: MCP handshake, 57 tools, read and write default-deny")
     finally:
         proc.terminate()
         try:
