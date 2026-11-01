@@ -138,6 +138,7 @@ public static class WordRevisionEssentialTools
                     OfficeCom.Release(range);
                     OfficeCom.Release(selected);
                     range = null;
+                    selected = null;
                     selected = d.Revisions.Item(index);
                     dynamic rev = selected;
                     range = rev.Range;
