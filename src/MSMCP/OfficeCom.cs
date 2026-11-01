@@ -62,7 +62,7 @@ internal static class OfficeCom
 
         if (!worker.Join(timeout))
         {
-            cts.Cancel();
+            try { cts.Cancel(); } catch (ObjectDisposedException) { /* completed at deadline */ }
             throw new TimeoutException("Office request timed out. A blocked COM operation may still be running.");
         }
 
