@@ -1,99 +1,113 @@
-# MSMCP v0.1 — Windows local acceptance checklist
+# MSMCP v1 candidate — Windows local acceptance test
 
-**Never use GitHub Actions for MSMCP.** All commands below run on your own Windows machine.
+**Manual testing only. GitHub Actions are prohibited.**
 
-## Prerequisites
+Use harmless, saved local files containing no personal data. On Windows 10/11
+install .NET 10 SDK, desktop Word/Excel/PowerPoint and optionally Python 3.
 
-1. Windows 10/11 with .NET 10 SDK installed.
-2. Microsoft Word, Excel and PowerPoint desktop applications, or whichever of these you plan to test.
-3. Python 3 for the local MCP protocol smoke test.
-4. A trusted local MCP host supporting stdio and per-server environment variables.
+## 1. Build, protocol and source gate
 
-Run tests with **non-sensitive** sample files only. Do not use personal, work or school documents containing private information.
-
-## A. Build and static policy checks
-
-From the repo root in PowerShell:
+In repository root:
 
 ~~~powershell
 .\scripts\verify.ps1
 ~~~
 
-Expected:
-- Restore/build succeeds with warnings treated as errors.
-- Document scope policy checks pass.
-- MCP initialize, tools/list and default-deny discovery tests pass.
-- No .github/workflows directory exists.
+Expected: .NET restore/build succeeds with warnings treated as errors,
+allowlist policy checks pass, protocol handshake lists **seven MCP tools**,
+document discovery without allowlist is refused, and undo with writes disabled
+is refused. This does not invoke GitHub Actions.
 
-The script runs on your computer; it does not invoke GitHub Actions.
+## 2. Read-only default deny
 
-## B. Default deny
+Start MSMCP with neither MSMCP_ALLOWED_FILES nor MSMCP_ENABLE_WRITES defined.
+OfficeListApplications may detect apps; OfficeListDocuments("word") must
+return scope_required, regardless of whether Word is open.
+OfficeUndoLastEdit must return write_disabled.
 
-1. Start the server **without** MSMCP_ALLOWED_FILES.
-2. Call OfficeListApplications; it may report running applications.
-3. Call OfficeListDocuments with application = "word".
-4. Expect an error code scope_required, **even if Word is running**.
-5. Call OfficeReadDocument with application = "word", documentIndex = 1,
-   expectedDocumentName = "anything".
-6. Expect scope_required (or invalid_index if you deliberately supplied a nonpositive index).
+## 3. Explicit saved-file scope
 
-## C. Exact file scope
+Create and save distinct harmless fixtures:
 
-Create and save two harmless sample documents, e.g.:
+- C:\MSMCP-Test\allowed.xlsx, with Sheet1!A1 = BEFORE; Sheet1!A2 = 2
+- C:\MSMCP-Test\blocked.xlsx, with Sheet1!A1 = PRIVATE-NOT-READABLE
+- C:\MSMCP-Test\report.docx, with first paragraph: Old paragraph
+- C:\MSMCP-Test\slides.pptx, with slide 1 shape 1 text: Old slide text
 
-- C:\MSMCP-Test\allowed.xlsx (some cell values and formulas)
-- C:\MSMCP-Test\blocked.xlsx (different dummy values)
-
-Use an absolute path for the local server environment:
+Configure MCP server environment:
 
 ~~~powershell
-$env:MSMCP_ALLOWED_FILES = 'C:\MSMCP-Test\allowed.xlsx'
+$env:MSMCP_ALLOWED_FILES = 'C:\MSMCP-Test\allowed.xlsx|C:\MSMCP-Test\report.docx|C:\MSMCP-Test\slides.pptx'
 ~~~
 
-Start the MCP server from the process that inherits this variable, or put the same variable in the MCP client's per-server environment configuration. **Restart the server after editing environment variables.**
+Launch the MCP server through a client inheriting this variable, or configure
+the client's per-server environment. **Restart** server after any env change.
 
-1. Open both workbooks yourself in Excel.
-2. Call OfficeListDocuments("excel").
-3. Expect only the permitted workbook to be included. Its **index** is its
-   position in Excel's complete Workbooks collection and may be greater than 1.
-4. Call OfficeReadDocument with the returned index and exact name.
-5. Expect a bounded preview from only allowed.xlsx.
-6. Call OfficeReadDocument with another index, even if you know the name.
-   Expect document_not_allowed.
-7. Call with the right index but a different expectedDocumentName.
-   Expect stale_document.
-8. Remove the allowlist, restart MSMCP and verify no files are listed or readable.
+Open fixtures in Office yourself. Verify:
 
-Note: the v0.1 allowlist compares local, fully qualified paths lexically. It is
-not an OS-level sandbox, and cloud URLs/unsaved files are intentionally unsupported.
+1. OfficeListDocuments("excel") shows allowed.xlsx but not blocked.xlsx.
+2. OfficeReadDocument only accepts the allowed workbook's actual index and
+   exact expected name.
+3. Reading the blocked workbook yields document_not_allowed.
+4. A different expected document name returns stale_document.
+5. Word and PowerPoint content preview works on permitted files.
+6. Unsaved files, relative paths and cloud URL files remain inaccessible.
 
-## D. Word and PowerPoint fixtures
+## 4. Write gate
 
-Repeat the allowed-file test with a saved Word file and a saved PowerPoint file.
-Confirm paragraph/slide previews are bounded and no edit/save action occurs.
+Set MSMCP_ENABLE_WRITES=1 in the per-server environment and restart MSMCP.
+Test each tool on only the permitted fixture, never production documents.
 
-## E. Unresponsive Office and multi-instance behavior
+**Excel:**
+- First record the workbook's actual index, name, cell's current Formula.
+- Invoke OfficeSetExcelCell(index, name, "Sheet1", "A1", "BEFORE", "AFTER").
+- Deny Windows dialog: confirm A1 stays BEFORE.
+- Repeat and approve: confirm A1 becomes AFTER and file remains unsaved.
+- Submit stale expectedFormula "BEFORE" again; expect edit_conflict.
+- Call OfficeUndoLastEdit, approve: A1 becomes BEFORE.
+- Independently change A1, then invoke undo; expect conflict refusal.
+- Test a formula cell, numeric value, blank cell and leading-zero string;
+  record any type/coercion or locale difference.
 
-These are **manual diagnostics**, not automated pass criteria:
+**Word:**
+- Call OfficeReplaceWordParagraph on paragraph index 1, expected "Old paragraph",
+  replacement "New paragraph".
+- Reject dialog; confirm no change. Approve; verify text, paragraph mark,
+  surrounding paragraphs and inline styling.
+- Undo and inspect the same properties.
 
-- If Office is busy with a modal dialog, MSMCP may time out.
-- A timed-out COM call can remain blocked on its STA thread; restart MSMCP
-  after resolving a stuck Office process.
-- Multiple Office instances may not all appear in the COM Running Object Table.
-- Never run MSMCP as an unattended service or public endpoint.
+**PowerPoint:**
+- Call OfficeReplacePowerPointShapeText for slide index 1, shape index 1,
+  expected "Old slide text" and replacement "New slide text".
+- Reject dialog; confirm no change. Approve; verify shape text and formatting.
+- Undo and inspect the same properties.
 
-## Acceptance record (fill in locally)
+**Saving:** No tool may call Save or SaveAs. The Office title bar should show
+unsaved changes after an approved edit. Save or discard them **manually**.
 
-| Check | PASS/FAIL/SKIP | Notes |
-| --- | --- | --- |
-| .NET 10 restore/build | | |
-| Document scope checks | | |
-| MCP protocol smoke | | |
-| Default deny | | |
-| Excel allowed/blocked fixtures | | |
-| Word preview | | |
-| PowerPoint preview | | |
-| Office stays unmodified | | |
-| No GitHub Actions used | | |
+## 5. Timeout and conflict recovery
 
-Do not remove the Draft PR status or merge to main until actual Windows test results have been reviewed.
+- Try a busy/modal Office application; observe timeouts.
+- If a request times out, inspect the document manually before retrying:
+  a COM operation may continue running after timeout.
+- Test changing document order between discovery and read.
+- Test multiple instances of Excel/Word and note any missed ROT instances.
+- Test closing an allowed document before editing, and restarting MSMCP
+  before undo. Both should refuse or return an understandable error.
+
+## 6. Publication / stable release checklist
+
+- [ ] Windows .NET build passes
+- [ ] Seven-tool MCP smoke test passes
+- [ ] Default-deny, allowlist and blocked fixture checks pass
+- [ ] Excel edit / reject / conflict / undo pass
+- [ ] Word edit / reject / conflict / undo pass
+- [ ] PowerPoint edit / reject / conflict / undo pass
+- [ ] Formatting and Excel typing are documented from observations
+- [ ] Office timeout and restart behavior reviewed
+- [ ] Git history checked for privacy before public visibility
+- [ ] GitHub Actions disabled in Settings
+- [ ] No workflow files exist
+
+If any unchecked item remains, publish only as **source release candidate**;
+do not label a stable production v1.0.0 binary/tag.
