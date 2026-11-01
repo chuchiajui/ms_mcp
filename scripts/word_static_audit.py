@@ -418,6 +418,42 @@ check(all(x in advanced_controls for x in (
       "options.Add(", "DateDisplayFormat", "DateStorageFormat",
       "DateDisplayLocale", "Appearance", "Color")),
       "Dropdown/date-control operations must use native Word APIs")
+check(all(name in tools for name in (
+    "WordListNativeCharts",
+    "WordInspectNativeInlineChart",
+    "WordInspectNativeFloatingChart",
+    "WordInsertNativeInlineChart",
+    "WordInsertNativeFloatingChart",
+    "WordSetNativeChartType",
+    "WordSetNativeChartStyle",
+    "WordSetNativeChartTitleVisibility",
+    "WordSetNativeChartTitleText",
+    "WordSetNativeChartLegendVisibility",
+    "WordSetNativeChartLegendPosition",
+    "WordSetNativeChartPlotBy",
+    "WordListCommentThreads",
+    "WordInspectCommentThread",
+    "WordReplyToCommentThread",
+    "WordSetCommentThreadDone",
+    "WordInspectAttachedTemplate",
+    "WordListAttachedTemplateAutoText",
+    "WordAttachLocalDotx",
+    "WordInspectViewVisibility",
+    "WordSetViewShowBookmarks",
+    "WordSetViewShowHiddenText",
+)), "New native chart/comment/template/view MCP tools missing")
+check(all("WordContext." in (CODE_DIR / name).read_text(encoding="utf-8")
+          for name in ("WordNativeChartTools.cs", "WordCommentThreadTools.cs",
+                       "WordAttachedTemplateTools.cs", "WordViewVisibilityTools.cs")),
+      "New Word tools must use centralized Word document scope")
+check(all(x in (CODE_DIR / "WordAttachedTemplateTools.cs").read_text(encoding="utf-8")
+          for x in ("MSMCP_ALLOWED_TEMPLATES", "SHA256.HashData",
+                    "FileAttributes.ReparsePoint", "WordContext.Approve")),
+      "New template attachment requires exact path/hash/consent")
+check(all(x in (CODE_DIR / "WordNativeChartTools.cs").read_text(encoding="utf-8")
+          for x in ("InlineShapes.AddChart(", "Shapes.AddChart2(",
+                    "WordContext.Approve", "WordContext.Apply")),
+      "Chart insert/format must be consent gated")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
