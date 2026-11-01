@@ -271,6 +271,8 @@ public static class WordReadTools
                     code = field.Code;
                     result = field.Result;
                     list.Add(new { index = i, type = (int)field.Type,
+                        codeStart = (int)((dynamic)code).Start, codeEnd = (int)((dynamic)code).End,
+                        resultStart = (int)((dynamic)result).Start, resultEnd = (int)((dynamic)result).End,
                         code = WordContext.Short((string)((dynamic)code).Text, 300),
                         result = WordContext.Short((string)((dynamic)result).Text, 300) });
                 }
