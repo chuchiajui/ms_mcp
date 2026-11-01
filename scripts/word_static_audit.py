@@ -19,6 +19,8 @@ WORD_SOURCE = [
     "WordWriteTools.cs",
     "WordStructureTools.cs",
     "WordReferenceTools.cs",
+    "WordTableStructureTools.cs",
+    "WordShapeTools.cs",
 ]
 errors = []
 
@@ -40,6 +42,10 @@ check(len(tools) >= 40, "Word MCP tool count unexpectedly low")
 check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", source),
       "Unexpected direct save or macro-run invocation in Word tool sources")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
+check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
+      "Word table structure editing tools missing")
+check("WordResizeInlineShapeWidth" in source and "WordSetFloatingShapeAltText" in source,
+      "Word shape editing tools missing")
 check("File.Move(temporary, path, overwrite: false)" in source,
       "Safe, no-overwrite PDF export commit is missing")
 check("IsWritableTarget(d, " in source, "Post-confirmation document identity gate missing")
