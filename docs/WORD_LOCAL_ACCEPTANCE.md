@@ -141,10 +141,10 @@ For **each** write tool:
 | WordInsertTextAfter | Insert plain text after an exact anchor; verify inserted and unchanged anchor offsets |
 | WordDeleteSelectedText | Delete exact plain range; reject paragraph/cell/final markers; verify surrounding context and document length |
 | WordSelectCursorRange | Select exact text and collapsed cursor; verify Word selection changes without document text mutation |
-| WordSplitParagraph | Split ordinary body paragraph at ASCII, CJK and supplementary Unicode boundaries; reject surrogate split and table paragraphs |
+| WordSplitParagraph | Split ordinary body paragraph at ASCII, CJK and supplementary Unicode boundaries; reject surrogate split, table paragraphs and numbered/bulleted lists |
 | WordMergeParagraphs | Merge adjacent ordinary paragraphs; reject tables/lists/stale styles; verify first style retained and second style loss disclosed |
 | WordInsertPageBreak | Insert at exact left/right context; verify Word page-break marker and no selected text replacement |
-| WordInsertSectionBreak | Test nextPage/continuous/evenPage/oddPage before/after paragraph; verify section count and WdSectionStart mapping; inspect headers/footers and pagination |
+| WordInsertSectionBreak | Test nextPage/continuous/evenPage/oddPage before/after ordinary non-list paragraph; verify section count and WdSectionStart mapping; inspect headers/footers and pagination |
 | WordSetFont | Bold, Italic, Underline, Size, Name, Color |
 | WordSetRangeHighlightColor | Apply/remove WdColorIndex on an exact range; verify 0 clears highlight |
 | WordSetFontStrikeThrough | Enable/disable single strike; enabling clears double strike |
