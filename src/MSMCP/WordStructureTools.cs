@@ -281,6 +281,7 @@ public static class WordStructureTools
             if (type == 0) return WordContext.Error("invalid_variant", "Use primary, first or even.");
             object? section = null, current = null, previousSection = null, previous = null,
                 currentRange = null, previousRange = null;
+            bool previousExists = false;
             try
             {
                 section = d.Sections.Item(sectionIndex);
@@ -297,7 +298,8 @@ public static class WordStructureTools
                     previousSection = d.Sections.Item(sectionIndex - 1);
                     dynamic prevSec = previousSection;
                     previous = kind == "header" ? prevSec.Headers.Item(type) : prevSec.Footers.Item(type);
-                    if ((bool)((dynamic)previous).Exists)
+                    previousExists = (bool)((dynamic)previous).Exists;
+                    if (previousExists)
                     {
                         previousRange = ((dynamic)previous).Range;
                         previousText = WordContext.CleanText((string)((dynamic)previousRange).Text, 1000);
@@ -309,8 +311,9 @@ public static class WordStructureTools
                     (bool)hf.LinkToPrevious == expectedLinked &&
                     WordContext.CleanText((string)((dynamic)currentRange).Text, 1000) == currentText &&
                     (sectionIndex == 1 ||
-                        (bool)((dynamic)previous).Exists &&
-                        WordContext.CleanText((string)((dynamic)previousRange).Text, 1000) == previousText);
+                        (bool)((dynamic)previous).Exists == previousExists &&
+                        (!previousExists ||
+                            WordContext.CleanText((string)((dynamic)previousRange).Text, 1000) == previousText));
                 if (!Matches())
                     return WordContext.Error("edit_conflict", "Header/footer link state or content changed.");
                 string originalPath = (string)d.FullName;
@@ -326,7 +329,7 @@ public static class WordStructureTools
                     return WordContext.Error("edit_conflict", "Header/footer changed during confirmation.");
                 hf.LinkToPrevious = newLinked;
                 bool verified = (bool)hf.LinkToPrevious == newLinked;
-                string observedText = WordContext.CleanText((string)((dynamic)hf.Range).Text, 1000);
+                string observedText = WordContext.CleanText((string)((dynamic)currentRange).Text, 1000);
                 return Json(new {
                     status = verified ? "applied" : "verification_failed",
                     sectionIndex, kind, variant, linked = (bool)hf.LinkToPrevious,
