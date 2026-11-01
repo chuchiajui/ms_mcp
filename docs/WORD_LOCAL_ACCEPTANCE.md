@@ -121,6 +121,12 @@ For **each** write tool:
       do not leak into adjacent paragraphs or linked style definitions.
 - [ ] For all ten advanced font operations, test consent decline, stale range,
       mixed-format expected sentinel, invalid values, read-back and Word Undo.
+- [ ] For text operations, test consent decline, stale target/context, invalid
+      offsets, final paragraph marker protection, Unicode boundaries, read-back,
+      partial replace-all failure, and that no tool saves the original document.
+- [ ] Confirm wildcard find and replace-all operate only on the main document
+      story and report scan/result truncation instead of claiming full coverage.
+- [ ] Confirm clipboard, global Undo and global Redo are not exposed.
 - [ ] Verify Word's documented mutual-exclusion side effects for strike pairs,
       superscript/subscript and small-caps/all-caps.
 
@@ -129,6 +135,16 @@ For **each** write tool:
 | Tool | Specimen and additional expectation |
 | --- | --- |
 | WordReplaceTextSpan | Replace short plain span; do not overwrite final paragraph mark |
+| WordFindTextWithWildcards | Test Word wildcard patterns, match-case and whole-word options; verify exact offsets, no wrapping and scan/result caps |
+| WordReplaceAllOccurrences | Replace 1, 2 and 100 literal occurrences; reject 0/mismatched/>100 and >400k scan; test case variants, replacement containing the search string, decline and mid-run failure |
+| WordInsertTextBefore | Insert plain text before an exact anchor; verify inserted and shifted anchor offsets |
+| WordInsertTextAfter | Insert plain text after an exact anchor; verify inserted and unchanged anchor offsets |
+| WordDeleteSelectedText | Delete exact plain range; reject paragraph/cell/final markers; verify surrounding context and document length |
+| WordSelectCursorRange | Select exact text and collapsed cursor; verify Word selection changes without document text mutation |
+| WordSplitParagraph | Split ordinary body paragraph at ASCII, CJK and supplementary Unicode boundaries; reject surrogate split and table paragraphs |
+| WordMergeParagraphs | Merge adjacent ordinary paragraphs; reject tables/lists/stale styles; verify first style retained and second style loss disclosed |
+| WordInsertPageBreak | Insert at exact left/right context; verify Word page-break marker and no selected text replacement |
+| WordInsertSectionBreak | Test nextPage/continuous/evenPage/oddPage before/after paragraph; verify section count and WdSectionStart mapping; inspect headers/footers and pagination |
 | WordSetFont | Bold, Italic, Underline, Size, Name, Color |
 | WordSetRangeHighlightColor | Apply/remove WdColorIndex on an exact range; verify 0 clears highlight |
 | WordSetFontStrikeThrough | Enable/disable single strike; enabling clears double strike |
