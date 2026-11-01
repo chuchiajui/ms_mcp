@@ -91,7 +91,7 @@ public static class WordAdvancedReadTools
         {
             if (paragraphIndex < 1 || paragraphIndex > (int)d.Paragraphs.Count)
                 return WordContext.Error("invalid_index", "Invalid paragraph index.");
-            object? para = null, span = null, font = null, fmt = null, list = null, style = null, shading = null;
+            object? para = null, span = null, font = null, fmt = null, list = null, style = null, shading = null, borders = null;
             try
             {
                 para = d.Paragraphs.Item(paragraphIndex);
@@ -105,6 +105,26 @@ public static class WordAdvancedReadTools
                 dynamic f = font, pf = fmt, lf = list, st = style;
                 shading = pf.Shading;
                 dynamic sh = shading;
+                borders = pf.Borders;
+                dynamic borderCollection = borders;
+                var borderStates = new List<object>();
+                foreach (int edge in new[] { -1, -2, -3, -4 })
+                {
+                    object? border = null;
+                    try
+                    {
+                        border = borderCollection.Item(edge);
+                        dynamic bd = border;
+                        int width, color, visible;
+                        try { width = (int)bd.LineWidth; } catch { width = int.MinValue; }
+                        try { color = (int)bd.Color; } catch { color = int.MinValue; }
+                        try { visible = (int)bd.Visible; } catch { visible = int.MinValue; }
+                        borderStates.Add(new { edge, lineStyle = (int)bd.LineStyle,
+                            lineWidth = width, color, visible });
+                    }
+                    catch { borderStates.Add(new { edge, unavailable = true }); }
+                    finally { OfficeCom.Release(border); }
+                }
                 return Json(new {
                     paragraphIndex, text = WordContext.CleanText((string)r.Text, 3000),
                     start = (int)r.Start, end = (int)r.End,
@@ -122,12 +142,13 @@ public static class WordAdvancedReadTools
                         pageBreakBefore = (int)pf.PageBreakBefore,
                         widowControl = (int)pf.WidowControl,
                         outlineLevel = (int)pf.OutlineLevel,
-                        shadingColor = (int)sh.BackgroundPatternColor },
+                        shadingColor = (int)sh.BackgroundPatternColor,
+                        borders = borderStates },
                     list = new { type = (int)lf.ListType, level = (int)lf.ListLevelNumber }
                 });
             }
             finally {
-                OfficeCom.Release(shading); OfficeCom.Release(style);
+                OfficeCom.Release(borders); OfficeCom.Release(shading); OfficeCom.Release(style);
                 OfficeCom.Release(list); OfficeCom.Release(fmt);
                 OfficeCom.Release(font); OfficeCom.Release(span); OfficeCom.Release(para);
             }
