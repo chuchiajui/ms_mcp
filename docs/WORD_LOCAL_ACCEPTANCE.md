@@ -121,6 +121,13 @@ For **each** write tool:
       do not leak into adjacent paragraphs or linked style definitions.
 - [ ] For all ten advanced font operations, test consent decline, stale range,
       mixed-format expected sentinel, invalid values, read-back and Word Undo.
+- [ ] Fourth batch list: verify old list type and correct WdListType values;
+      bullets must not be restarted as numbered lists. Check collateral numbering changes.
+- [ ] Fourth batch forms: ensure a collapsed insertion does not replace
+      the anchor text. Check type constants 0/1/4/6, dropdown entries,
+      control counts, document protection and approval rejection.
+- [ ] Fourth batch review: inspect author privacy, avoid deleting replies,
+      verify comment count falls by one and anchor text remains unchanged.
 - [ ] For third batch, exercise five window display operations against
       multiple open Word windows, stale window handles and dismissed approvals.
 - [ ] Verify paragraph reading direction and proofing language on Chinese,
@@ -176,6 +183,8 @@ For **each** write tool:
 | WordSetTrackChanges | Toggle document-level revision tracking |
 | WordAddBookmark | Unique name and expected range |
 | WordAddComment | Correct anchor and author identity |
+| WordDeleteComment | Delete one non-threaded comment only, with exact author/body/scope/count; reject replies and verify anchor text survives |
+| WordInspectReviewerInfo | Read only bounded comment/revision author metadata (max 20 per page); verify privacy warning and no document changes |
 | WordUpdateToc | Observe field and page number changes |
 | WordInsertTableAtEnd | Creates one bounded table; count changes by exactly one |
 | WordSetHeaderFooterText | Refuses linked-to-previous until manually unlinked |
@@ -183,7 +192,15 @@ For **each** write tool:
 | WordSetSectionHeaderFooterMode | Toggle first-page and odd/even modes; inspect variant content and page output |
 | WordSetHeaderFooterLinkToPrevious | Link/unlink one variant; verify previous content preview and resulting section text |
 | WordSetSimpleList | Bullet/number/none; inspect linked list side effects |
+| WordAdjustListLevel | Indent/outdent exactly one level; reject level 1 outdent, level 9 indent and mismatched list type/text |
+| WordRestartNumbering | Restart numbered list only (not bullets), using existing template; confirm old ListValue, list level and CanContinuePreviousList; inspect neighboring numbering |
 | WordSetContentControlText | Unlocked rich/plain text only |
+| WordInsertRichTextControl | Insert new rich-text control at collapsed anchor without replacing source text; count +1 |
+| WordInsertPlainTextControl | Insert plain-text control at exact anchor; inspect placeholder and surrounding text |
+| WordInsertDateControl | Insert date picker; confirm Type=6 and exact Title/Tag; inspect date placeholder |
+| WordInsertDropdownControl | Insert dropdown with exactly two distinct options; inspect entries, Title/Tag and count |
+| WordSetContentControlTitleTag | Update Title or Tag with exact control ID, type and original text; reject locked controls |
+| WordSetContentControlLocks | Toggle LockContents or LockContentControl on same ID/type; check post-consent state and source text |
 | WordSetInlineShapeAltText | Updates one image's alternative text |
 | WordSetParagraphLanguage | Changes proofing language, not document content |
 | WordSetZoom | Affects intended open window |
