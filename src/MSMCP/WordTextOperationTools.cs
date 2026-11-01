@@ -34,7 +34,7 @@ public static class WordTextOperationTools
                 return WordContext.Error("invalid_query",
                     "Provide a 1–255 character wildcard pattern without paragraph/cell marks and maxMatches 1–100.");
 
-            List<MatchSpan> matches = ScanMatches(d, wildcardPattern, true,
+            List<MatchSpan> matches = ScanMatches((object)d, wildcardPattern, true,
                 matchCase, matchWholeWord, maxMatches + 1,
                 out int scannedEnd, out bool scanTruncated, out _,
                 out bool invalidRange);
@@ -80,7 +80,7 @@ public static class WordTextOperationTools
                 return WordContext.Error("invalid_replace",
                     "Use a literal 1–500 character search string (no Word ^ codes), plain replacement text up to 2000 characters, and expectedMatchCount 1–100.");
 
-            List<MatchSpan> matches = ScanMatches(d, searchText, false,
+            List<MatchSpan> matches = ScanMatches((object)d, searchText, false,
                 matchCase, matchWholeWord, MaxMatches + 1,
                 out int scannedEnd, out bool scanTruncated, out _,
                 out bool invalidRange);
@@ -108,7 +108,7 @@ public static class WordTextOperationTools
                 return WordContext.Error("scope_changed",
                     "Document identity, allowlist, protection or write opt-in changed during confirmation.");
 
-            List<MatchSpan> current = ScanMatches(d, searchText, false,
+            List<MatchSpan> current = ScanMatches((object)d, searchText, false,
                 matchCase, matchWholeWord, MaxMatches + 1,
                 out int currentEnd, out bool currentTruncated, out _,
                 out bool currentInvalid);
