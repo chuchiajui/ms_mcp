@@ -170,6 +170,7 @@ public static class WordAdvancedReadTools
                 dynamic f = font;
                 return Json(new { name = (string)s.NameLocal, type = (int)s.Type,
                     builtIn = (bool)s.BuiltIn,
+                    basedOn = Convert.ToString(s.BaseStyle),
                     font = new { name = (string)f.Name, size = (double)f.Size,
                         bold = (int)f.Bold, italic = (int)f.Italic } });
             }
