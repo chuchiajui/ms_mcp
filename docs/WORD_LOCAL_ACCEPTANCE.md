@@ -88,7 +88,7 @@ No live acceptance evidence has yet been attached to these new tools.\n\n## Esse
 ## Everyday Word functionality — mandatory real-Office checks
 
 - [ ] WordRevisionSnapshot returns a stable hash for unchanged revision set;
-      reject changed revision count, revised text, author/type, and a revision
+      reject changed revision count, revised text, author/type, multi-story bulk decisions and a revision
       text exceeding 3000 chars. Test individual accept/reject and bulk
       accept/reject on disposable tracked-change files.
 - [ ] WordClearDirectCharacterFormatting resets only the target character
