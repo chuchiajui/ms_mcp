@@ -1,0 +1,14 @@
+{
+  "name": "msmcp-local-verification",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "description": "Local-only verification entrypoint for the .NET MSMCP server. No GitHub Actions.",
+  "scripts": {
+    "test": "node scripts/npm-test.mjs",
+    "test:source": "node scripts/npm-test.mjs --source-only",
+    "test:office": "node scripts/npm-test.mjs --office-checklist"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
