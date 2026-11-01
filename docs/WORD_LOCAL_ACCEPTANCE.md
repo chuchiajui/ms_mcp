@@ -78,7 +78,7 @@ still applies; do not infer that other tools persist changes.
 - [ ] `WordSplitTableCell`: split ordinary cell; verify the expected
       number of row cells afterward and inspect all text/formatting in Word.
 
-No live acceptance evidence has yet been attached to these new tools.
+No live acceptance evidence has yet been attached to these new tools.\n\n## Essential layout actions — manual checks\n\n- [ ] Insert a table at a specific offset between verified left/right text anchors; test an offset inside an existing table, stale table count and declined consent.\n- [ ] Set A4 and Letter sizes on two different sections, validate Word Page Setup and page count changes; reject stale expected size.\n- [ ] Insert a text box, verify visible text and actual position/dimensions; update text by verified shape name; check a non-text-box refusal.\n- [ ] Set one floating shape to square, top/bottom and in-front wrapping; verify unchanged unrelated shapes, stale anchor rejection and native UI.\n- [ ] No action should implicitly save the source DOCX; no GitHub Actions are used.
 
 ## Fixture A — document.docx
 
