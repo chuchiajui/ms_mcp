@@ -4,7 +4,10 @@
 
 - Added 280-row, 16-domain Word capability coverage matrix with official source references.
 - Added built-in document property and protection/write-state read tools.
-- Added 92 source-only Word tools for structured document inspection and consent-gated edits.
+- Added 102 source-only Word tools for structured document inspection and consent-gated edits.
+- Added ten guarded text/paragraph operations: Word wildcard search, literal replace-all,
+  insertion before/after anchors, exact text deletion, UI range selection, paragraph
+  split/merge, and page/section breaks. Global clipboard and Undo/Redo APIs remain excluded.
 - Added allowlisted built-in field insertion, safe field updates and guarded field unlink; external/database/DDE/mail-merge fields are refused for insert/update.
 - Added ten advanced character-formatting tools: highlight, strike/double-strike,
   superscript/subscript, character spacing, scaling, small caps, all caps and
