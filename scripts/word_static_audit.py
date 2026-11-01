@@ -25,6 +25,9 @@ WORD_SOURCE = [
     "WordFontAdvancedTools.cs",
     "WordTextOperationTools.cs",
     "WordViewLayoutTools.cs",
+    "WordListBatchTools.cs",
+    "WordFormBatchTools.cs",
+    "WordReviewBatchTools.cs",
     "WordContext.cs",
 ]
 errors = []
@@ -79,6 +82,21 @@ third_batch_tools = {
     "WordSetPageGutter", "WordInsertUnicodeSymbol", "WordRemoveHyperlink",
 }
 check(third_batch_tools <= tools, "Word view/language/layout batch is incomplete")
+fourth_batch_tools = {
+    "WordAdjustListLevel", "WordRestartNumbering",
+    "WordInsertRichTextControl", "WordInsertPlainTextControl",
+    "WordInsertDateControl", "WordInsertDropdownControl",
+    "WordSetContentControlTitleTag", "WordSetContentControlLocks",
+    "WordDeleteComment", "WordInspectReviewerInfo",
+}
+check(fourth_batch_tools <= tools, "Word list/form/review batch is incomplete")
+for fourth_file in ("WordListBatchTools.cs", "WordFormBatchTools.cs", "WordReviewBatchTools.cs"):
+    fourth_source = (CODE_DIR / fourth_file).read_text(encoding="utf-8")
+    check("WordContext." in fourth_source and
+          not re.search(r"\b(?:Shell|Process|Clipboard)\s*\.", fourth_source),
+          "Fourth batch must use Word scope and cannot use process/clipboard APIs: " + fourth_file)
+check("DeleteRecursively" in (CODE_DIR / "WordReviewBatchTools.cs").read_text(encoding="utf-8"),
+      "Word comment delete must use the documented COM API")
 third_batch_source = (CODE_DIR / "WordViewLayoutTools.cs").read_text(encoding="utf-8")
 check("WordContext.Apply" in third_batch_source and
       "WordContext.Approve" in third_batch_source and
