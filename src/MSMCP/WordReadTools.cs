@@ -434,34 +434,56 @@ public static class WordReadTools
             return Json(new { total, inlineShapes = list, nextIndex = end < total ? end + 1 : (int?)null });
         });
 
-    [McpServerTool, Description("Find literal text in the first 400,000 document characters, with limited results. Does not execute Word macros.")]
+    [McpServerTool, Description("Find plain literal text using Word's native Find object. Returns actual Word Range offsets rather than string indices. Searches at most 400,000 Word positions.")]
     public static string WordFindText(int documentIndex, string expectedDocumentName,
         string needle, bool matchCase = false, int maxMatches = 20) =>
         WordContext.Read(documentIndex, expectedDocumentName, d =>
         {
-            if (string.IsNullOrEmpty(needle) || needle.Length > 1000)
-                return WordContext.Error("invalid_query", "Needle must contain 1–1000 characters.");
-            object? content = null, span = null;
+            // Word interprets ^p, ^t and similar as metacharacters even without
+            // MatchWildcards. Refuse these instead of claiming literal matching.
+            if (string.IsNullOrEmpty(needle) || needle.Length > 1000 ||
+                needle.Contains('^') || needle.Contains('\r') || needle.Contains('\a'))
+                return WordContext.Error("invalid_query", "Search text must be a plain 1–1000-character literal without Word ^ escapes or control marks.");
+            object? content = null;
             try
             {
                 content = d.Content;
                 int docEnd = (int)((dynamic)content).End;
                 int scanEnd = Math.Min(docEnd, 400000);
-                span = d.Range(0, scanEnd);
-                string text = (string)((dynamic)span).Text;
-                var positions = new List<int>();
-                int at = 0;
-                while (positions.Count < Limit(maxMatches, 100))
+                int cursor = 0;
+                int limit = Limit(maxMatches, 100);
+                var matches = new List<object>();
+                while (cursor < scanEnd && matches.Count < limit)
                 {
-                    at = text.IndexOf(needle, at,
-                        matchCase ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase);
-                    if (at < 0) break;
-                    positions.Add(at);
-                    at += Math.Max(1, needle.Length);
+                    object? range = null, find = null;
+                    try
+                    {
+                        range = d.Range(cursor, scanEnd);
+                        dynamic r = range;
+                        find = r.Find;
+                        dynamic f = find;
+                        f.ClearFormatting();
+                        f.Text = needle;
+                        f.MatchCase = matchCase;
+                        f.MatchWildcards = false;
+                        f.MatchWholeWord = false;
+                        f.Forward = true;
+                        f.Wrap = 0; // wdFindStop, do not wrap to the document start
+                        f.Format = false;
+                        if (!(bool)f.Execute()) break;
+                        int start = (int)r.Start;
+                        int end = (int)r.End;
+                        if (start < cursor || end > scanEnd || end <= start)
+                            return WordContext.Error("invalid_find_range", "Word Find returned an invalid or non-progressing range.");
+                        matches.Add(new { start, end, text = WordContext.Short((string)r.Text, 1000) });
+                        cursor = end;
+                    }
+                    finally { OfficeCom.Release(find); OfficeCom.Release(range); }
                 }
-                return Json(new { matches = positions, scannedCharacters = text.Length,
-                    scanTruncated = docEnd > scanEnd, resultLimited = positions.Count >= Limit(maxMatches, 100) });
+                return Json(new { matches, scannedWordPositionEnd = scanEnd,
+                    scanTruncated = docEnd > scanEnd, resultLimited = matches.Count >= limit,
+                    coordinateSystem = "Word Range.Start / Range.End" });
             }
-            finally { OfficeCom.Release(span); OfficeCom.Release(content); }
+            finally { OfficeCom.Release(content); }
         });
 }
