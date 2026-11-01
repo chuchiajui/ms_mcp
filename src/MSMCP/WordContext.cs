@@ -41,8 +41,14 @@ internal static class WordContext
                     dynamic doc = document;
                     if (!string.Equals((string)doc.Name, name, StringComparison.Ordinal))
                         return Error("stale_document", "Word document name changed; list again.");
-                    if (!DocumentAccessPolicy.IsAllowed((string)doc.FullName))
+                    string fullName = (string)doc.FullName;
+                    if (!DocumentAccessPolicy.IsAllowed(fullName))
                         return Error("document_not_allowed", "This document is not in MSMCP_ALLOWED_FILES.");
+                    // v1 Word write prototype deliberately excludes macro-enabled
+                    // and legacy formats until they have their own test fixtures.
+                    if (write && !string.Equals(Path.GetExtension(fullName), ".docx",
+                        StringComparison.OrdinalIgnoreCase))
+                        return Error("unsupported_write_format", "Word editing is limited to saved .docx test files; macro-enabled/legacy formats are not supported.");
                     if (write && ((bool)doc.ReadOnly || (int)doc.ProtectionType != -1))
                         return Error("document_protected", "Word document is read-only or protected.");
                     return operation(ct, doc);
