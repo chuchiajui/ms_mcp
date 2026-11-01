@@ -130,13 +130,13 @@ check(not re.search(r"\bClipboard\s*\.", text_source),
       "Text operation tools must not access the global clipboard")
 # Only WordCoreTools.WordSaveDocument may call Save(), and only following
 # the separate file-I/O opt-in, native approval and post-consent scope check.
-non_core_source = "\\n".join((CODE_DIR / f).read_text(encoding="utf-8")
+non_core_source = "\n".join((CODE_DIR / f).read_text(encoding="utf-8")
                             for f in WORD_SOURCE if f != "WordCoreTools.cs")
 core_source = (CODE_DIR / "WordCoreTools.cs").read_text(encoding="utf-8")
-check(not re.search(r"\\.\\s*(?:Save|SaveAs|SaveAs2|Run)\\s*\\(", non_core_source),
+check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", non_core_source),
       "Unexpected save or macro-run invocation in existing Word tools")
-check(len(re.findall(r"\\bd\\.Save\\(\\)", core_source)) == 1 and
-      not re.search(r"\\.\\s*(?:SaveAs|SaveAs2|Run)\\s*\\(", core_source) and
+check(len(re.findall(r"\bd\.Save\(\)", core_source)) == 1 and
+      not re.search(r"\.\s*(?:SaveAs|SaveAs2|Run)\s*\(", core_source) and
       "MSMCP_ENABLE_FILE_IO" in core_source and
       "WordContext.Approve" in core_source and
       "WordContext.IsWritableTarget" in core_source,
