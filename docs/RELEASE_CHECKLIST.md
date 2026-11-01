@@ -5,7 +5,7 @@
 - [x] Default-deny access to document content.
 - [x] Edit features require MSMCP_ENABLE_WRITES=1 AND a local Windows Yes/No prompt.
 - [x] No automatic Save, SaveAs, VBA, arbitrary command execution or cloud endpoint.
-- [ ] Validate the separate consent-gated WordSaveDocument file-I/O permission and persistent changes in real Word.
+- [ ] Validate WordSaveDocument and WordOpenDocument / WordCreateDocument / WordCloseSavedDocument / WordCopySavedDocument in real Word, including failure, cancellation and file-race behavior.\n- [ ] Test WordInspectTableSnapshot / delete row, column, table / split cell with synthetic tables and verify data preservation boundaries.
 - [x] No sample personal documents, environment files, secrets or credentials added.
 - [x] MIT LICENSE added.
 - [x] Security disclosure guidance and installation instructions documented.
@@ -17,7 +17,7 @@
 
 - [ ] Execute docs/WORD_LOCAL_ACCEPTANCE.md with actual desktop Word.
 - [ ] Review docs/WORD_CAPABILITY_MATRIX.csv and link test evidence to each verified capability.
-- [ ] Resolve the 109 not_implemented Word items or explicitly narrow the announced
+- [ ] Resolve the 102 not_implemented Word items or explicitly narrow the announced
       v1.0 scope. Do not advertise complete Word parity.
 - [ ] Inspect export PDF privacy, graphics, tracked changes and rich-text preservation.
 - [ ] No GitHub Actions used.
