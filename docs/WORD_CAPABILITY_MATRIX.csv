@@ -3,7 +3,7 @@
 "W-01-002","文件與輸出","create document","Document","code_present_unverified","WordCreateDocument","https://learn.microsoft.com/en-us/office/vba/api/word.document"
 "W-01-003","文件與輸出","close document","Document","code_present_unverified","WordCloseSavedDocument","https://learn.microsoft.com/en-us/office/vba/api/word.document"
 "W-01-004","文件與輸出","save document","Document","code_present_unverified","WordSaveDocument","https://learn.microsoft.com/en-us/office/vba/api/word.document"
-"W-01-005","文件與輸出","save as docx","Document","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.document"
+"W-01-005","文件與輸出","save as docx","Document","code_present_unverified","WordSaveAsNewDocx","https://learn.microsoft.com/en-us/office/vba/api/word.document"
 "W-01-006","文件與輸出","export PDF","Document","code_present_unverified","WordExportPdf","https://learn.microsoft.com/en-us/office/vba/api/word.document"
 "W-01-007","文件與輸出","export XPS","Document","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.document"
 "W-01-008","文件與輸出","print document","Document","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.document"
