@@ -11,7 +11,7 @@
 - [x] Security disclosure guidance and installation instructions documented.
 - [x] GitHub Actions workflows forbidden, none added.
 - [ ] Confirm entire Git **history** contains no secrets/personal files before public visibility.
-- [ ] Disable GitHub Actions at repository Settings → Actions → General.
+- [ ] Confirm GitHub Actions remains manual-only (workflow_dispatch); disable it in Settings if hosted verification is no longer needed.
 
 ## Word feature expansion gate
 
@@ -20,7 +20,19 @@
 - [ ] Resolve the 10 not_implemented Word items or explicitly narrow the announced
       v1.0 scope. Do not advertise complete Word parity.
 - [ ] Inspect export PDF privacy, graphics, tracked changes and rich-text preservation.
-- [ ] No GitHub Actions used.
+- [ ] No unattended push/PR GitHub Actions runs; explicitly approved manual Windows runs only.
+
+## Word 295-method qualification exam
+
+- [ ] Run `npm run test:source` including the Word exam harness and fixture tests.
+- [ ] Generate the full live Word inventory with `python scripts/word_exam.py inventory --require-count 295`.
+- [ ] Generate synthetic exam fixtures and verify OOXML/ZIP can open in desktop Word.
+- [ ] Prepare additional real Word fixtures (SmartArt, chart workbooks, comments, signatures, templates, protected files) without using private data.
+- [ ] Create one run with `word_exam.py init`, then exercise every listed method with positive, negative, before and after evidence.
+- [ ] Earn PASS 90+ for every tool; independently mark seven release gates with evidence and real examiner identity.
+- [ ] Record zero outstanding `not_implemented` matrix rows before declaring **full** Word parity.
+- [ ] Confirm `word_exam.py report --require-qualified` exits 0 before a full-feature v1.0 claim.
+- [ ] Keep evidence in ignored `.word-exam/`, never publish local document contents or passwords.
 
 ## Release-quality criteria
 
@@ -40,7 +52,6 @@ Source can be made public as a **release candidate** for code review after
 privacy checks. This is distinct from claiming that a production-quality
 v1.0.0 binary has shipped.
 
-## No hosted CI policy
+## Manual-only GitHub Actions policy
 
-Do not create .github/workflows. Do not invoke GitHub Actions through the web,
-API, commit status checks, or repository automation. Build and test only locally.
+The Windows verification workflow is explicitly authorized but **manual-only** (`workflow_dispatch`). Do not enable automatic runs on push or PR; conserve runner minutes. Hosted CI cannot certify live Word COM desktop interaction.
