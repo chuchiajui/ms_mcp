@@ -68,6 +68,9 @@ WORD_SOURCE = [
     "WordBibliographyEssentials.cs",
     "WordProtectionEssentialTools.cs",
     "WordMoreEditingTools.cs",
+    "WordCombineDocumentsTools.cs",
+    "WordWatermarkEssentials.cs",
+    "WordVectorIconTools.cs",
 ]
 errors = []
 
@@ -528,6 +531,12 @@ check(all(name in tools for name in (
     "WordSetTextAnimation",
     "WordApplyHeadingNumbering",
 )), "Move/animation/heading methods must be registered")
+check(all(name in tools for name in (
+    "WordCombineOpenDocumentsToNew",
+    "WordInsertPrimaryHeaderTextWatermark",
+    "WordInsertPrimaryHeaderImageWatermark",
+    "WordInsertSanitizedSvgIcon",
+)), "Word combine/watermark/SVG icons must be MCP-registered")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
