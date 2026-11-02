@@ -275,7 +275,28 @@ def cmd_gate(args: argparse.Namespace) -> None:
     print(f"Recorded gate {args.name}: {args.status}.")
 
 
-def report(manifest: dict[str, Any], ledger: dict[str, Any]) -> dict[str, Any]:
+def evidence_integrity(run_dir: pathlib.Path, ledger: dict[str, Any]) -> list[str]:
+    """Recheck evidence files against the hashes recorded at examination."""
+    errors: list[str] = []
+    items = [(method + "/" + kind, value)
+             for method, row in ledger["results"].items()
+             for kind, value in row["evidence"].items()]
+    items.extend(("gate/" + name, value["evidence"])
+                 for name, value in ledger["gates"].items()
+                 if value["evidence"] is not None)
+    for label, evidence in items:
+        try:
+            actual = safe_file(run_dir, evidence["path"])
+            if actual["sha256"] != evidence["sha256"] or actual["bytes"] != evidence["bytes"]:
+                errors.append(label + ": changed")
+        except (OSError, ValueError):
+            errors.append(label + ": missing/unsafe")
+    return errors
+
+
+def report(manifest: dict[str, Any], ledger: dict[str, Any],
+           *, current_inventory_sha256: str | None = None,
+           evidence_errors: list[str] | None = None) -> dict[str, Any]:
     statuses = ("not_run", "pass", "fail", "blocked")
     counts = {key: sum(v["status"] == key for v in ledger["results"].values())
               for key in statuses}
@@ -283,9 +304,12 @@ def report(manifest: dict[str, Any], ledger: dict[str, Any]) -> dict[str, Any]:
                 if v["severity"] in ("major", "critical")]
     gates = {name: details["status"] for name, details in ledger["gates"].items()}
     remaining = manifest["capability_not_implemented"]
+    inventory_matches = (current_inventory_sha256 is not None and
+                         current_inventory_sha256 == manifest["inventory_sha256"])
+    tampered = evidence_errors if evidence_errors is not None else ["not_revalidated"]
     qualified = (
-        counts["pass"] == manifest["tool_count"] and
-        not critical and not remaining and
+        counts["pass"] == manifest["tool_count"] and inventory_matches and
+        not tampered and not critical and not remaining and
         all(status == "pass" for status in gates.values())
     )
     return {
@@ -297,6 +321,8 @@ def report(manifest: dict[str, Any], ledger: dict[str, Any]) -> dict[str, Any]:
         "unsafe_failures": critical,
         "capabilities_not_implemented": remaining,
         "gates": gates,
+        "inventory_matches_current_source": inventory_matches,
+        "evidence_integrity_errors": tampered,
         "certification": "QUALIFIED" if qualified else "NOT_QUALIFIED",
         "notes": "Exam records are operator attestations, not an automated Office COM proof."
     }
@@ -304,7 +330,10 @@ def report(manifest: dict[str, Any], ledger: dict[str, Any]) -> dict[str, Any]:
 
 def cmd_report(args: argparse.Namespace) -> None:
     manifest, ledger = ensure_run(args.run_dir)
-    output = report(manifest, ledger)
+    current = repository_inventory(args.repo_root)
+    output = report(manifest, ledger,
+                    current_inventory_sha256=current["inventory_sha256"],
+                    evidence_errors=evidence_integrity(args.run_dir, ledger))
     if args.output:
         atomic_json(args.output, output)
     print(json.dumps(output, ensure_ascii=False, indent=2))
