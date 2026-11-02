@@ -93,3 +93,10 @@ Do not upload real personal files as bug reports or tests.
 Report it privately via GitHub's private vulnerability reporting mechanism if
 enabled on the repository. If unavailable, request a private communication
 channel in a public issue **without disclosing exploit details or secrets**.
+
+## Completion-batch file and execution boundaries
+
+- `MSMCP_ENABLE_UNDO_REDO`, `MSMCP_ENABLE_CHART_DATA`, `MSMCP_ENABLE_MAIL_MERGE`, `MSMCP_ENABLE_PROTECTION`, `MSMCP_ENABLE_CUSTOM_XML`, and `MSMCP_ENABLE_BUILDING_BLOCKS` are separately default-deny. CI clears these flags.
+- Passwords for Word protection are entered in a masked Windows dialog and never transmitted through MCP tool parameters. They must not be logged.
+- Only local CSV merge output to a new document is attempted; no printing or outgoing email.
+- SmartArt, chart data, SVG icons, theme files, XML parts and watermark shape operations must be visually accepted in native Windows Word before release.
