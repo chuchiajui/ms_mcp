@@ -67,6 +67,7 @@ WORD_SOURCE = [
     "WordEmbeddedChartDataTools.cs",
     "WordBibliographyEssentials.cs",
     "WordProtectionEssentialTools.cs",
+    "WordMoreEditingTools.cs",
 ]
 errors = []
 
@@ -522,6 +523,11 @@ check("PasswordDialog" in (CODE_DIR / "WordProtectionEssentialTools.cs").read_te
       "Password protection needs a native masked dialog, not MCP arguments")
 check("IsLinked" in (CODE_DIR / "WordEmbeddedChartDataTools.cs").read_text(encoding="utf-8"),
       "Chart data must reject external linked Excel workbooks")
+check(all(name in tools for name in (
+    "WordMoveFormattedTextSpan",
+    "WordSetTextAnimation",
+    "WordApplyHeadingNumbering",
+)), "Move/animation/heading methods must be registered")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
