@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - feat/word-full-capability-foundation
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
