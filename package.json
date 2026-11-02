@@ -2,7 +2,7 @@
   "name": "msmcp-local-verification",
   "version": "1.0.0-rc.1",
   "private": true,
-  "description": "Windows verification entrypoint for the .NET MSMCP server.",
+  "description": "Windows verification entrypoint for the .NET MSMCP server; also runs in authorized Actions.",
   "scripts": {
     "test": "node scripts/npm-test.mjs",
     "test:source": "node scripts/npm-test.mjs --source-only",
