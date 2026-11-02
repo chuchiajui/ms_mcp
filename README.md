@@ -51,8 +51,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **286 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**293 MCP tools total**). They include structured reads and limited,
+The Word extension contains **295 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**302 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -115,7 +115,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 263 have source mappings and 17 remain not implemented.
+across 16 domains; 270 have source mappings and 10 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
@@ -406,6 +406,26 @@ build, policy checks, static audits, and MCP handshake with all dangerous
 write flags disabled. Hosted runners cannot verify live Word COM behavior.
 The remaining feature matrix entries are not automatically reclassified
 because a partially related diagnostic tool exists.
+
+## Newly implemented content, layout and custom XML workflows
+
+Further additions include formatted text moving, font animation, built-in
+Heading 1–9 numbering, two-document main-story concatenation into a **new
+unsaved file**, section header image/text watermark insertion, and local
+SVG vector icons. SVG import is limited to explicit paths in
+`MSMCP_ALLOWED_ICONS` and a strict no-script/no-external-resource XML
+subset.
+
+Custom XML is document-scoped: `MSMCP_ENABLE_CUSTOM_XML=1` is required to
+add bounded DTD-free parts and link a currently unmapped, unlocked content
+control by simple absolute element path. Existing approved macro-free DOTX
+BuildingBlocks have separate opt-in `MSMCP_ENABLE_BUILDING_BLOCKS=1`.
+No arbitrary XML entity, network reference or legacy template macro is run.
+
+**The matrix's remaining 10 gaps are not claimed as implemented** simply
+because Word can expose a dialog or a related inspection tool. See
+[the completion audit](docs/WORD_COMPLETION_AUDIT.md) before announcing
+Word feature parity.
 
 ## npm verification entrypoint (Windows)
 
