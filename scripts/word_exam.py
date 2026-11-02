@@ -75,8 +75,11 @@ def repository_inventory(root: pathlib.Path) -> dict[str, Any]:
     if not source_dir.is_dir() or not catalog.is_file():
         raise ValueError("Expected MSMCP source directory and capability matrix.")
     methods: dict[str, str] = {}
+    source_digests: dict[str, str] = {}
     for file in sorted(source_dir.glob("Word*.cs")):
         text = file.read_text(encoding="utf-8")
+        source_digests[str(file.relative_to(root)).replace("\\", "/")] = sha256(
+            file.read_bytes())
         all_methods = METHOD.findall(text)
         decorated = DECORATED.findall(text)
         if sorted(all_methods) != sorted(decorated):
@@ -146,9 +149,11 @@ def repository_inventory(root: pathlib.Path) -> dict[str, Any]:
         "capability_total": len(rows),
         "capability_mapped": len(rows) - len(missing_features),
         "capability_not_implemented": missing_features,
+        "source_file_sha256": source_digests,
         "cases": cases,
     }
-    stable = json.dumps({"cases": cases, "missing": missing_features},
+    stable = json.dumps({"cases": cases, "missing": missing_features,
+                         "source_files": source_digests},
                         ensure_ascii=False, sort_keys=True).encode("utf-8")
     inventory["inventory_sha256"] = sha256(stable)
     return inventory
