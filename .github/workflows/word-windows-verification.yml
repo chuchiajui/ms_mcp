@@ -1,12 +1,7 @@
 name: Word Windows verification
 
+# Run only when explicitly requested to conserve Actions minutes.
 on:
-  push:
-    branches:
-      - feat/word-full-capability-foundation
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
