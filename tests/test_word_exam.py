@@ -179,6 +179,22 @@ class WordExamTests(unittest.TestCase):
         self.assertEqual(report["gates"]["windows_build"], "pass")
         self.assertEqual(report["certification"], "NOT_QUALIFIED")
 
+    def test_manually_forged_pass_without_evidence_is_rejected(self) -> None:
+        self.setup_run()
+        manifest, ledger = exam.ensure_run(self.run)
+        ledger["results"]["WordReadSample"].update({
+            "status": "pass", "score": 100, "severity": "none",
+            "witness": "forged", "notes": "No actual test",
+            "evidence": {},
+        })
+        exam.atomic_json(self.run / "ledger.json", ledger)
+        result = self.cli("report", "--run-dir", str(self.run))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertIn("WordReadSample: missing required evidence",
+                      report["result_integrity_errors"])
+        self.assertEqual(report["certification"], "NOT_QUALIFIED")
+
     def test_source_edit_invalidates_original_exam_inventory(self) -> None:
         self.setup_run()
         manifest, _ = exam.ensure_run(self.run)
