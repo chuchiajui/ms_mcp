@@ -337,6 +337,32 @@ def evidence_integrity(run_dir: pathlib.Path, ledger: dict[str, Any]) -> list[st
     return errors
 
 
+def result_integrity(ledger: dict[str, Any]) -> list[str]:
+    """Never trust status=pass in edited JSON without full evidence and witness."""
+    errors: list[str] = []
+    for method, row in ledger["results"].items():
+        if row["status"] != "pass":
+            continue
+        score = row.get("score")
+        if isinstance(score, bool) or not isinstance(score, int) or not 90 <= score <= 100:
+            errors.append(method + ": invalid score")
+        if row.get("severity") not in ("none", "minor"):
+            errors.append(method + ": unsafe failure severity")
+        if not str(row.get("witness") or "").strip() or not str(row.get("notes") or "").strip():
+            errors.append(method + ": missing witness/observation")
+        if not all(isinstance(row.get("evidence", {}).get(k), dict)
+                   and row["evidence"][k].get("sha256")
+                   for k in REQUIRED_EVIDENCE):
+            errors.append(method + ": missing required evidence")
+    for gate_name, row in ledger["gates"].items():
+        if row["status"] == "pass" and (
+            not row.get("witness") or not isinstance(row.get("evidence"), dict) or
+            not row["evidence"].get("sha256")
+        ):
+            errors.append("gate/" + gate_name + ": missing witness/evidence")
+    return errors
+
+
 def report(manifest: dict[str, Any], ledger: dict[str, Any],
            *, current_inventory_sha256: str | None = None,
            evidence_errors: list[str] | None = None) -> dict[str, Any]:
@@ -350,9 +376,10 @@ def report(manifest: dict[str, Any], ledger: dict[str, Any],
     inventory_matches = (current_inventory_sha256 is not None and
                          current_inventory_sha256 == manifest["inventory_sha256"])
     tampered = evidence_errors if evidence_errors is not None else ["not_revalidated"]
+    invalid = result_integrity(ledger)
     qualified = (
         counts["pass"] == manifest["tool_count"] and inventory_matches and
-        not tampered and not critical and not remaining and
+        not tampered and not invalid and not critical and not remaining and
         all(status == "pass" for status in gates.values())
     )
     return {
@@ -366,6 +393,7 @@ def report(manifest: dict[str, Any], ledger: dict[str, Any],
         "gates": gates,
         "inventory_matches_current_source": inventory_matches,
         "evidence_integrity_errors": tampered,
+        "result_integrity_errors": invalid,
         "certification": "QUALIFIED" if qualified else "NOT_QUALIFIED",
         "notes": "Exam records are operator attestations, not an automated Office COM proof."
     }
