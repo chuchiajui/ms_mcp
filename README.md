@@ -43,7 +43,7 @@ when MSMCP restarts.
    Normal edits never save. Explicit file tools support consent-gated Save,
    SaveAs2 to a temporary DOCX followed by a no-overwrite move, and copying
    a saved file. Existing destination files must never be overwritten.
-6. **No GitHub Actions.** This is a project policy.
+6. **GitHub Actions validation is enabled on the development branch.** It only builds/tests; it never deploys or merges.
 
 This is not a Windows sandbox. An MCP client receiving a document preview can
 see its contents. Only connect trusted clients. Read
@@ -51,8 +51,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **255 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**262 MCP tools total**). They include structured reads and limited,
+The Word extension contains **283 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**290 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -115,7 +115,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 240 have source mappings and 40 remain not implemented.
+across 16 domains; 260 have source mappings and 20 remain not implemented.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
@@ -384,6 +384,29 @@ interpret the higher tool count as production readiness.
 
 Full list and acceptance plan: [Word 22-tool batch](docs/WORD_22_TOOL_BATCH.md).
 
+## Latest Word completion engineering and Windows CI
+
+The current development branch adds **28** actual Word MCP methods
+(WordFinishEssentials, WordSmartArtEssentialTools, WordLocalMailMergeTools,
+WordFinalLayoutTools, WordEmbeddedChartDataTools,
+WordBibliographyEssentials, WordProtectionEssentialTools).
+
+They include local Undo/Redo with a separate opt-in; Final flag; themes and
+Normal font; East Asian ruby and combined-line typography; SmartArt
+insertion and node text; local CSV-only mail merge to a **new unsaved**
+document; nested tables and grouping; embedded-only chart data cells;
+existing Word bibliography citations; and local password protection.
+The password is typed into a masked native Windows dialog, never passed
+as a tool argument. Each mutation requires the document allowlist and
+local approval, plus separate opt-ins for high-impact operations.
+
+**Build/test status is separate from source status.** The new
+`.github/workflows/word-windows-verification.yml` runs a Windows .NET 10
+build, policy checks, static audits, and MCP handshake with all dangerous
+write flags disabled. Hosted runners cannot verify live Word COM behavior.
+The remaining feature matrix entries are not automatically reclassified
+because a partially related diagnostic tool exists.
+
 ## npm verification entrypoint (Windows)
 
 Node.js 20+ is optional; the server itself is **C#/.NET 10**, not npm.
@@ -399,7 +422,7 @@ Full `npm test` requires Windows, .NET 10 SDK and Python 3; a passing exit
 code **does not certify Word/Excel/PowerPoint desktop behavior**. Before any
 stable release, follow `docs/WORD_LOCAL_ACCEPTANCE.md` and
 `docs/LOCAL_ACCEPTANCE.md` with harmless local fixtures and record the result.
-Neither npm nor the repository runs GitHub Actions.
+npm test runs locally or in the explicitly authorized Windows GitHub Actions workflow.
 
 ## Build and verify locally
 
@@ -412,7 +435,7 @@ dotnet build .\src\MSMCP\MSMCP.csproj -c Release
 ~~~
 
 Verification runs locally, including a policy test program and an MCP handshake
-smoke test if Python is installed. **No GitHub Actions are required or allowed.**
+smoke test if Python is installed. **Windows Actions validation is now enabled on the development branch.**
 
 A passing build alone is not sufficient for release: test with actual desktop
 Office and harmless fixtures using
@@ -502,7 +525,7 @@ Office acceptance**, run:
 .\scripts\release-local.ps1 -ManualAcceptanceCompleted
 ~~~
 
-This does not use GitHub Actions. It creates a local ZIP and prints its SHA-256
+This creates a local ZIP and prints its SHA-256 without needing hosted release automation
 hash; it does not publish or upload artifacts on your behalf.
 
 Further docs:
@@ -518,5 +541,5 @@ Further docs:
 
 MIT License — see [LICENSE](LICENSE).
 
-**Repository policy: GitHub Actions are prohibited.**
-No .github/workflows files, hosted Actions builds or releases.
+**Verification policy:** GitHub Actions Windows build and MCP tests are authorized for PR #4; no deployment or release actions.
+A Windows-only build workflow is included; no automated publishing or releases.
