@@ -427,6 +427,29 @@ because Word can expose a dialog or a related inspection tool. See
 [the completion audit](docs/WORD_COMPLETION_AUDIT.md) before announcing
 Word feature parity.
 
+## Word full-capability qualification exam
+
+The Word MCP **295-method exam framework** is now included. It generates
+one independent question per actual source-registered Word tool, produces
+synthetic 50-section DOCX and other fixtures, and keeps a fail-closed
+evidence ledger and seven separate release gates.
+
+Read [the exam specification](docs/WORD_FULL_EXAM.md). Basic usage:
+
+~~~powershell
+npm run test:source
+npm run exam:inventory
+npm run exam:fixtures
+python scripts/word_exam.py init --require-count 295 --run-dir .word-exam/runs/qualification-001
+python scripts/word_exam.py report --run-dir .word-exam/runs/qualification-001
+~~~
+
+All generated records and evidence belong in the ignored `.word-exam/`
+folder and must not be uploaded to the public repository. **No Word tool has
+been marked as desktop-verified by creating this framework.**
+Only manual `workflow_dispatch` triggers run Windows GitHub Actions;
+the qualification exam itself does not consume Actions minutes.
+
 ## npm verification entrypoint (Windows)
 
 Node.js 20+ is optional; the server itself is **C#/.NET 10**, not npm.
