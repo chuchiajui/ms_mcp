@@ -44,7 +44,9 @@ if (sourceOnly) {
   for (const script of [
     'scripts/prepublish_audit.py',
     'scripts/word_static_audit.py',
-    'tests/test_word_command_importer.py'
+    'tests/test_word_command_importer.py',
+    'tests/test_word_exam.py',
+    'tests/test_word_exam_fixtures.py'
   ]) invoke(cmd, [...p, script]);
   console.log('\nStatic source checks passed. NO .NET compile, MCP handshake or Word test was run.');
 } else {
