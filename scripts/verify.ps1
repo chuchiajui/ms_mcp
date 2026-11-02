@@ -36,6 +36,11 @@ if ($python) {
     Write-Host 'MSMCP | Word UI command importer fixture'
     & python (Join-Path $root 'tests/test_word_command_importer.py')
     if ($LASTEXITCODE -ne 0) { throw 'Word command importer test failed' }
+    Write-Host 'MSMCP | Word comprehensive exam framework tests'
+    & python (Join-Path $root 'tests/test_word_exam.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Word exam framework tests failed' }
+    & python (Join-Path $root 'tests/test_word_exam_fixtures.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Word exam fixture tests failed' }
     & python (Join-Path $root 'scripts/smoke.py')
     if ($LASTEXITCODE -ne 0) { throw 'MCP smoke test failed' }
 } else {
