@@ -1,7 +1,6 @@
-// Local-only Node entrypoint. This project is .NET, not a Node MCP implementation.
-// Commands preserve exit codes and never invoke hosted CI.
+// Node verification entrypoint; .NET server is built on Windows locally or CI.
+// Commands preserve exit codes; hosted CI may call this same script.
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,10 +12,6 @@ if (process.platform !== 'win32' && !sourceOnly) {
   console.error('Full acceptance requires interactive Windows with .NET 10 and desktop Office.');
   console.error('For static-only checks on non-Windows, use: npm run test:source');
   process.exit(2);
-}
-if (existsSync(resolve(root, '.github/workflows'))) {
-  console.error('GitHub Actions workflows are forbidden.');
-  process.exit(1);
 }
 function invoke(cmd, args) {
   console.log('\n> ' + [cmd, ...args].join(' '));
