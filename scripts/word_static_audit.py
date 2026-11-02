@@ -71,6 +71,8 @@ WORD_SOURCE = [
     "WordCombineDocumentsTools.cs",
     "WordWatermarkEssentials.cs",
     "WordVectorIconTools.cs",
+    "WordCustomXmlEssentials.cs",
+    "WordBuildingBlockEssentials.cs",
 ]
 errors = []
 
@@ -537,6 +539,17 @@ check(all(name in tools for name in (
     "WordInsertPrimaryHeaderImageWatermark",
     "WordInsertSanitizedSvgIcon",
 )), "Word combine/watermark/SVG icons must be MCP-registered")
+check(all(name in tools for name in (
+    "WordListDocumentCustomXmlParts", "WordAddDocumentCustomXmlPart",
+    "WordBindControlToCustomXmlPart", "WordListAttachedBuildingBlocks",
+    "WordInsertAttachedBuildingBlock"
+)), "Word Custom XML/BuildingBlock methods must be registered")
+check("DtdProcessing.Prohibit" in (CODE_DIR / "WordCustomXmlEssentials.cs").read_text(encoding="utf-8") and
+      "MSMCP_ENABLE_CUSTOM_XML" in (CODE_DIR / "WordCustomXmlEssentials.cs").read_text(encoding="utf-8"),
+      "Custom XML writes must reject DTD and require independent opt-in")
+check("MSMCP_ENABLE_BUILDING_BLOCKS" in
+      (CODE_DIR / "WordBuildingBlockEssentials.cs").read_text(encoding="utf-8"),
+      "BuildingBlock insertion must be explicitly enabled")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
