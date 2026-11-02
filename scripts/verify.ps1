@@ -1,4 +1,4 @@
-# Local-only verification. This repository intentionally uses NO GitHub Actions.
+# Windows verification: local interactive Windows or hosted Actions build without Office.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -6,15 +6,11 @@ $project = Join-Path $root 'src/MSMCP/MSMCP.csproj'
 $policyChecks = Join-Path $root 'tests/PolicyChecks/PolicyChecks.csproj'
 $wordScopeChecks = Join-Path $root 'tests/WordScopeChecks/WordScopeChecks.csproj'
 
-if (Test-Path (Join-Path $root '.github/workflows')) {
-    throw 'GitHub Actions workflows are prohibited for MSMCP.'
-}
-
 if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
     throw 'Install the .NET 10 SDK to run local verification.'
 }
 
-Write-Host 'MSMCP | Local restore and build (no GitHub Actions)'
+Write-Host 'MSMCP | Windows restore and build'
 & dotnet restore $project --nologo
 if ($LASTEXITCODE -ne 0) { throw 'dotnet restore failed' }
 & dotnet build $project --configuration Release --no-restore --nologo -warnaserror
