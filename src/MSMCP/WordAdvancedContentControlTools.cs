@@ -202,7 +202,7 @@ public static class WordAdvancedContentControlTools
                             (bool)c.LockContentControl || (bool)c.LockContents ||
                             (bool)((dynamic)mapping).IsMapped)
                             return false;
-                        var all = Options(options);
+                        List<(string Text, string Value)>? all = Options((object)options);
                         if (all is null || all.Count != expectedCount || Hash(all) != expectedHash)
                             return false;
                         if (action == "add")
@@ -248,7 +248,7 @@ public static class WordAdvancedContentControlTools
                         case "up": e.MoveUp(); break;
                         case "down": e.MoveDown(); break;
                     }
-                    var after = Options(options);
+                    List<(string Text, string Value)>? after = Options((object)options);
                     // Check the intended item/relative ordering, not only
                     // the collection Count, which cannot prove a rename/move.
                     bool correct = after is not null && (action switch
