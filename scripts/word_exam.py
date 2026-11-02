@@ -75,6 +75,7 @@ def repository_inventory(root: pathlib.Path) -> dict[str, Any]:
     if not source_dir.is_dir() or not catalog.is_file():
         raise ValueError("Expected MSMCP source directory and capability matrix.")
     methods: dict[str, str] = {}
+    descriptions: dict[str, str] = {}
     source_digests: dict[str, str] = {}
     for file in sorted(source_dir.glob("Word*.cs")):
         text = file.read_text(encoding="utf-8")
@@ -85,10 +86,17 @@ def repository_inventory(root: pathlib.Path) -> dict[str, Any]:
         if sorted(all_methods) != sorted(decorated):
             missing = sorted(set(all_methods) - set(decorated))
             raise ValueError(f"{file.name}: MCP decorations differ: {missing}")
+        description_by_method: dict[str, str] = {}
+        for match in DECORATED.finditer(text):
+            method = match.group(1)
+            attribute = text[match.start():match.start(1)]
+            fragments = re.findall(r'"((?:\\.|[^"\\])*)"', attribute)
+            description_by_method[method] = " ".join(fragments).strip()[:800]
         for method in all_methods:
             if method in methods:
                 raise ValueError(f"Duplicate Word tool: {method}")
             methods[method] = str(file.relative_to(root)).replace("\\", "/")
+            descriptions[method] = description_by_method.get(method, "")
     if not methods:
         raise ValueError("No Word MCP methods found.")
     with catalog.open(encoding="utf-8-sig", newline="") as f:
@@ -119,7 +127,35 @@ def repository_inventory(root: pathlib.Path) -> dict[str, Any]:
         risk = ("high_impact" if any(k in name for k in RISK_WORDS)
                 else "read_only" if is_read else "mutation")
         scenario = SCENARIOS.get(prefix, "additional_tool_coverage")
+        if scenario == "additional_tool_coverage":
+            for token, suite in (
+                ("Table", "tables_and_nested_tables"),
+                ("Chart", "graphics_charts_and_smartart"),
+                ("SmartArt", "graphics_charts_and_smartart"),
+                ("Shape", "graphics_charts_and_smartart"),
+                ("Picture", "graphics_charts_and_smartart"),
+                ("Font", "typography_and_font"),
+                ("Style", "styles_and_themes"),
+                ("List", "lists_and_headings"),
+                ("Heading", "lists_and_headings"),
+                ("Section", "sections_and_page_layout"),
+                ("Header", "headers_footers_and_watermarks"),
+                ("Footer", "headers_footers_and_watermarks"),
+                ("Form", "forms_xml_and_mail_merge"),
+                ("Control", "forms_xml_and_mail_merge"),
+                ("Merge", "forms_xml_and_mail_merge"),
+                ("Comment", "review_and_collaboration"),
+                ("Revision", "review_and_collaboration"),
+                ("Math", "equations_and_east_asian_typography"),
+                ("Equation", "equations_and_east_asian_typography"),
+                ("Proof", "proofing_and_accessibility"),
+            ):
+                if token in name:
+                    scenario = suite
+                    break
         feature_text = "; ".join(r["Feature"] for r in features)
+        method_objective = descriptions.get(name) or (
+            "Perform the documented native Word operation and inspect its effects.")
         cases.append({
             "case_id": "WT-" + name,
             "method": name,
@@ -131,13 +167,15 @@ def repository_inventory(root: pathlib.Path) -> dict[str, Any]:
             "risk": risk,
             "positive_exam": (
                 f"Invoke {name} against a disposable, exactly allowlisted Word "
-                f"fixture with valid documented parameters. Confirm its claimed "
-                f"behavior independently in desktop Word or in the resulting artifact."
+                f"fixture with valid documented parameters. Expected behavior: "
+                f"{method_objective} Independently inspect the exact output in Word "
+                f"and verify the resulting document or UI state."
             ),
             "negative_exam": (
-                f"Invoke {name} with writes/scope denied or a stale target, as "
-                f"applicable; verify explicit refusal, no unauthorized mutation, "
-                f"and no unintended disk write."
+                f"Invoke {name} with denied document scope, invalid input or "
+                f"stale identity. For all mutations additionally reject when "
+                f"write permission is absent or native consent is cancelled. "
+                f"Verify clear error and unchanged authorized files."
             ),
             "evidence_required": list(REQUIRED_EVIDENCE),
             "minimum_score": 90,
