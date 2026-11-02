@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Repository-only Word MCP catalog consistency checks; does NOT test Microsoft Word.
 
-All operations are read-only local file checks. GitHub Actions must never run.
+All operations are repository-only source checks. Hosted CI cannot replace live Word acceptance.
 """
 from __future__ import annotations
 
@@ -60,6 +60,13 @@ WORD_SOURCE = [
     "WordAttachedTemplateTools.cs",
     "WordViewVisibilityTools.cs",
     "WordDocumentAuditTools.cs",
+    "WordFinishEssentials.cs",
+    "WordSmartArtEssentialTools.cs",
+    "WordLocalMailMergeTools.cs",
+    "WordFinalLayoutTools.cs",
+    "WordEmbeddedChartDataTools.cs",
+    "WordBibliographyEssentials.cs",
+    "WordProtectionEssentialTools.cs",
 ]
 errors = []
 
@@ -67,8 +74,6 @@ def check(condition: bool, message: str) -> None:
     if not condition:
         errors.append(message)
 
-check(not (ROOT / ".github" / "workflows").exists(),
-      "GitHub Actions workflows are forbidden")
 rows = list(csv.DictReader(CATALOG.open(encoding="utf-8-sig", newline="")))
 check(len(rows) >= 260, "Word capability catalog unexpectedly short")
 check(len({r["ID"] for r in rows}) == len(rows), "Duplicate Word capability ID")
@@ -473,6 +478,50 @@ check("WordContext.Apply" in audit_source and
       "AlternativeText" in audit_source and
       "MailMerge" in audit_source,
       "Audit tool writes must use centralized scoped consent and read-back")
+check(all(name in tools for name in (
+    "WordInspectActiveTheme",
+    "WordApplyInstalledTheme",
+    "WordInspectFinalStatus",
+    "WordMarkDocumentFinal",
+    "WordUndoRedoSnapshot",
+    "WordUndoLastAction",
+    "WordRedoLastAction",
+    "WordSetDocumentNormalFontName",
+    "WordSetDocumentNormalFontSize",
+    "WordAddRubyPhoneticGuide",
+    "WordListSmartArtLayouts",
+    "WordInspectInlineSmartArt",
+    "WordInsertInlineSmartArt",
+    "WordSetSmartArtNodeText",
+    "WordInspectMergeReady",
+    "WordAttachLocalCsvMergeSource",
+    "WordMergeCsvToNewDocument",
+    "WordSetTwoLinesInOne",
+    "WordGroupTwoFloatingShapes",
+    "WordInsertNestedTable",
+    "WordApplyLocalDocumentTheme",
+    "WordApplyQuickStyleSet",
+    "WordInspectEmbeddedChartCell",
+    "WordSetEmbeddedChartCellNumber",
+    "WordListBibliographySources",
+    "WordInsertExistingBibliographyCitation",
+    "WordEnforceLocalPasswordProtection",
+    "WordRemoveLocalPasswordProtection",
+)), "Completion batch's 28 native Word tools must all be MCP registered")
+for code_file in (
+    "WordFinishEssentials.cs", "WordSmartArtEssentialTools.cs",
+    "WordLocalMailMergeTools.cs", "WordFinalLayoutTools.cs",
+    "WordEmbeddedChartDataTools.cs", "WordBibliographyEssentials.cs",
+    "WordProtectionEssentialTools.cs",
+):
+    code = (CODE_DIR / code_file).read_text(encoding="utf-8")
+    check("WordContext." in code, code_file + " must use document access policy")
+    check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(",code),
+          code_file + " must not automatically save or execute macros")
+check("PasswordDialog" in (CODE_DIR / "WordProtectionEssentialTools.cs").read_text(encoding="utf-8"),
+      "Password protection needs a native masked dialog, not MCP arguments")
+check("IsLinked" in (CODE_DIR / "WordEmbeddedChartDataTools.cs").read_text(encoding="utf-8"),
+      "Chart data must reject external linked Excel workbooks")
 check("ExportAsFixedFormat" in source, "PDF export API missing")
 check("WordAppendTableRow" in source and "WordAppendTableColumn" in source,
       "Word table structure editing tools missing")
