@@ -179,6 +179,39 @@ class WordExamTests(unittest.TestCase):
         self.assertEqual(report["gates"]["windows_build"], "pass")
         self.assertEqual(report["certification"], "NOT_QUALIFIED")
 
+    def test_source_edit_invalidates_original_exam_inventory(self) -> None:
+        self.setup_run()
+        manifest, _ = exam.ensure_run(self.run)
+        src = self.repo / "src" / "MSMCP" / "WordExampleTools.cs"
+        src.write_text(src.read_text(encoding="utf-8") +
+                       "// A change after exam initialization\n", encoding="utf-8")
+        current = exam.repository_inventory(self.repo)
+        self.assertNotEqual(current["inventory_sha256"],
+                            manifest["inventory_sha256"])
+        result = self.cli("report", "--run-dir", str(self.run))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(json.loads(result.stdout)[
+            "inventory_matches_current_source"])
+
+    def test_evidence_changed_after_record_is_flagged(self) -> None:
+        self.setup_run()
+        files = self.evidence()
+        args = ["record", "--run-dir", str(self.run),
+                "--method", "WordReadSample", "--status", "pass",
+                "--score", "95", "--witness", "examiner-1",
+                "--notes", "Verified synthetic fixture in test"]
+        for kind, path in files.items():
+            args.extend([f"--{kind}", str(path)])
+        recorded = self.cli(*args)
+        self.assertEqual(recorded.returncode, 0, recorded.stderr)
+        files["after"].write_text("Evidence tampered\n", encoding="utf-8")
+        result = self.cli("report", "--run-dir", str(self.run))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertIn("WordReadSample/after: changed",
+                      data["evidence_integrity_errors"])
+        self.assertEqual(data["certification"], "NOT_QUALIFIED")
+
     def test_bad_catalog_mapping_is_rejected(self) -> None:
         matrix = self.repo / "docs" / "WORD_CAPABILITY_MATRIX.csv"
         text = matrix.read_text(encoding="utf-8").replace(
