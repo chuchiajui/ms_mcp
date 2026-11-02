@@ -1,0 +1,44 @@
+name: Word Windows verification
+
+on:
+  push:
+    branches:
+      - feat/word-full-capability-foundation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: msmcp-word-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-build:
+    name: Build, safety tests, MCP handshake
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      MSMCP_ENABLE_WRITES: "0"
+      MSMCP_ENABLE_FILE_IO: "0"
+      MSMCP_ENABLE_UNDO_REDO: "0"
+      MSMCP_ENABLE_MAIL_MERGE: "0"
+      MSMCP_ENABLE_CHART_DATA: "0"
+      MSMCP_ENABLE_PROTECTION: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify Word MCP on Windows
+        shell: pwsh
+        run: npm test
