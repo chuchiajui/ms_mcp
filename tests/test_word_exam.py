@@ -247,10 +247,10 @@ class WordExamTests(unittest.TestCase):
 
 
 class RealSourceInventoryTests(unittest.TestCase):
-    def test_actual_repository_declares_295_unique_word_tools(self) -> None:
+    def test_actual_repository_declares_296_unique_word_tools(self) -> None:
         root = SCRIPT.parents[1]
         inv = exam.repository_inventory(root)
-        self.assertEqual(inv["tool_count"], 295)
+        self.assertEqual(inv["tool_count"], 296)
         self.assertEqual(inv["capability_total"], 280)
         # Pending features are never treated as exam passes.
         self.assertGreater(len(inv["capability_not_implemented"]), 0)
