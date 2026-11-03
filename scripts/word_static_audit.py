@@ -68,6 +68,7 @@ WORD_SOURCE = [
     "WordBibliographyEssentials.cs",
     "WordProtectionEssentialTools.cs",
     "WordCompletionNativeTools.cs",
+    "WordMathMlImportTools.cs",
     "WordMoreEditingTools.cs",
     "WordCombineDocumentsTools.cs",
     "WordWatermarkEssentials.cs",
@@ -553,6 +554,17 @@ check("MSMCP_ENABLE_SIGNATURE_IO" in completion_source and
 check("MSMCP_ENABLE_NATIVE_UI" in completion_source and
       "ui_invoked_not_verified" in completion_source,
       "Native Office dialogs must not claim successful document transformation")
+
+mathml_source = (CODE_DIR / "WordMathMlImportTools.cs").read_text(encoding="utf-8")
+check("WordImportMathMlFromClipboard" in tools and
+      "DtdProcessing.Prohibit" in mathml_source and
+      "MSMCP_ENABLE_CLIPBOARD_IO" in mathml_source and
+      "Clipboard.GetDataObject()" in mathml_source and
+      "Clipboard.SetDataObject" in mathml_source and
+      "WordContext.IsWritableTarget" in mathml_source and
+      "WordContext.Approve" in mathml_source and
+      "native_equation_present_unverified" in mathml_source,
+      "MathML importer must guard DTD, clipboard, explicit consent, stale document and read-back")
 check("recoveryPathConfigured" in completion_source and
       "grammarPassed" in completion_source and
       "navigation_outline_only" in completion_source,
