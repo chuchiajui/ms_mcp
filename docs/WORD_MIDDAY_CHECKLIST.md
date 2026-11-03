@@ -1,6 +1,6 @@
 # MSMCP — Windows/Word midday hands-on checklist
 
-**Release state:** development PR #4, not merged; 313 Word MCP methods and 280 curated Word capabilities, of which 280 have source-only mappings and six have reduced scope and need independent provider/Word testing. No desktop Word test has been recorded as PASS merely by generating this checklist. **GitHub Actions is forbidden.**
+**Release state:** development PR #4, not merged; 313 Word MCP methods and 280 curated Word capabilities, of which 280 have source-only mappings and six have reduced scope and need independent provider/Word testing. No desktop Word test has been recorded as PASS merely by generating this checklist. **One manual Windows build on main was expressly authorized; no recurring or additional GitHub Actions are permitted.**
 
 ## 1. Update the local checkout safely
 
