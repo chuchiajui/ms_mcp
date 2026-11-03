@@ -193,7 +193,7 @@
 "W-12-011","目錄與參照","insert endnote","Fields","code_present_unverified","WordInsertEndnote","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-012","目錄與參照","insert caption","Fields","code_present_unverified","WordInsertTableCaption","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-013","目錄與參照","cross reference","Fields","code_present_unverified","WordInsertCrossReferenceToTarget","https://learn.microsoft.com/en-us/office/vba/api/word.field"
-"W-12-014","目錄與參照","bibliography source","Fields","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.field"
+"W-12-014","目錄與參照","bibliography source","Bibliography.Sources","code_present_unverified","WordAddBibliographyBookSource","https://learn.microsoft.com/en-us/office/vba/word/concepts/working-with-word/working-with-bibliographies"
 "W-12-015","目錄與參照","citations","Fields","code_present_unverified","WordInsertExistingBibliographyCitation","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-016","目錄與參照","table of figures","Fields","code_present_unverified","WordInsertTableOfFigures","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-017","目錄與參照","index mark","Fields","code_present_unverified","WordMarkIndexEntry","https://learn.microsoft.com/en-us/office/vba/api/word.field"
