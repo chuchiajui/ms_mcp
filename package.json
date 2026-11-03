@@ -7,7 +7,7 @@
     "test": "node scripts/npm-test.mjs",
     "test:source": "node scripts/npm-test.mjs --source-only",
     "test:office": "node scripts/npm-test.mjs --office-checklist",
-    "exam:inventory": "python scripts/word_exam.py inventory --require-count 295",
+    "exam:inventory": "python scripts/word_exam.py inventory --require-count 296",
     "exam:test": "python tests/test_word_exam.py",
     "exam:fixtures": "python scripts/word_exam_fixtures.py --out-dir .word-exam/fixtures"
   },
