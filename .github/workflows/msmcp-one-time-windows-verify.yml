@@ -15,6 +15,8 @@ concurrency:
 jobs:
   verify:
     name: .NET 10 build, policy, source and MCP protocol checks
+    # Only the first dispatch and first attempt may execute a build.
+    if: ${{ github.run_number == 1 && github.run_attempt == 1 }}
     runs-on: windows-latest
     timeout-minutes: 35
     env:
