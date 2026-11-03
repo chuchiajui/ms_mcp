@@ -13,6 +13,7 @@ import os
 import pathlib
 import platform
 import queue
+import re
 import subprocess
 import sys
 import threading
@@ -124,9 +125,10 @@ def main() -> int:
         proc.stdin.flush()
 
         listing = request("tools/list", {})
-        tools = {tool["name"].lower(): tool["name"] for tool in listing.get("tools", [])}
+        tools = {re.sub(r"[^a-z0-9]", "", entry["name"].lower()): entry["name"]
+                 for entry in listing.get("tools", [])}
         def tool(name: str) -> str:
-            found = tools.get(name.lower())
+            found = tools.get(re.sub(r"[^a-z0-9]", "", name.lower()))
             if found is None:
                 raise RuntimeError(f"Required tool not registered: {name}")
             return found
