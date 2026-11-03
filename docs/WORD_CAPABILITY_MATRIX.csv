@@ -259,7 +259,7 @@
 "W-16-009","檢視與保護","restrict editing","View","code_present_unverified","WordEnforceLocalPasswordProtection","https://learn.microsoft.com/en-us/office/vba/api/word.view"
 "W-16-010","檢視與保護","enforce password protection","View","code_present_unverified","WordEnforceLocalPasswordProtection","https://learn.microsoft.com/en-us/office/vba/api/word.view"
 "W-16-011","檢視與保護","mark final","View","code_present_unverified","WordMarkDocumentFinal","https://learn.microsoft.com/en-us/office/vba/api/word.view"
-"W-16-012","檢視與保護","digital signature","View","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.view"
+"W-16-012","檢視與保護","digital signature","Document.Signatures","code_present_unverified","WordSignWithCertificatePicker","https://learn.microsoft.com/en-us/office/vba/api/word.document.signatures"
 "W-16-013","檢視與保護","inspect permissions","View","code_present_unverified","WordInspectPermissionStatus","https://learn.microsoft.com/en-us/office/vba/api/word.view"
 "W-16-014","檢視與保護","inspect document privacy metadata","View","code_present_unverified","WordInspectPrivacyMetadata","https://learn.microsoft.com/en-us/office/vba/api/word.view"
 "W-16-015","檢視與保護","screen reader landmarks","View","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.view"
