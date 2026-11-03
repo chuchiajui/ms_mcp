@@ -27,6 +27,30 @@ Open disposable copies from .word-exam/fixtures, especially research_report.docx
 
 In the MCP server's own local environment, set MSMCP_ALLOWED_FILES to explicit full paths for only the chosen disposable documents, following the README. Use a separate local session for experiments; enable MSMCP_ENABLE_WRITES=1 **only** when intentionally testing mutations. Keep MSMCP_ENABLE_FILE_IO off until explicitly testing a Save/Save As operation. Decline one native approval prompt and confirm the file remains unchanged. There must be **no** implicit save.
 
+## 3A. One-command live Word read-only smoke test
+
+This does not certify any of the 313 exam cases or their evidence gates. It confirms
+that an actual running Word process permits a narrowly allowlisted DOCX and
+responds to three read-only MCP commands.
+
+1. Open **only** `.word-exam/fixtures/research_report.docx` in desktop Word.
+   If Word prompts for file repair or protected-view editing, record the result
+   rather than blindly allowing content.
+2. Keep the document saved. In CMD from the repository root execute:
+
+       python scripts/word-live-read-smoke.py --fixture research_report.docx
+
+3. Expected result: `PASS: real desktop Word connection and exact allowlist.`
+   and `PASS: WordOverview, WordReadTextSpan and WordListParagraphs.`
+4. If you see `not_running`, `stale_document` or `scope_required`,
+   check Word is running in this Windows desktop session, open the
+   **exact generated file** rather than a copy, and verify only this fixture
+   is allowlisted. Do not enable write flags to fix a read failure.
+
+This script sets `MSMCP_ALLOWED_FILES` for the ONE fixture and removes all
+other inherited `MSMCP_*` opt-ins and credentials from its server child
+process. It does not edit or save any document.
+
 ## 4. Priority interactive checks
 
 1. **Read and policy boundary:** list/read only allowlisted already-open documents; reject a non-allowlisted document and a stale document name.
