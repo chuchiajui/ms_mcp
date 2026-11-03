@@ -2,8 +2,8 @@
 
 Source-of-truth catalog: [WORD_CAPABILITY_MATRIX.csv](WORD_CAPABILITY_MATRIX.csv) (280 fine-grained capability records, in 16 product domains).
 
-- **274** rows have an MSMCP implementation **in source only**, not Windows/Word verified.
-- **6** rows are not yet implemented.
+- **280** rows have an MSMCP implementation **in source only**, not Windows/Word verified.
+- **0** rows remain unmapped in this **curated, explicitly scoped** 280-row catalog; six mapped backends have deliberately limited semantics and do not provide native Word parity.
 - The first 3 document-discovery / preview tools are shared Office functions and are not separately counted as Word-only features.
 - This is a **curated implementation backlog**, not a verbatim transcription of every Excel row in Microsoft's command-ID workbook.
 - Word Fluent UI command IDs identify controls, **not guarantees of equivalent public COM automation**.
@@ -44,7 +44,7 @@ Official primary data:
 | release_verified | Regression, privacy, content preservation and failure-mode acceptance reviewed |
 | unsupported | API/provider limitation confirmed and documented |
 
-Details of the six remaining full-semantic gaps and partial native UI bridges are in [WORD_BACKEND_LIMITS.md](WORD_BACKEND_LIMITS.md).
+Details of the six deliberately scoped, non-parity backends and partial native UI bridges are in [WORD_BACKEND_LIMITS.md](WORD_BACKEND_LIMITS.md).
 
 **Never treat code_present_unverified as production ready.**
 **GitHub Actions are forbidden**; do not add workflows or hosted CI. Build and test locally.
