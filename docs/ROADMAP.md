@@ -26,9 +26,9 @@ release and not a feature-complete cross-Office orchestration engine.
 ## Word coverage expansion (in separate development PR)
 
 - 280 atomic Word capability records across 16 categories.
-- 274/280 curated Word capabilities have source-only mappings; **none verified on real Word yet**.
-- 6 curated capabilities remain not implemented; do not claim full Word parity.
-- 306 Word-specific MCP tool definitions exist, beyond 7 baseline Office tools; compile and live acceptance still pending.
+- 280/280 curated Word capabilities have source-only mappings; **none verified on real Word yet**.
+- 0 curated capabilities remain not implemented; do not claim full Word parity.
+- 313 Word-specific MCP tool definitions exist, beyond 7 baseline Office tools; compile and live acceptance still pending.
 - Run scripts/word-midday-preflight.ps1 locally and follow docs/WORD_MIDDAY_CHECKLIST.md.
 - Dedicated local Word acceptance protocol and source-level catalog audit.
 - Existing non-Word Office functionality remains unchanged.
