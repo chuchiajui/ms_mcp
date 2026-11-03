@@ -78,7 +78,7 @@ public static class WordContentValidationTools
                     if (!validFormat) issues.Add("format_rule_failed");
                 }
 
-                if (!empty && type is 3 or 4)
+                if (!empty && (type is 3 or 4))
                 {
                     entries = cc.DropdownListEntries;
                     dynamic options = entries;
