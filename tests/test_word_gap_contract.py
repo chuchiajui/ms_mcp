@@ -6,6 +6,7 @@ is performed. Source presence is NOT proof of runtime correctness.
 """
 from __future__ import annotations
 
+import ast
 import csv
 import pathlib
 import re
@@ -122,6 +123,17 @@ check("MSMCP_ALLOWED_RECOVERY_FILES" in recovery and
       "ReadOnly: true" in recovery and
       "MSMCP_ENABLE_RECOVERY_IO" in recovery,
       "Recovery must be exact-allowlisted, consented and non-overwriting")
+
+# Keep the new live-read test syntactically valid and demonstrably default-deny.
+live_smoke = (ROOT / "scripts" / "word-live-read-smoke.py").read_text(encoding="utf-8")
+ast.parse(live_smoke, filename="scripts/word-live-read-smoke.py")
+check("MSMCP_ALLOWED_FILES" in live_smoke and
+      "not k.startswith(\"MSMCP_\")" in live_smoke and
+      "WordOverview" in live_smoke and
+      "WordReadTextSpan" in live_smoke and
+      "WordListParagraphs" in live_smoke and
+      "mutations\": 0" in live_smoke,
+      "Live Word smoke must use a one-file allowlist, strip inherited opt-ins, read only and claim no mutations")
 
 workflow_dir = ROOT / ".github" / "workflows"
 check(not workflow_dir.exists() or not any(p.is_file()
