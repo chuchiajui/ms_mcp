@@ -1,6 +1,6 @@
 # MSMCP — Windows/Word midday hands-on checklist
 
-**Release state:** development PR #4, not merged; 296 Word MCP methods and 280 curated Word capabilities, of which 271 have source-only mappings and 9 remain not implemented. No desktop Word test has been recorded as PASS merely by generating this checklist. **GitHub Actions is forbidden.**
+**Release state:** development PR #4, not merged; 305 Word MCP methods and 280 curated Word capabilities, of which 273 have source-only mappings and 7 remain not implemented. No desktop Word test has been recorded as PASS merely by generating this checklist. **GitHub Actions is forbidden.**
 
 ## 1. Update the local checkout safely
 
@@ -17,7 +17,7 @@ From the repository root in Windows PowerShell with .NET 10 SDK, Node.js 22+ and
 
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\word-midday-preflight.ps1
 
-This performs npm test (Release build with warnings-as-errors, policy and scope tests, source audits, fixture tests and MCP protocol smoke test), generates a 296-tool inventory and synthetic fixtures, and initializes an evidence ledger in .word-exam/runs/qualification-001. The script leaves all dangerous MSMCP write / file I/O flags **disabled**. It does not open Word or claim to pass the exam.
+This performs npm test (Release build with warnings-as-errors, policy and scope tests, source audits, fixture tests and MCP protocol smoke test), generates a 305-tool inventory and synthetic fixtures, and initializes an evidence ledger in .word-exam/runs/qualification-001. The script leaves all dangerous MSMCP write / file I/O flags **disabled**. It does not open Word or claim to pass the exam.
 
 If a command fails, stop there and preserve the complete terminal error output. Do not continue to Word COM testing with a failing build.
 
@@ -42,6 +42,6 @@ For every tool, collect four evidence artifacts: positive, negative, before and 
 
     python scripts/word_exam.py report --run-dir .word-exam/runs/qualification-001
 
-The report is **not** a PASS until actual evidence is recorded for all 296 methods and all seven release gates, and the 9 remaining feature gaps have been resolved or explicitly excluded under a versioned scope contract. A successful build or static audit alone must never be called a stable v1.0 release.
+The report is **not** a PASS until actual evidence is recorded for all 305 methods and all seven release gates, and the 7 remaining feature gaps have been resolved or explicitly excluded under a versioned scope contract. A successful build or static audit alone must never be called a stable v1.0 release.
 
 **Do not commit .word-exam, real documents, certificates, passwords, private paths or exam evidence.** Keep the branch Draft until the relevant checks pass.
