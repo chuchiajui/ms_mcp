@@ -5,11 +5,23 @@
 - [x] Default-deny access to document content.
 - [x] Edit features require MSMCP_ENABLE_WRITES=1 AND a local Windows Yes/No prompt.
 - [x] No automatic Save, SaveAs, VBA, arbitrary command execution or cloud endpoint.
-- [ ] Validate WordSaveDocument and WordOpenDocument / WordCreateDocument / WordCloseSavedDocument / WordCopySavedDocument / WordSaveAsNewDocx in real Word, including failure, cancellation and file-race behavior.\n- [ ] Test WordInspectTableSnapshot / delete row, column, table / split cell with synthetic tables and verify data preservation boundaries.\n- [ ] Test WordInsertTableAtPosition, WordSetPaperSizePreset, WordInsertTextBox, WordSetTextBoxText and WordSetFloatingShapeWrap in real Word; inspect layout, page reflow, and Undo.\n- [ ] Verify all revision accept/reject paths and no truncated review snapshots; test large/multi-story revisions and partial failures.\n- [ ] Test basic formatting, Word proofing result reads, document variables, table captions and Word drawing crop/move/fill.\n- [ ] Test native print preview, physical print opt-in and actual printer selection with one disposable page (only if intentionally authorized).\n- [ ] Test XPS no-overwrite export, same-document formatted-copy and two directions of table/text conversion.\n- [ ] Test style deletion, existing-column spacing, page border sides, two-document native comparison and legacy checkbox/text form fields with real Word.\n- [ ] Test Word compatibility info, assigned proofing-language IDs, IRM uncertainty, built-in privacy metadata, local thesaurus and legacy form default/result editing.\n- [ ] Verify the native approval wording is truthful for both ordinary edits and explicit Save/Save As operations.\n- [ ] Test WordSetListLevelIndents on shared template lists; WordSetNavigationPane in active window; WordReplaceEquationExpression with real OMath and failure handling.\n- [ ] Test all 25 methods in docs/WORD_25_TOOL_BATCH.md against real Word: native list-template changes (including shared-level effects) and dropdown/date controls (including XML-linked refusal and stale option hashes).\n- [ ] Test all 22 native charts/comment threads/attached templates/window view operations in docs/WORD_22_TOOL_BATCH.md on Windows Word; verify embedded chart editor behavior, redesigned comments, DOTX allowlist, and cancellation.
+- [ ] Validate WordSaveDocument and WordOpenDocument / WordCreateDocument / WordCloseSavedDocument / WordCopySavedDocument / WordSaveAsNewDocx in real Word, including failure, cancellation and file-race behavior.
+- [ ] Test WordInspectTableSnapshot / delete row, column, table / split cell with synthetic tables and verify data preservation boundaries.
+- [ ] Test WordInsertTableAtPosition, WordSetPaperSizePreset, WordInsertTextBox, WordSetTextBoxText and WordSetFloatingShapeWrap in real Word; inspect layout, page reflow, and Undo.
+- [ ] Verify all revision accept/reject paths and no truncated review snapshots; test large/multi-story revisions and partial failures.
+- [ ] Test basic formatting, Word proofing result reads, document variables, table captions and Word drawing crop/move/fill.
+- [ ] Test native print preview, physical print opt-in and actual printer selection with one disposable page (only if intentionally authorized).
+- [ ] Test XPS no-overwrite export, same-document formatted-copy and two directions of table/text conversion.
+- [ ] Test style deletion, existing-column spacing, page border sides, two-document native comparison and legacy checkbox/text form fields with real Word.
+- [ ] Test Word compatibility info, assigned proofing-language IDs, IRM uncertainty, built-in privacy metadata, local thesaurus and legacy form default/result editing.
+- [ ] Verify the native approval wording is truthful for both ordinary edits and explicit Save/Save As operations.
+- [ ] Test WordSetListLevelIndents on shared template lists; WordSetNavigationPane in active window; WordReplaceEquationExpression with real OMath and failure handling.
+- [ ] Test all 25 methods in docs/WORD_25_TOOL_BATCH.md against real Word: native list-template changes (including shared-level effects) and dropdown/date controls (including XML-linked refusal and stale option hashes).
+- [ ] Test all 22 native charts/comment threads/attached templates/window view operations in docs/WORD_22_TOOL_BATCH.md on Windows Word; verify embedded chart editor behavior, redesigned comments, DOTX allowlist, and cancellation.
 - [x] No sample personal documents, environment files, secrets or credentials added.
 - [x] MIT LICENSE added.
 - [x] Security disclosure guidance and installation instructions documented.
-- [x] GitHub Actions workflows forbidden, none added.
+- [x] GitHub Actions workflows forbidden; the previously added PR workflow was deleted.
 - [ ] Confirm entire Git **history** contains no secrets/personal files before public visibility.
 - [x] Remove the prohibited GitHub Actions workflow from the Word development branch.
 
