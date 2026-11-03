@@ -543,3 +543,16 @@ Keep statuses as code_present_unverified until tests pass.
 - [ ] For `WordOpenPictureCompressionDialog` and `WordOpenAccessibilityChecker`, verify correct UI invocation and native human choices; document whether UI is modal and causes COM timeouts. A dialog opening is **not** a programmatically verified compression or full accessibility result.
 - [ ] For `WordInspectScreenReaderNavigation`, test heading level jumps, bookmarks, non-body story omissions and NVDA/Narrator behavior; do not claim HTML/ARIA landmark parity.
 - [ ] Record the six still unimplemented full-semantic capabilities from `docs/WORD_BACKEND_LIMITS.md` in the release decision. Do not change their status to `code_present_unverified` merely because a partial tool exists.
+
+## 313-tool scoped backend acceptance (source present, real tests pending)
+
+These tools are source-implemented and have not been qualified by running this document.
+
+- [ ] **Azure Translator:** with `MSMCP_ENABLE_TRANSLATION_NETWORK=0`, verify no request is possible. With a disposable selected phrase, explicit allowlist, test Azure credential, `MSMCP_ENABLE_TRANSLATION_NETWORK=1` and native Yes/No, decline once and verify no data was sent. Approve once and confirm correct language pair, exact phrase, response, no Word mutation, no secret exposure and usage quota handling.
+- [ ] **Local LanguageTool:** verify `127.0.0.1:8081` is bound to the local host and has no proxy or public fallback; reject unapproved documents and stale range text, then test a grammatically incorrect synthetic sentence and verify offsets, alternatives, category and no Word changes.
+- [ ] **JPEG compression:** with source and destination each individually allowlisted, test explicit deny, nonexistent/new path, existing destination rejection, read-only/saved state, signed DOCX rejection, ZIP-bomb caps, untouched original checksum, new valid DOCX and lower JPEG payload bytes. Visually compare all images, layout, metadata and page count in real Word. For a PNG-only DOCX expect zero JPEG modifications.
+- [ ] **OOXML accessibility:** build a synthetic file with missing `wp:docPr/@descr`, empty hyperlinks, skipped Heading1→Heading3, tables missing first-row `w:tblHeader` and empty title; verify counts and bounded item output. A document with unsaved edits must be rejected. Compare with Word's actual Accessibility Checker; never call the subset report a complete pass.
+- [ ] **Landmark outline:** inspect saved DOCX containing headers, footers, nested headings and tables. Confirm story-level ordering, 100-result cap, correct scope and no claim of NVDA/Narrator compatibility. Test with Windows Narrator/NVDA separately.
+- [ ] **Recovery:** place a synthetic disposable ASD/WBK candidate on the exact recovery allowlist and a fresh target on BOTH file/new-file lists. Decline once. Preserve it, compare SHA-256, enforce no-overwrite and verify the candidate remains intact. Open approved candidate **read-only** in Word and assess actual recovered content. Failure to open does not mean an intact recovery; report it as such.
+
+All provider credentials must remain in local secret stores or environment variables. Do not commit fixtures containing user documents, cloud key values, real signed content or local test evidence. No GitHub Actions are needed for Office desktop acceptance.
