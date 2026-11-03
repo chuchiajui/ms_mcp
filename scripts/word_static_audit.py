@@ -181,6 +181,12 @@ check(not re.search(r"\bClipboard\s*\.", text_source),
 non_file_source = "\n".join((CODE_DIR / f).read_text(encoding="utf-8")
                             for f in WORD_SOURCE
                             if f not in {"WordCoreTools.cs", "WordFileLifecycleTools.cs"})
+# JPEG encoder writes a new in-memory image stream; it is not Office COM Save.
+# Allow exactly this narrowly audited System.Drawing.Image.Save invocation.
+jpeg_encoder_call = "image.Save(output, codec, parameters);"
+check(non_file_source.count(jpeg_encoder_call) == 1,
+      "JPEG encoder call differs; review file writes and prohibit Office Save")
+non_file_source = non_file_source.replace(jpeg_encoder_call, "", 1)
 core_source = (CODE_DIR / "WordCoreTools.cs").read_text(encoding="utf-8")
 lifecycle_source = (CODE_DIR / "WordFileLifecycleTools.cs").read_text(encoding="utf-8")
 check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(", non_file_source),
