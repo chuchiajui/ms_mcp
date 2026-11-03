@@ -24,7 +24,7 @@ with MATRIX.open(encoding="utf-8-sig", newline="") as fp:
 check(len(records) == 280, "Curated capability count must remain explicitly reviewed")
 status = {state: sum(row["MSMCP status"] == state for row in records)
           for state in ("code_present_unverified", "not_implemented")}
-check(status == {"code_present_unverified": 274, "not_implemented": 6},
+check(status == {"code_present_unverified": 280, "not_implemented": 0},
       f"Unexpected unreviewed capability statuses: {status}")
 check(not any(r["MSMCP status"] in ("locally_verified", "release_verified") for r in records),
       "Source files cannot certify real Word desktop acceptance")
@@ -43,7 +43,7 @@ for path in sorted(SOURCE.glob("Word*.cs")):
         check(name not in methods, f"Duplicate Word MCP method: {name}")
         methods[name] = path.name
 
-check(len(methods) == 306, f"Expected 306 source-only methods, got {len(methods)}")
+check(len(methods) == 313, f"Expected 313 source-only methods, got {len(methods)}")
 for r in records:
     if r["MSMCP status"] == "code_present_unverified":
         check(r["MCP tool"] in methods, f"Dangling catalog method for {r['ID']}")
@@ -76,17 +76,57 @@ check("TimeSpan.FromMilliseconds(100)" in validator and
       "bounded_rule_validation_only" in validator,
       "Content-control checks must be bounded, static-rule, scoped and honest")
 
-expected_gaps = {
-    "W-01-018", "W-10-019", "W-15-004",
-    "W-15-007", "W-15-010", "W-16-015",
+scoped = {
+    "W-01-018": "WordOpenApprovedRecoveryCandidate",
+    "W-10-019": "WordOptimizeEmbeddedJpegsToNewDocx",
+    "W-15-004": "WordLocalGrammarSuggestions",
+    "W-15-007": "WordAuditSavedDocxAccessibility",
+    "W-15-010": "WordAzureTranslateRange",
+    "W-16-015": "WordListSavedDocxLandmarks",
 }
-check({r["ID"] for r in records if r["MSMCP status"] == "not_implemented"} ==
-      expected_gaps, "Partial Word UI tools must never be mistaken for complete implementations")
+by_id = {r["ID"]: r for r in records}
+for feature_id, tool in scoped.items():
+    row = by_id[feature_id]
+    check(row["MCP tool"] == tool, "Wrong mapped backend for " + feature_id)
+    check("scoped" in row["Feature"] or "not Microsoft Editor" in row["Feature"] or
+          "configured" in row["Feature"],
+          "Scope limitation absent for " + feature_id)
+    check(row["MSMCP status"] == "code_present_unverified",
+          "Scoped source must never be labeled verified: " + feature_id)
+
+language = (SOURCE / "WordLanguageServiceTools.cs").read_text(encoding="utf-8")
+image = (SOURCE / "WordImageOptimizationTools.cs").read_text(encoding="utf-8")
+accessibility = (SOURCE / "WordOoXmlAccessibilityTools.cs").read_text(encoding="utf-8")
+recovery = (SOURCE / "WordRecoveryCandidateTools.cs").read_text(encoding="utf-8")
+check("MSMCP_ENABLE_TRANSLATION_NETWORK" in language and
+      "MSMCP_AZURE_TRANSLATOR_KEY" in language and
+      "WordContext.Approve" in language and
+      "preview_only" in language,
+      "Azure translation must require opt-in, credential and explicit local approval")
+check("127.0.0.1:8081/v2/check" in language and
+      "UseProxy = false" in language and
+      "AllowAutoRedirect = false" in language,
+      "Local grammar must never fall back to third-party public endpoints")
+check("MSMCP_ENABLE_IMAGE_REENCODE" in image and
+      "FileMode.CreateNew" in image and
+      "SHA256.HashData" in image and
+      "_xmlsignatures/" in image and
+      "originalModified = false" in image,
+      "JPEG optimization must be non-overwriting, signed-docx refusing and hashed")
+check("DtdProcessing.Prohibit" in accessibility and
+      "partial_ooxml_accessibility_audit" in accessibility and
+      "saved_docx_only" in accessibility,
+      "Accessibility checker must be XML safe, saved-only and scoped")
+check("MSMCP_ALLOWED_RECOVERY_FILES" in recovery and
+      "FileMode.CreateNew" in recovery and
+      "ReadOnly: true" in recovery and
+      "MSMCP_ENABLE_RECOVERY_IO" in recovery,
+      "Recovery must be exact-allowlisted, consented and non-overwriting")
 
 workflow_dir = ROOT / ".github" / "workflows"
 check(not workflow_dir.exists() or not any(p.is_file()
       for p in workflow_dir.rglob("*")),
       "Only the separately authorized one-shot workflow on main may use GitHub Actions")
 
-print("PASS: 306 Word MCP source definitions, 274/280 mapped, six honest gaps.")
-print("NOT VERIFIED: Windows .NET compile, actual Word COM, clipboard import or certificate signing.")
+print("PASS: 313 Word MCP source definitions, 280/280 narrowly scoped source mappings.")
+print("NOT VERIFIED: Windows compile, real Word COM, provider credentials or full Microsoft Editor / Accessibility Checker parity.")
