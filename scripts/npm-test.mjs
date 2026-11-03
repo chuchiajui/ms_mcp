@@ -1,5 +1,5 @@
-// Node verification entrypoint; .NET server is built on Windows locally or CI.
-// Commands preserve exit codes; hosted CI may call this same script.
+// Node verification entrypoint: local Windows only for .NET / Word checks.
+// Commands preserve exit codes. GitHub Actions/hosted CI is forbidden.
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
