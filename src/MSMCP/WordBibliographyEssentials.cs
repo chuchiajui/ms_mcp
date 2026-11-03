@@ -143,7 +143,7 @@ public static class WordBibliographyEssentials
         {
             static bool Safe(string? value, int max) =>
                 !string.IsNullOrWhiteSpace(value) && value.Length <= max &&
-                value.IndexOfAny(new[] { '\\r', '\\n', '\\a', '\\0' }) < 0;
+                value.IndexOfAny(new[] { '\r', '\n', '\a', '\0' }) < 0;
             if (expectedSourceCount is < 0 or > 2000 ||
                 !Safe(tag, 40) ||
                 !tag.All(ch => char.IsAsciiLetterOrDigit(ch) || ch is '-' or '_') ||
