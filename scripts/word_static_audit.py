@@ -6,6 +6,7 @@ All operations are repository-only source checks. Hosted CI cannot replace live 
 from __future__ import annotations
 
 import csv
+from collections import Counter
 import pathlib
 import re
 import sys
@@ -97,7 +98,11 @@ source = "\n".join((CODE_DIR / f).read_text(encoding="utf-8")
 tool_methods = re.findall(r"public static string\s+(Word\w+)\s*\(", source)
 tools = set(tool_methods)
 check(len(tools) >= 40, "Word MCP tool count unexpectedly low")
-check(len(tool_methods) == len(tools), "Duplicate Word MCP tool method name")
+duplicate_names = sorted(name for name, count in Counter(tool_methods).items() if count > 1)
+check(not duplicate_names,
+      "Duplicate Word MCP tool method name(s): " + ", ".join(duplicate_names))
+check({"WordSetFloatingShapeAltText", "WordSetFloatingShapeAltTextByAnchorStart"} <= tools,
+      "Both scoped floating-shape alt-text methods must keep distinct MCP names")
 decorated_methods = re.findall(
     r"\[McpServerTool[^\]]*\][\s\S]{0,350}?public static string\s+(Word\w+)\s*\(",
     source)
