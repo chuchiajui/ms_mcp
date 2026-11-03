@@ -511,6 +511,7 @@ check(all(name in tools for name in (
     "WordSetEmbeddedChartCellNumber",
     "WordListBibliographySources",
     "WordInsertExistingBibliographyCitation",
+    "WordAddBibliographyBookSource",
     "WordEnforceLocalPasswordProtection",
     "WordRemoveLocalPasswordProtection",
 )), "Completion batch's 28 native Word tools must all be MCP registered")
@@ -524,6 +525,13 @@ for code_file in (
     check("WordContext." in code, code_file + " must use document access policy")
     check(not re.search(r"\.\s*(?:Save|SaveAs|SaveAs2|Run)\s*\(",code),
           code_file + " must not automatically save or execute macros")
+bibliography_source = (CODE_DIR / "WordBibliographyEssentials.cs").read_text(encoding="utf-8")
+check("d.Bibliography" in bibliography_source and
+      "app=d.Application" not in bibliography_source and
+      "WordContext.Approve" in bibliography_source and
+      "WordContext.IsWritableTarget" in bibliography_source and
+      "new XElement(" in bibliography_source,
+      "Bibliography sources must be document-scoped, consented and XML-escaped")
 check("PasswordDialog" in (CODE_DIR / "WordProtectionEssentialTools.cs").read_text(encoding="utf-8"),
       "Password protection needs a native masked dialog, not MCP arguments")
 check("IsLinked" in (CODE_DIR / "WordEmbeddedChartDataTools.cs").read_text(encoding="utf-8"),
