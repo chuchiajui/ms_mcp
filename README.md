@@ -432,7 +432,7 @@ one independent question per actual source-registered Word tool, produces
 synthetic 50-section DOCX and other fixtures, and keeps a fail-closed
 evidence ledger and seven separate release gates.
 
-Read [the exam specification](docs/WORD_FULL_EXAM.md). For the next interactive Windows Word session, use the [midday checklist](docs/WORD_MIDDAY_CHECKLIST.md) and run:
+Read [the backend capability limits](docs/WORD_BACKEND_LIMITS.md) and [the exam specification](docs/WORD_FULL_EXAM.md). For the next interactive Windows Word session, use the [midday checklist](docs/WORD_MIDDAY_CHECKLIST.md) and run:
     
 ~~~powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\word-midday-preflight.ps1
