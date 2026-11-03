@@ -33,6 +33,17 @@ def main():
     environment.pop("MSMCP_ENABLE_PROTECTION", None)
     environment.pop("MSMCP_ENABLE_PRINTING", None)
     environment.pop("MSMCP_EXPORT_DIRECTORY", None)
+    environment.pop("MSMCP_ENABLE_TRANSLATION_NETWORK", None)
+    environment.pop("MSMCP_AZURE_TRANSLATOR_KEY", None)
+    environment.pop("MSMCP_AZURE_TRANSLATOR_REGION", None)
+    environment.pop("MSMCP_ENABLE_LOCAL_GRAMMAR", None)
+    environment.pop("MSMCP_ENABLE_IMAGE_REENCODE", None)
+    environment.pop("MSMCP_ENABLE_RECOVERY_IO", None)
+    environment.pop("MSMCP_ALLOWED_RECOVERY_FILES", None)
+    environment.pop("MSMCP_ENABLE_CLIPBOARD_IO", None)
+    environment.pop("MSMCP_ENABLE_SIGNATURE_IO", None)
+    environment.pop("MSMCP_ENABLE_NATIVE_UI", None)
+    environment.pop("MSMCP_ENABLE_RECOVERY_PATH_DISCLOSURE", None)
     proc = subprocess.Popen(COMMAND, cwd=ROOT, env=environment, stdin=subprocess.PIPE,
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                             text=True, encoding="utf-8", bufsize=1)
@@ -278,7 +289,38 @@ def main():
         }
         missing = required - normalized
         assert not missing, f"Missing tools: {sorted(missing)}"
-        assert len(tools) == 302, f"Unexpected tools exposed: {len(tools)}"
+        # Compare the MCP server's actual registration with every Word method in
+        # the current source tree, not a stale historical hard-coded tool count.
+        source_dir = ROOT / "src" / "MSMCP"
+        source_methods = [
+            name
+            for path in sorted(source_dir.glob("Word*.cs"))
+            for name in re.findall(
+                r"public static string\s+(Word\w+)\s*\(",
+                path.read_text(encoding="utf-8"))
+        ]
+        assert len(source_methods) == 313, (
+            f"Expected 313 Word source methods, found {len(source_methods)}")
+        word_names = {re.sub("[^a-z0-9]", "", name.lower())
+                      for name in source_methods}
+        assert len(word_names) == len(source_methods), (
+            "Word source method names collide after MCP normalization")
+        baseline_names = {
+            "officelistapplications", "officelistdocuments", "officereaddocument",
+            "officesetexcelcell", "officereplacewordparagraph",
+            "officereplacepowerpointshapetext", "officeundolastedit",
+        }
+        expected_names = word_names | baseline_names
+        assert len(expected_names) == 320, (
+            f"Expected 320 unique tools, calculated {len(expected_names)}")
+        assert len(tools) == len(normalized), (
+            "MCP returned duplicate tool names after normalization")
+        missing_names = expected_names - normalized
+        unexpected_names = normalized - expected_names
+        assert not missing_names and not unexpected_names, (
+            f"MCP registration mismatch: missing={sorted(missing_names)}, "
+            f"unexpected={sorted(unexpected_names)}")
+        assert len(tools) == 320, f"Unexpected tools exposed: {len(tools)}"
         if platform.system() == "Windows":
             # Must deny document discovery when the user has allowed no files.
             list_name = next(x["name"] for x in tools
