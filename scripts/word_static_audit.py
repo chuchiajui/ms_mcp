@@ -732,6 +732,16 @@ check(not re.search(r"ScanMatches\(d\s*,", text_ops),
       "ScanMatches must statically bind its out/discard arguments")
 
 
+# The MCP smoke test must not silently revert to the obsolete 302-tool count.
+smoke = (ROOT / "scripts" / "smoke.py").read_text(encoding="utf-8")
+check('len(source_methods) == 313' in smoke and
+      'len(expected_names) == 320' in smoke and
+      'expected_names - normalized' in smoke and
+      'normalized - expected_names' in smoke and
+      'MSMCP_ENABLE_TRANSLATION_NETWORK' in smoke and
+      'MSMCP_AZURE_TRANSLATOR_KEY' in smoke,
+      "MCP smoke test must compare full source names with all 320 tools and clear network secrets")
+
 if errors:
     for error in errors:
         print("FAIL:", error, file=sys.stderr)
