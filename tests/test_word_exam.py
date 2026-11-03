@@ -247,13 +247,14 @@ class WordExamTests(unittest.TestCase):
 
 
 class RealSourceInventoryTests(unittest.TestCase):
-    def test_actual_repository_declares_306_unique_word_tools(self) -> None:
+    def test_actual_repository_declares_313_unique_word_tools(self) -> None:
         root = SCRIPT.parents[1]
         inv = exam.repository_inventory(root)
-        self.assertEqual(inv["tool_count"], 306)
+        self.assertEqual(inv["tool_count"], 313)
         self.assertEqual(inv["capability_total"], 280)
-        # Pending features are never treated as exam passes.
-        self.assertGreater(len(inv["capability_not_implemented"]), 0)
+        # Matrix rows are now narrowly scoped source mappings, NOT live passes.
+        self.assertEqual(len(inv["capability_not_implemented"]), 0)
+        self.assertEqual(len(inv["cases"]), 313)
 
 
 if __name__ == "__main__":
