@@ -11,7 +11,7 @@
 - 有 Microsoft Word 桌面版的 Windows，.NET 10 SDK、Node.js 22+、Python 3、MCP 客戶端。
 - 只使用虛構文件或合成資料。每次變更使用乾淨副本，先備份，並把測試文件逐一加入 MSMCP_ALLOWED_FILES。
 - 對高風險功能開啟相應的獨立 opt-in 並經本機授權；不得使用真實密碼、私人文件或客戶資料。
-- 禁止 GitHub Actions 與 `.github/workflows`；所有編譯、協定、安全測試及 Word COM 實測均須於本機進行。
+- Word COM 實機測試一律於本機進行。只有 main 分支上一個已明確授權的手動 Windows 編譯／協定檢查例外，僅能執行一次，不得新增或重複執行 Actions。
 
 ## 產生 306 題與考試素材
 
@@ -87,4 +87,4 @@ R7 逆境與安全：對每項寫入工具測試錯誤索引、錯誤白名單�
 
 ## 額度與隱私
 
-考試程式不呼叫 GitHub Actions，也不建立定時任務；此專案禁止所有 GitHub Actions workflow。不要把考試證據、私人路徑、密碼、權杖或實際文件推送到公開儲存庫；建議放在 gitignored 的 .word-exam 目錄。
+考試程式不呼叫 GitHub Actions，也不建立定時任務；僅有 main 上單次人工授權的編譯驗證例外，其餘均禁止。不要把考試證據、私人路徑、密碼、權杖或實際文件推送到公開儲存庫；建議放在 gitignored 的 .word-exam 目錄。
