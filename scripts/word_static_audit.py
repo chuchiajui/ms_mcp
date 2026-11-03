@@ -69,6 +69,7 @@ WORD_SOURCE = [
     "WordProtectionEssentialTools.cs",
     "WordCompletionNativeTools.cs",
     "WordMathMlImportTools.cs",
+    "WordContentValidationTools.cs",
     "WordMoreEditingTools.cs",
     "WordCombineDocumentsTools.cs",
     "WordWatermarkEssentials.cs",
@@ -555,6 +556,15 @@ check("MSMCP_ENABLE_NATIVE_UI" in completion_source and
       "ui_invoked_not_verified" in completion_source,
       "Native Office dialogs must not claim successful document transformation")
 
+control_validator = (CODE_DIR / "WordContentValidationTools.cs").read_text(encoding="utf-8")
+check("WordValidateContentControlValue" in tools and
+      "expectedControlId" in control_validator and
+      "RegexOptions.CultureInvariant" in control_validator and
+      "TimeSpan.FromMilliseconds(100)" in control_validator and
+      "WordContext.Read" in control_validator and
+      "bounded_rule_validation_only" in control_validator and
+      "code_present_unverified" in {r["MSMCP status"] for r in rows},
+      "Content-control rule validation must be bounded, scoped, timeout-limited and honestly labeled")
 mathml_source = (CODE_DIR / "WordMathMlImportTools.cs").read_text(encoding="utf-8")
 check("WordImportMathMlFromClipboard" in tools and
       "DtdProcessing.Prohibit" in mathml_source and
