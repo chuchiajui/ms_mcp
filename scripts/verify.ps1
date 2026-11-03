@@ -1,4 +1,4 @@
-# Windows verification: run locally on interactive Windows only; GitHub Actions is forbidden.
+# Windows verification: local-first. One explicitly authorized manual workflow may run source/build/protocol checks; live Word COM still requires the user's desktop.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
