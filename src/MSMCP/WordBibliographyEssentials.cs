@@ -131,9 +131,8 @@ public static class WordBibliographyEssentials
         });
 
     [McpServerTool, Description(
-        "Add one native book bibliography source to the CURRENT allowlisted Word document, " +
-        "not the global master list. Typed, XML-escaped fields; requires exact source count, " +
-        "unique tag, local write opt-in, Windows Yes/No approval and read-back. No auto-save.")]
+        "Add an approved book source to this document, not the global master. " +
+        "Requires exact source count and local confirmation; no auto-save.")]
     public static string WordAddBibliographyBookSource(
         int documentIndex, string expectedDocumentName,
         int expectedSourceCount, string tag, string title,
