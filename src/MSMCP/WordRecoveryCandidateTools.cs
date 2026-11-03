@@ -34,9 +34,11 @@ public static class WordRecoveryCandidateTools
                 isDestination ? "MSMCP_ALLOWED_NEW_FILES" : "MSMCP_ALLOWED_RECOVERY_FILES");
             if (string.IsNullOrWhiteSpace(allowed) || !DocumentAccessPolicy.IsAllowed(path))
                 return false;
+            // An out parameter cannot be captured by a lambda (CS1628).
+            string approvedCandidate = path;
             bool present = allowed.Split('|', StringSplitOptions.RemoveEmptyEntries)
                 .Select(v => v.Trim()).Any(v => Path.IsPathFullyQualified(v) &&
-                    string.Equals(Path.GetFullPath(v), path, StringComparison.OrdinalIgnoreCase));
+                    string.Equals(Path.GetFullPath(v), approvedCandidate, StringComparison.OrdinalIgnoreCase));
             if (!present) return false;
             string? parent = Path.GetDirectoryName(path);
             if (string.IsNullOrWhiteSpace(parent) || !Directory.Exists(parent) ||
