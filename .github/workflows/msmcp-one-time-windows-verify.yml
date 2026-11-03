@@ -33,7 +33,7 @@ jobs:
       - name: Checkout exact PR #4 revision
         uses: actions/checkout@v4
         with:
-          ref: c8f3c57eebb85ddd9bcf34421982302d0be663ff
+          ref: cfd8baa806800563b6b0ea3f2743f9c3af271752
           fetch-depth: 0
           persist-credentials: false
       - name: Install .NET 10
