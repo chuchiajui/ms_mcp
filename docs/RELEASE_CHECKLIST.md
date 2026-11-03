@@ -42,7 +42,7 @@
 - [ ] Prepare additional real Word fixtures (SmartArt, chart workbooks, comments, signatures, templates, protected files) without using private data.
 - [ ] Create one run with `word_exam.py init`, then exercise every listed method with positive, negative, before and after evidence.
 - [ ] Earn PASS 90+ for every tool; independently mark seven release gates with evidence and real examiner identity.
-- [ ] Record zero outstanding `not_implemented` matrix rows before declaring **full** Word parity.
+- [ ] Record zero unmapped catalog rows **and separately resolve native-parity/limited-scope gaps** before claiming complete Word parity.
 - [ ] Confirm `word_exam.py report --require-qualified` exits 0 before a full-feature v1.0 claim.
 - [ ] Keep evidence in ignored `.word-exam/`, never publish local document contents or passwords.
 
