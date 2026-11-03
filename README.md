@@ -427,6 +427,12 @@ Word feature parity.
 
 ## Word full-capability qualification exam
 
+To check a **real running Word** instance without granting write access:
+open `.word-exam/fixtures/research_report.docx` in Word and run
+`python scripts/word-live-read-smoke.py --fixture research_report.docx`.
+This performs three read-only Word MCP calls against one synthetic file;
+it does **not** mark any of the 313 exam cases as passed.
+
 The Word MCP **313-method exam framework** is now included. It generates
 one independent question per actual source-registered Word tool, produces
 synthetic 50-section DOCX and other fixtures, and keeps a fail-closed
