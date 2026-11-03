@@ -225,7 +225,7 @@
 "W-14-004","表單與欄位","insert date picker control","ContentControls","code_present_unverified","WordInsertDateControl","https://learn.microsoft.com/en-us/office/vba/api/word.wdcontentcontroltype"
 "W-14-005","表單與欄位","insert dropdown control","ContentControls","code_present_unverified","WordInsertDropdownControl","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrols.add"
 "W-14-006","表單與欄位","set control title and tag","ContentControls","code_present_unverified","WordSetContentControlTitleTag","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrol.title"
-"W-14-007","表單與欄位","control validation","ContentControls","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrols"
+"W-14-007","表單與欄位","control value validation (bounded local rules)","ContentControls","code_present_unverified","WordValidateContentControlValue","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrol"
 "W-14-008","表單與欄位","lock content control","ContentControls","code_present_unverified","WordSetContentControlLocks","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrol.lockcontents"
 "W-14-009","表單與欄位","insert form field","ContentControls","code_present_unverified","WordInsertLegacyTextInput","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrols"
 "W-14-010","表單與欄位","form field properties","ContentControls","code_present_unverified","WordInspectLegacyTextInputOptions","https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrols"
