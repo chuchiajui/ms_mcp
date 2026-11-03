@@ -47,7 +47,7 @@ Official primary data:
 Details of the six deliberately scoped, non-parity backends and partial native UI bridges are in [WORD_BACKEND_LIMITS.md](WORD_BACKEND_LIMITS.md).
 
 **Never treat code_present_unverified as production ready.**
-**GitHub Actions are forbidden**; do not add workflows or hosted CI. Build and test locally.
+**GitHub Actions:** only the separately authorized one-time manual build workflow on main is permitted. No other workflows or recurring CI; interactive Office tests always run locally.
 
 ## Definition of done for EACH capability
 
