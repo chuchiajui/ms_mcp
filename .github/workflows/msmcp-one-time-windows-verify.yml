@@ -1,0 +1,54 @@
+name: MSMCP one-time Windows source verification
+
+# Explicit one-time exception: workflow_dispatch only. Remove this workflow
+# from main after the single authorized verification run.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: msmcp-one-time-windows-source-verification
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: .NET 10 build, policy, source and MCP protocol checks
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      MSMCP_ENABLE_WRITES: "0"
+      MSMCP_ENABLE_FILE_IO: "0"
+      MSMCP_ENABLE_UNDO_REDO: "0"
+      MSMCP_ENABLE_MAIL_MERGE: "0"
+      MSMCP_ENABLE_CHART_DATA: "0"
+      MSMCP_ENABLE_PROTECTION: "0"
+      MSMCP_ENABLE_CUSTOM_XML: "0"
+      MSMCP_ENABLE_BUILDING_BLOCKS: "0"
+      MSMCP_ENABLE_PRINT: "0"
+    steps:
+      - name: Checkout exact PR #4 revision
+        uses: actions/checkout@v4
+        with:
+          ref: c5386c0bf100cec9736c94c9a3a7ed45af560d15
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run local-source build and MCP checks
+        shell: pwsh
+        run: npm test
+      - name: Generate 296-tool exam inventory (not live Word acceptance)
+        shell: pwsh
+        run: python scripts/word_exam.py inventory --require-count 296 --output .word-exam/inventory.json
