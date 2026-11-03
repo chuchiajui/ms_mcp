@@ -495,7 +495,7 @@ def main():
                 "expectedType": 3, "expectedAltText": "",
                 "newAltText": "A test diagram"
             }),
-            (31, "wordsetfloatingshapealttext", {
+            (31, "wordsetfloatingshapealttextbyanchorstart", {
                 "documentIndex": 1, "expectedDocumentName": "example.docx",
                 "shapeIndex": 1, "expectedShapeName": "Shape1",
                 "expectedAnchorStart": 0, "expectedAltText": "",
@@ -510,7 +510,7 @@ def main():
             denied = response(ident)
             assert "write_disabled" in json.dumps(denied), (
                 normalized_name + " must refuse without local write opt-in")
-        print("PASS: MCP handshake, 302 tools, read and write default-deny")
+        print("PASS: MCP handshake, 320 tools (313 Word + 7 Office), read and write default-deny")
     finally:
         proc.terminate()
         try:
