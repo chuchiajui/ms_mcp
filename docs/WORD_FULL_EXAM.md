@@ -1,10 +1,10 @@
 # MSMCP Word 全功能資格考試
 
-**狀態：考試框架已建立；296 項工具尚未完成 Word 實機考試。**
+**狀態：考試框架已建立；305 項工具尚未完成 Word 實機考試。**
 
 這是 Word MCP v1.0 的發布資格測試，不是展示、MCP 工具清單或一次成功的 dotnet build。每一個 Word MCP 方法都應有獨立正向與反向考題、操作前後證據；跨工具流程與文件完整性另外評分。沒有執行、沒有證據或只通過靜態檢查，一律不得標為通過。
 
-目前基準是 296 個 Word 專用工具、280 項能力矩陣，其中仍有 9 項 not_implemented。若程式碼方法增加／刪除，盤點程式會直接反映實際差異。
+目前基準是 305 個 Word 專用工具、280 項能力矩陣，其中仍有 7 項 not_implemented。若程式碼方法增加／刪除，盤點程式會直接反映實際差異。
 
 ## 考試環境
 
@@ -13,14 +13,14 @@
 - 對高風險功能開啟相應的獨立 opt-in 並經本機授權；不得使用真實密碼、私人文件或客戶資料。
 - 禁止 GitHub Actions 與 `.github/workflows`；所有編譯、協定、安全測試及 Word COM 實測均須於本機進行。
 
-## 產生 296 題與考試素材
+## 產生 305 題與考試素材
 
 在儲存庫根目錄執行：
 
     npm run test:source
-    python scripts/word_exam.py inventory --require-count 296 --output .word-exam/inventory.json
+    python scripts/word_exam.py inventory --require-count 305 --output .word-exam/inventory.json
     python scripts/word_exam_fixtures.py --out-dir .word-exam/fixtures
-    python scripts/word_exam.py init --require-count 296 --run-dir .word-exam/runs/qualification-001
+    python scripts/word_exam.py init --require-count 305 --run-dir .word-exam/runs/qualification-001
 
 inventory 會掃描所有 Word MCP 公開方法，生成各工具獨立案例，包含方法名稱、來源、功能矩陣 ID、情境、風險、正反向考題、必備證據。未映射到矩陣的工具也不得漏考。
 
@@ -32,7 +32,7 @@ fixtures 使用 Python 標準函式庫產生 research_report.docx（50 個合成
 
 | 關卡 ID | 驗證範圍 | 無 Word 的本機環境能否完成 |
 |---|---|---|
-| source_audit | 296 個工具與矩陣、原始碼安全一致 | 可以 |
+| source_audit | 305 個工具與矩陣、原始碼安全一致 | 可以 |
 | windows_build | Release 編譯，警告視為錯誤 | 可以 |
 | mcp_protocol | initialize、tools/list、tools/call 協定 | 可以 |
 | policy_security | 白名單、拒絕寫入、取消授權、資料變更 | 部分 |
@@ -75,13 +75,13 @@ R6 保護與檔案生命週期：本機遮蔽密碼、文件保護、最終版�
 
 R7 逆境與安全：對每項寫入工具測試錯誤索引、錯誤白名單、取消授權、已變更文件、唯讀／保護情況與部分失敗，確保不誤報成功或擅改文件。
 
-跨工具任務 **不能代替** 全部 296 個獨立方法測試；未在七種任務出現的工具還要設個別實機題目。
+跨工具任務 **不能代替** 全部 305 個獨立方法測試；未在七種任務出現的工具還要設個別實機題目。
 
 ## 評分與發布門檻
 
 每工具 100 分：功能結果 40、格式與資料完整性 20、安全性 20、故障處理 10、重複執行穩定度 10。90 分以上且沒有重大／嚴重安全問題才能 PASS。
 
-正式 QUALIFIED 必須同時滿足：全部 296 個工具真實 PASS；全部七道關卡真實 PASS；沒有 major/critical 事故；能力矩陣不再有 not_implemented。若決定縮小 v1.0 宣稱範圍，須另外發布經版本控管的範圍契約，不得降低本「全功能」考試標準。
+正式 QUALIFIED 必須同時滿足：全部 305 個工具真實 PASS；全部七道關卡真實 PASS；沒有 major/critical 事故；能力矩陣不再有 not_implemented。若決定縮小 v1.0 宣稱範圍，須另外發布經版本控管的範圍契約，不得降低本「全功能」考試標準。
 
 考試結果為驗收人員附證據的紀錄，不能把它冒充為自動化 Word COM 證明。**目前本框架記錄的實機通過工具數為零。**
 
