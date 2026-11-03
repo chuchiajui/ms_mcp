@@ -17,15 +17,15 @@
 
 - [ ] Execute docs/WORD_LOCAL_ACCEPTANCE.md with actual desktop Word.
 - [ ] Review docs/WORD_CAPABILITY_MATRIX.csv and link test evidence to each verified capability.
-- [ ] Resolve the 10 not_implemented Word items or explicitly narrow the announced
+- [ ] Resolve the 9 not_implemented Word items or explicitly narrow the announced
       v1.0 scope. Do not advertise complete Word parity.
 - [ ] Inspect export PDF privacy, graphics, tracked changes and rich-text preservation.
 - [ ] Ensure every branch and the intended release history contains no prohibited `.github/workflows` files.
 
-## Word 295-method qualification exam
+## Word 296-method qualification exam
 
 - [ ] Run `npm run test:source` including the Word exam harness and fixture tests.
-- [ ] Generate the full live Word inventory with `python scripts/word_exam.py inventory --require-count 295`.
+- [ ] Generate the full live Word inventory with `python scripts/word_exam.py inventory --require-count 296`.
 - [ ] Generate synthetic exam fixtures and verify OOXML/ZIP can open in desktop Word.
 - [ ] Prepare additional real Word fixtures (SmartArt, chart workbooks, comments, signatures, templates, protected files) without using private data.
 - [ ] Create one run with `word_exam.py init`, then exercise every listed method with positive, negative, before and after evidence.
