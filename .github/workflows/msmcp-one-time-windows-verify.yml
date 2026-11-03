@@ -33,7 +33,7 @@ jobs:
       - name: Checkout exact PR #4 revision
         uses: actions/checkout@v4
         with:
-          ref: c5386c0bf100cec9736c94c9a3a7ed45af560d15
+          ref: 69be4db1d5fdc52f912b6db9b5492b28d3fb6910
           fetch-depth: 0
           persist-credentials: false
       - name: Install .NET 10
@@ -51,6 +51,6 @@ jobs:
       - name: Run local-source build and MCP checks
         shell: pwsh
         run: npm test
-      - name: Generate 296-tool exam inventory (not live Word acceptance)
+      - name: Generate 306-tool exam inventory (not live Word acceptance)
         shell: pwsh
-        run: python scripts/word_exam.py inventory --require-count 296 --output .word-exam/inventory.json
+        run: python scripts/word_exam.py inventory --require-count 306 --output .word-exam/inventory.json
