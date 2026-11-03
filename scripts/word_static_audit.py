@@ -67,6 +67,7 @@ WORD_SOURCE = [
     "WordEmbeddedChartDataTools.cs",
     "WordBibliographyEssentials.cs",
     "WordProtectionEssentialTools.cs",
+    "WordCompletionNativeTools.cs",
     "WordMoreEditingTools.cs",
     "WordCombineDocumentsTools.cs",
     "WordWatermarkEssentials.cs",
@@ -532,6 +533,30 @@ check("d.Bibliography" in bibliography_source and
       "WordContext.IsWritableTarget" in bibliography_source and
       "new XElement(" in bibliography_source,
       "Bibliography sources must be document-scoped, consented and XML-escaped")
+
+completion_source = (CODE_DIR / "WordCompletionNativeTools.cs").read_text(encoding="utf-8")
+check(all(name in tools for name in (
+    "WordInspectAutoRecoverConfiguration",
+    "WordCheckGrammarText",
+    "WordInspectDigitalSignatures",
+    "WordSignWithCertificatePicker",
+    "WordOpenPictureCompressionDialog",
+    "WordOpenAccessibilityChecker",
+    "WordInspectScreenReaderNavigation",
+    "WordValidateContentControlStructure",
+)), "Native Word completion batch must be MCP-registered")
+check("MSMCP_ENABLE_SIGNATURE_IO" in completion_source and
+      "MSMCP_ENABLE_FILE_IO" in completion_source and
+      "WordContext.IsWritableTarget" in completion_source and
+      "WordContext.Approve" in completion_source,
+      "Digital signatures must require separate file and signature opt-ins")
+check("MSMCP_ENABLE_NATIVE_UI" in completion_source and
+      "ui_invoked_not_verified" in completion_source,
+      "Native Office dialogs must not claim successful document transformation")
+check("recoveryPathConfigured" in completion_source and
+      "grammarPassed" in completion_source and
+      "navigation_outline_only" in completion_source,
+      "Diagnostic tools must explicitly bound their coverage and claims")
 check("PasswordDialog" in (CODE_DIR / "WordProtectionEssentialTools.cs").read_text(encoding="utf-8"),
       "Password protection needs a native masked dialog, not MCP arguments")
 check("IsLinked" in (CODE_DIR / "WordEmbeddedChartDataTools.cs").read_text(encoding="utf-8"),
