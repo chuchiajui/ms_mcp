@@ -70,6 +70,10 @@ WORD_SOURCE = [
     "WordCompletionNativeTools.cs",
     "WordMathMlImportTools.cs",
     "WordContentValidationTools.cs",
+    "WordLanguageServiceTools.cs",
+    "WordImageOptimizationTools.cs",
+    "WordOoXmlAccessibilityTools.cs",
+    "WordRecoveryCandidateTools.cs",
     "WordMoreEditingTools.cs",
     "WordCombineDocumentsTools.cs",
     "WordWatermarkEssentials.cs",
@@ -556,6 +560,47 @@ check("MSMCP_ENABLE_NATIVE_UI" in completion_source and
       "ui_invoked_not_verified" in completion_source,
       "Native Office dialogs must not claim successful document transformation")
 
+
+language_code = (CODE_DIR / "WordLanguageServiceTools.cs").read_text(encoding="utf-8")
+check("WordAzureTranslateRange" in tools and
+      "MSMCP_ENABLE_TRANSLATION_NETWORK" in language_code and
+      "MSMCP_AZURE_TRANSLATOR_KEY" in language_code and
+      "WordContext.Approve" in language_code and
+      "WordContext.Read" in language_code and
+      "WordLocalGrammarSuggestions" in tools and
+      "127.0.0.1:8081" in language_code and
+      "UseProxy = false" in language_code and
+      "AllowAutoRedirect = false" in language_code and
+      "preview_only" in language_code and
+      "suggestions_only" in language_code,
+      "Language services require opt-ins, exact scope, fixed providers and no auto-edits")
+image_code = (CODE_DIR / "WordImageOptimizationTools.cs").read_text(encoding="utf-8")
+check("WordOptimizeEmbeddedJpegsToNewDocx" in tools and
+      "MSMCP_ENABLE_IMAGE_REENCODE" in image_code and
+      "FileMode.CreateNew" in image_code and
+      "SHA256.HashData" in image_code and
+      "WordContext.Approve" in image_code and
+      "ZipArchive" in image_code and
+      "originalModified = false" in image_code,
+      "Image compression must be opt-in, non-overwriting and integrity checked")
+accessibility_code = (CODE_DIR / "WordOoXmlAccessibilityTools.cs").read_text(encoding="utf-8")
+check("WordAuditSavedDocxAccessibility" in tools and
+      "WordListSavedDocxLandmarks" in tools and
+      "DtdProcessing.Prohibit" in accessibility_code and
+      "WordContext.Read" in accessibility_code and
+      "saved_docx_only" in accessibility_code and
+      "partial_ooxml_accessibility_audit" in accessibility_code,
+      "Accessibility inspection must be read-only, XML-safe and scoped")
+recovery_code = (CODE_DIR / "WordRecoveryCandidateTools.cs").read_text(encoding="utf-8")
+check("WordPreserveAutoRecoverCandidate" in tools and
+      "WordOpenApprovedRecoveryCandidate" in tools and
+      "MSMCP_ENABLE_RECOVERY_IO" in recovery_code and
+      "MSMCP_ALLOWED_RECOVERY_FILES" in recovery_code and
+      "FileMode.CreateNew" in recovery_code and
+      "SHA256.HashData" in recovery_code and
+      "WordContext.Approve" in recovery_code and
+      "ReadOnly: true" in recovery_code,
+      "Recovery must be exact-scope, consented, read-only and non-overwriting")
 control_validator = (CODE_DIR / "WordContentValidationTools.cs").read_text(encoding="utf-8")
 check("WordValidateContentControlValue" in tools and
       "expectedControlId" in control_validator and
