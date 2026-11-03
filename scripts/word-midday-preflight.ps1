@@ -26,7 +26,7 @@ if ($null -eq $npm -or $null -eq $python) {
     throw 'Install Node.js 22+ and Python 3 before running local Word preflight.'
 }
 $pyArgs = @()
-if ($python.Name -like 'py*') { $pyArgs = @('-3') }
+if ($python.Name -eq 'py.exe') { $pyArgs = @('-3') }
 
 $env:MSMCP_ENABLE_WRITES = '0'
 $env:MSMCP_ENABLE_FILE_IO = '0'
