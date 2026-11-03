@@ -43,7 +43,7 @@ when MSMCP restarts.
    Normal edits never save. Explicit file tools support consent-gated Save,
    SaveAs2 to a temporary DOCX followed by a no-overwrite move, and copying
    a saved file. Existing destination files must never be overwritten.
-6. **GitHub Actions is prohibited.** Run all source, build and protocol checks locally on Windows; hosted workflows must not be created.
+6. **No recurring GitHub Actions.** One expressly authorized one-time manual Windows build may be run from the separate main-branch workflow; otherwise all checks are local.
 
 This is not a Windows sandbox. An MCP client receiving a document preview can
 see its contents. Only connect trusted clients. Read
@@ -401,7 +401,7 @@ as a tool argument. Each mutation requires the document allowlist and
 local approval, plus separate opt-ins for high-impact operations.
 
 **Build/test status is separate from source status.** The new
-`npm test` runs a Windows .NET 10 build, policy checks, static audits, and an MCP handshake with all dangerous write flags disabled. Run it locally on Windows. No GitHub Actions workflow is permitted, and a source/build check cannot verify live Word COM behavior.
+`npm test` runs a Windows .NET 10 build, policy checks, static audits, and an MCP handshake with all dangerous write flags disabled. Run it locally on Windows, except the one authorized single-run build workflow on main. No source/build check can verify live Word COM behavior.
 The remaining feature matrix entries are not automatically reclassified
 because a partially related diagnostic tool exists.
 
@@ -451,7 +451,7 @@ python scripts/word_exam.py report --run-dir .word-exam/runs/qualification-001
 All generated records and evidence belong in the ignored `.word-exam/`
 folder and must not be uploaded to the public repository. **No Word tool has
 been marked as desktop-verified by creating this framework.**
-All qualification steps must run locally. Do not add, enable or trigger GitHub Actions.
+All live Word qualification steps must run locally. Do not add new GitHub Actions workflows or rerun the one-time exception.
 
 ## npm verification entrypoint (Windows)
 
@@ -468,7 +468,7 @@ Full `npm test` requires Windows, .NET 10 SDK and Python 3; a passing exit
 code **does not certify Word/Excel/PowerPoint desktop behavior**. Before any
 stable release, follow `docs/WORD_LOCAL_ACCEPTANCE.md` and
 `docs/LOCAL_ACCEPTANCE.md` with harmless local fixtures and record the result.
-Run `npm test` locally on Windows only; do not use GitHub Actions.
+Run `npm test` locally on Windows. The sole manual one-time build exception cannot replace Word acceptance.
 
 ## Build and verify locally
 
@@ -480,7 +480,7 @@ dotnet build .\src\MSMCP\MSMCP.csproj -c Release
 .\scripts\verify.ps1
 ~~~
 
-Verification runs locally, including a policy test program and an MCP handshake smoke test if Python is installed. **GitHub Actions is forbidden on all branches.**
+Verification runs locally, including a policy test program and an MCP handshake smoke test if Python is installed. **No new or recurring GitHub Actions are authorized; only the single manual main-branch build exception is allowed.**
 
 A passing build alone is not sufficient for release: test with actual desktop
 Office and harmless fixtures using
@@ -586,4 +586,4 @@ Further docs:
 
 MIT License — see [LICENSE](LICENSE).
 
-**Verification policy:** No GitHub Actions or `.github/workflows` files. Build and test on a local Windows workstation; no automated publishing or releases.
+**Verification policy:** This Word feature branch contains no GitHub Actions workflow. Only one explicitly authorized manual build workflow on main may be executed once. All subsequent checks and Office interaction are local; no automated releases.
