@@ -531,3 +531,15 @@ For **each** write tool:
 - [ ] Do not claim *full Word coverage* while matrix contains not_implemented rows.
 
 Keep statuses as code_present_unverified until tests pass. 
+
+## Final six-gap provider boundary and new-tool regression (not yet performed)
+
+- [ ] Run `python tests/test_word_gap_contract.py` locally. It checks source presence and honest statuses, **not** real COM execution.
+- [ ] For `WordImportMathMlFromClipboard`, set `MSMCP_ENABLE_CLIPBOARD_IO=1` only in a disposable test session. Reject DTD, malformed XML, unsafe URI attributes and missing target anchors. Decline one approval and verify clipboard/document unchanged. Import a simple mfrac equation, then verify actual editable native OMath, formatting, unchanged adjacent text, no file save and successful clipboard restoration.
+- [ ] If MathML paste yields plain XML/text instead of an editable equation, mark it failed and stop: source presence does not guarantee the installed Word importer is supported.
+- [ ] For `WordValidateContentControlValue`, verify required/blank, email, numeric, YYYY-MM-DD, dropdown choice, stale control ID, >100 entries refusal and no mutation. Test controls with mapped XML separately; this is not XSD validation.
+- [ ] For `WordInspectDigitalSignatures`, use synthetic or test-only certificate metadata. Do not publish real signer names. For `WordSignWithCertificatePicker`, explicitly enable both signature and file I/O flags in a separate disposable session. Test cancellation, stale saved state, invalid certificate and signed-file trust. Never use production certificates.
+- [ ] For `WordCheckGrammarText`, verify that only a Boolean result is returned, without inventing rewrite suggestions. Set the Word proofing language and dictionaries explicitly in acceptance records.
+- [ ] For `WordOpenPictureCompressionDialog` and `WordOpenAccessibilityChecker`, verify correct UI invocation and native human choices; document whether UI is modal and causes COM timeouts. A dialog opening is **not** a programmatically verified compression or full accessibility result.
+- [ ] For `WordInspectScreenReaderNavigation`, test heading level jumps, bookmarks, non-body story omissions and NVDA/Narrator behavior; do not claim HTML/ARIA landmark parity.
+- [ ] Record the six still unimplemented full-semantic capabilities from `docs/WORD_BACKEND_LIMITS.md` in the release decision. Do not change their status to `code_present_unverified` merely because a partial tool exists.
