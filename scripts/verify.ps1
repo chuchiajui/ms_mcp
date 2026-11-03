@@ -1,4 +1,4 @@
-# Windows verification: local interactive Windows or hosted Actions build without Office.
+# Windows verification: run locally on interactive Windows only; GitHub Actions is forbidden.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
