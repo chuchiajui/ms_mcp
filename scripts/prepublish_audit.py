@@ -12,6 +12,11 @@ SECRET = re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|"
                     rb"AKIA[0-9A-Z]{16}")
 issues = []
 
+# No GitHub-hosted jobs, even manual-only workflow_dispatch jobs.
+workflow_dir = ROOT / ".github" / "workflows"
+if workflow_dir.exists() and any(p.is_file() for p in workflow_dir.rglob("*")):
+    issues.append("Prohibited GitHub Actions workflow present in working tree")
+
 for file in ROOT.rglob("*"):
     if not file.is_file() or ".git" in file.parts or "dist" in file.parts:
         continue
