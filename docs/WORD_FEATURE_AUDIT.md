@@ -44,6 +44,8 @@ Official primary data:
 | release_verified | Regression, privacy, content preservation and failure-mode acceptance reviewed |
 | unsupported | API/provider limitation confirmed and documented |
 
+Details of the six remaining full-semantic gaps and partial native UI bridges are in [WORD_BACKEND_LIMITS.md](WORD_BACKEND_LIMITS.md).
+
 **Never treat code_present_unverified as production ready.**
 **GitHub Actions are forbidden**; do not add workflows or hosted CI. Build and test locally.
 
