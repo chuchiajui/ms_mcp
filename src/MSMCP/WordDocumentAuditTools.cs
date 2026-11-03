@@ -124,9 +124,9 @@ public static class WordDocumentAuditTools
         });
 
     [McpServerTool, Description(
-        "Set a named floating Word shape's alternative text, requiring exact " +
-        "name, anchor and old text. Native Windows confirmation and write opt-in required.")]
-    public static string WordSetFloatingShapeAltText(
+        "Set floating shape alt text using its exact name, anchor START and old text; " +
+        "lighter locator than WordSetFloatingShapeAltText, with native consent.")]
+    public static string WordSetFloatingShapeAltTextByAnchorStart(
         int documentIndex, string expectedDocumentName, int shapeIndex,
         string expectedShapeName, int expectedAnchorStart,
         string expectedAltText, string newAltText) =>
