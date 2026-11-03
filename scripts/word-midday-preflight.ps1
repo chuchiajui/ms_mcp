@@ -43,9 +43,9 @@ try {
     $fixtures = Join-Path $root '.word-exam\fixtures'
     $runDir = Join-Path $root ('.word-exam\runs\' + $RunId)
 
-    Write-Host 'MSMCP | Generate exactly 306 method-specific exam cases'
+    Write-Host 'MSMCP | Generate exactly 313 method-specific exam cases'
     Invoke-Local $python.Source ($pyArgs + @(
-        'scripts/word_exam.py', 'inventory', '--require-count', '306',
+        'scripts/word_exam.py', 'inventory', '--require-count', '313',
         '--output', $inventory))
 
     Write-Host 'MSMCP | Generate disposable synthetic DOCX/media/CSV fixtures'
@@ -54,7 +54,7 @@ try {
 
     Write-Host 'MSMCP | Initialize exam evidence ledger (all initially NOT RUN)'
     Invoke-Local $python.Source ($pyArgs + @(
-        'scripts/word_exam.py', 'init', '--require-count', '306',
+        'scripts/word_exam.py', 'init', '--require-count', '313',
         '--run-dir', $runDir))
 
     Write-Host ''
