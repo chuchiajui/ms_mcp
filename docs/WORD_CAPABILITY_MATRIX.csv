@@ -179,7 +179,7 @@
 "W-11-007","公式與符號","insert date field","OMaths","code_present_unverified","WordInsertSafeField","https://learn.microsoft.com/en-us/office/vba/api/word.omaths"
 "W-11-008","公式與符號","insert cross script typography","OMaths","code_present_unverified","WordSetTwoLinesInOne","https://learn.microsoft.com/en-us/office/vba/api/word.omaths"
 "W-11-009","公式與符號","ruby phonetic guide","OMaths","code_present_unverified","WordAddRubyPhoneticGuide","https://learn.microsoft.com/en-us/office/vba/api/word.omaths"
-"W-11-010","公式與符號","MathML import","OMaths","not_implemented","","https://learn.microsoft.com/en-us/office/vba/api/word.omaths"
+"W-11-010","公式與符號","MathML import (bounded Presentation MathML subset)","OMaths / clipboard import","code_present_unverified","WordImportMathMlFromClipboard","https://learn.microsoft.com/en-us/office/math/mathml"
 "W-12-001","目錄與參照","list fields","Fields","code_present_unverified","WordListFields","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-002","目錄與參照","insert field","Fields","code_present_unverified","WordInsertSafeField","https://learn.microsoft.com/en-us/office/vba/api/word.field"
 "W-12-003","目錄與參照","update field","Fields","code_present_unverified","WordUpdateSafeFields","https://learn.microsoft.com/en-us/office/vba/api/word.field"
