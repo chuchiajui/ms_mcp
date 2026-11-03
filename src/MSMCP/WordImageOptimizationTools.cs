@@ -38,9 +38,11 @@ public static class WordImageOptimizationTools
                 !Directory.Exists(parent) ||
                 (new DirectoryInfo(parent).Attributes & FileAttributes.ReparsePoint) != 0)
                 return false;
+            // An out parameter cannot be captured by a lambda (CS1628).
+            string approvedDestination = destination;
             return allowlist.Split('|', StringSplitOptions.RemoveEmptyEntries)
                 .Select(s => s.Trim()).Any(s => Path.IsPathFullyQualified(s) &&
-                    string.Equals(Path.GetFullPath(s), destination, StringComparison.OrdinalIgnoreCase));
+                    string.Equals(Path.GetFullPath(s), approvedDestination, StringComparison.OrdinalIgnoreCase));
         }
         catch { return false; }
     }
