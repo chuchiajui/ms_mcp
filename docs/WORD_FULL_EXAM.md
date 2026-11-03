@@ -11,7 +11,7 @@
 - 有 Microsoft Word 桌面版的 Windows，.NET 10 SDK、Node.js 22+、Python 3、MCP 客戶端。
 - 只使用虛構文件或合成資料。每次變更使用乾淨副本，先備份，並把測試文件逐一加入 MSMCP_ALLOWED_FILES。
 - 對高風險功能開啟相應的獨立 opt-in 並經本機授權；不得使用真實密碼、私人文件或客戶資料。
-- GitHub Windows Actions 只在明確手動觸發時建置／跑 MCP 協定與安全測試；它不能取代有互動式 Word 視窗的 COM 實測。
+- 禁止 GitHub Actions 與 `.github/workflows`；所有編譯、協定、安全測試及 Word COM 實測均須於本機進行。
 
 ## 產生 295 題與考試素材
 
@@ -30,7 +30,7 @@ fixtures 使用 Python 標準函式庫產生 research_report.docx（50 個合成
 
 ## 七道獨立資格關卡
 
-| 關卡 ID | 驗證範圍 | Actions 能否完整驗收 |
+| 關卡 ID | 驗證範圍 | 無 Word 的本機環境能否完成 |
 |---|---|---|
 | source_audit | 295 個工具與矩陣、原始碼安全一致 | 可以 |
 | windows_build | Release 編譯，警告視為錯誤 | 可以 |
@@ -87,4 +87,4 @@ R7 逆境與安全：對每項寫入工具測試錯誤索引、錯誤白名單�
 
 ## 額度與隱私
 
-考試程式不自動呼叫 GitHub Actions，也不會建立定時任務；現有 Actions 保持 workflow_dispatch 手動觸發。不要把考試證據、私人路徑、密碼、權杖或實際文件推送到公開儲存庫；建議放在 gitignored 的 .word-exam 目錄。
+考試程式不呼叫 GitHub Actions，也不建立定時任務；此專案禁止所有 GitHub Actions workflow。不要把考試證據、私人路徑、密碼、權杖或實際文件推送到公開儲存庫；建議放在 gitignored 的 .word-exam 目錄。
