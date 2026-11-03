@@ -51,8 +51,8 @@ see its contents. Only connect trusted clients. Read
 
 ## Word advanced prototype (development branch)
 
-The Word extension contains **306 Word-specific tool definitions** beyond the
-seven pre-existing Office tools (**313 MCP tools total**). They include structured reads and limited,
+The Word extension contains **313 Word-specific tool definitions** beyond the
+seven pre-existing Office tools (**320 MCP tools total**). They include structured reads and limited,
 individually approved edits in many Word domains.
 
 - Read built-in document properties and protection/write-state metadata.
@@ -115,7 +115,7 @@ individually approved edits in many Word domains.
 
 **These are source implementations, not validated Office functionality.**
 There are [280 atomic Word capabilities](docs/WORD_CAPABILITY_MATRIX.csv)
-across 16 domains; 274 have source mappings and 6 remain not implemented.
+across 16 domains; 280 have narrowly scoped source mappings; 0 unmapped in this curated catalog. Some backends need credentials or local services and do NOT match all native Word semantics.
 The official Word Ribbon identifiers list and Word COM API reference are both
 linked from [Word audit](docs/WORD_FEATURE_AUDIT.md). The repository also
 includes a **local importer for every row of the official Word control list**;
@@ -427,7 +427,7 @@ Word feature parity.
 
 ## Word full-capability qualification exam
 
-The Word MCP **306-method exam framework** is now included. It generates
+The Word MCP **313-method exam framework** is now included. It generates
 one independent question per actual source-registered Word tool, produces
 synthetic 50-section DOCX and other fixtures, and keeps a fail-closed
 evidence ledger and seven separate release gates.
@@ -438,13 +438,13 @@ Read [the backend capability limits](docs/WORD_BACKEND_LIMITS.md) and [the exam 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\word-midday-preflight.ps1
 ~~~
 
-This prepares local checks, the 306-case inventory and synthetic fixtures; it does not perform any real Word operations. Alternatively, use these individual commands:
+This prepares local checks, the 313-case inventory and synthetic fixtures; it does not perform any real Word operations. Alternatively, use these individual commands:
 
 ~~~powershell
 npm run test:source
 npm run exam:inventory
 npm run exam:fixtures
-python scripts/word_exam.py init --require-count 306 --run-dir .word-exam/runs/qualification-001
+python scripts/word_exam.py init --require-count 313 --run-dir .word-exam/runs/qualification-001
 python scripts/word_exam.py report --run-dir .word-exam/runs/qualification-001
 ~~~
 
