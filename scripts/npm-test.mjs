@@ -1,5 +1,5 @@
 // Node verification entrypoint: local Windows only for .NET / Word checks.
-// Commands preserve exit codes. GitHub Actions/hosted CI is forbidden.
+// Commands preserve exit codes. Only the explicitly authorized one-time manual build on main may run in GitHub Actions; no recurring CI.
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
