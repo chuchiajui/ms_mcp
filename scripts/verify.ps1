@@ -41,6 +41,9 @@ if ($python) {
     if ($LASTEXITCODE -ne 0) { throw 'Word exam framework tests failed' }
     & python (Join-Path $root 'tests/test_word_exam_fixtures.py')
     if ($LASTEXITCODE -ne 0) { throw 'Word exam fixture tests failed' }
+    Write-Host 'MSMCP | Remaining Word backend contract checks'
+    & python (Join-Path $root 'tests/test_word_gap_contract.py')
+    if ($LASTEXITCODE -ne 0) { throw 'Word backend contract tests failed' }
     & python (Join-Path $root 'scripts/smoke.py')
     if ($LASTEXITCODE -ne 0) { throw 'MCP smoke test failed' }
 } else {
