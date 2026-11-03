@@ -11,7 +11,7 @@
 - [x] Security disclosure guidance and installation instructions documented.
 - [x] GitHub Actions workflows forbidden, none added.
 - [ ] Confirm entire Git **history** contains no secrets/personal files before public visibility.
-- [ ] Confirm GitHub Actions remains manual-only (workflow_dispatch); disable it in Settings if hosted verification is no longer needed.
+- [x] Remove the prohibited GitHub Actions workflow from the Word development branch.
 
 ## Word feature expansion gate
 
@@ -20,7 +20,7 @@
 - [ ] Resolve the 10 not_implemented Word items or explicitly narrow the announced
       v1.0 scope. Do not advertise complete Word parity.
 - [ ] Inspect export PDF privacy, graphics, tracked changes and rich-text preservation.
-- [ ] No unattended push/PR GitHub Actions runs; explicitly approved manual Windows runs only.
+- [ ] Ensure every branch and the intended release history contains no prohibited `.github/workflows` files.
 
 ## Word 295-method qualification exam
 
@@ -52,6 +52,6 @@ Source can be made public as a **release candidate** for code review after
 privacy checks. This is distinct from claiming that a production-quality
 v1.0.0 binary has shipped.
 
-## Manual-only GitHub Actions policy
+## Local-only verification policy
 
-The Windows verification workflow is explicitly authorized but **manual-only** (`workflow_dispatch`). Do not enable automatic runs on push or PR; conserve runner minutes. Hosted CI cannot certify live Word COM desktop interaction.
+**Never create, enable or run GitHub Actions workflows** for MSMCP. Run `.\scripts\verify.ps1`, `npm test` and all Word COM interactive acceptance tests on a local Windows workstation; preserve evidence locally. A build or MCP handshake alone cannot certify interactive Word behavior.
