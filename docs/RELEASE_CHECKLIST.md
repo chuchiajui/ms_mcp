@@ -1,4 +1,4 @@
-# MSMCP release gate (manual; NO GitHub Actions)
+# MSMCP release gate (local-first; one manual Windows build exception)
 
 ## Privacy / public-readiness checklist
 
@@ -66,4 +66,4 @@ v1.0.0 binary has shipped.
 
 ## Local-only verification policy
 
-**Never create, enable or run GitHub Actions workflows** for MSMCP. Run `.\scripts\verify.ps1`, `npm test` and all Word COM interactive acceptance tests on a local Windows workstation; preserve evidence locally. A build or MCP handshake alone cannot certify interactive Word behavior.
+**Do not create any additional or recurring GitHub Actions workflows** for MSMCP. The separate main-branch workflow is authorized for one manual build and protocol check only; remove it after use. All interactive Word COM acceptance must run on a local Windows workstation with evidence preserved locally. Build or MCP handshake alone cannot certify Word functionality.
