@@ -42,7 +42,14 @@ responds to three read-only MCP commands.
 
 3. Expected result: `PASS: real desktop Word connection and exact allowlist.`
    and `PASS: WordOverview, WordReadTextSpan and WordListParagraphs.`
-4. If you see `not_running`, `stale_document` or `scope_required`,
+4. **Cold-start timeout:** older versions of `word-live-read-smoke.py`
+   waited only five seconds for the MCP `initialize` response. The current
+   script invokes the compiled `MSMCP.dll` directly and allows a longer
+   initialization window. If `initialize` still fails, preserve the new
+   `stderr tail` from the error: it is an MCP launch/transport problem,
+   **not** evidence that Word COM failed. Test `python scripts/smoke.py`
+   separately to isolate the MCP transport. Do not restart all exams.
+5. If you see `not_running`, `stale_document` or `scope_required`,
    check Word is running in this Windows desktop session, open the
    **exact generated file** rather than a copy, and verify only this fixture
    is allowlisted. Do not enable write flags to fix a read failure.
