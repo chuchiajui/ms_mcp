@@ -8,6 +8,7 @@ The only allowed document is the single selected synthetic fixture.
 from __future__ import annotations
 
 import argparse
+from collections import deque
 import json
 import os
 import pathlib
@@ -17,12 +18,13 @@ import re
 import subprocess
 import sys
 import threading
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FIXTURE_DIR = ROOT / ".word-exam" / "fixtures"
 FIXTURES = ("research_report.docx", "forms.docx", "tables.docx",
             "review_A.docx", "review_B.docx")
-PROJECT = ROOT / "src" / "MSMCP" / "MSMCP.csproj"
+SERVER_DLL = ROOT / "src" / "MSMCP" / "bin" / "Release" / "net10.0-windows" / "MSMCP.dll"
 
 
 def message_text(value: object) -> dict:
@@ -55,18 +57,19 @@ def main() -> int:
         raise RuntimeError("Only files created in the synthetic fixture directory are accepted.")
     if fixture.stat().st_size > 5_000_000:
         raise RuntimeError("Fixture size exceeds 5 MB.")
+    if not SERVER_DLL.is_file():
+        raise RuntimeError("Compiled server DLL not found. Run scripts/verify.ps1 first.")
 
     # Strip ALL inherited MSMCP permissions and credentials. This is a
     # single-document, read-only test regardless of the caller's environment.
     env = {k: v for k, v in os.environ.items() if not k.startswith("MSMCP_")}
     env["MSMCP_ALLOWED_FILES"] = str(fixture)
     proc = subprocess.Popen(
-        ["dotnet", "run", "--no-build", "--configuration", "Release",
-         "--project", str(PROJECT)],
+        ["dotnet", str(SERVER_DLL)],
         cwd=ROOT, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         stderr=subprocess.PIPE, encoding="utf-8", text=True, bufsize=1)
     mailbox: queue.Queue[dict] = queue.Queue()
-    stderr_lines: list[str] = []
+    stderr_lines: deque[str] = deque(maxlen=12)
 
     def collect_stdout() -> None:
         assert proc.stdout is not None
@@ -81,8 +84,7 @@ def main() -> int:
     def collect_stderr() -> None:
         assert proc.stderr is not None
         for line in proc.stderr:
-            if len(stderr_lines) < 12:
-                stderr_lines.append(line.strip()[:200])
+            stderr_lines.append(line.strip()[:250])
 
     threading.Thread(target=collect_stdout, daemon=True).start()
     threading.Thread(target=collect_stderr, daemon=True).start()
@@ -94,22 +96,34 @@ def main() -> int:
         request_id += 1
         target_id = request_id
         proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": target_id,
-                                     "method": method, "params": params}) + "\n")
+                                     "method": method, "params": params},
+                                    separators=(",", ":")) + "\n")
         proc.stdin.flush()
-        for _ in range(12):
+        # The old five-second deadline could misreport a cold .NET startup as
+        # a Word COM failure. Initialization never calls Word itself.
+        deadline = time.monotonic() + (45 if method == "initialize" else 30)
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
             try:
-                item = mailbox.get(timeout=5)
-            except queue.Empty as exc:
-                raise RuntimeError(
-                    f"No MCP response for {method}; ensure Word is responsive. "
-                    f"Server exit code: {proc.poll()}") from exc
+                item = mailbox.get(timeout=min(remaining, 2.0))
+            except queue.Empty:
+                if proc.poll() is not None:
+                    break
+                continue
             if item.get("invalid_stdout"):
                 raise RuntimeError("MCP emitted non-JSON content on stdout.")
             if item.get("id") == target_id:
                 if "error" in item:
-                    raise RuntimeError("MCP transport error: " + str(item["error"])[:300])
+                    raise RuntimeError("MCP transport error: " + str(item["error"])[:400])
                 return item.get("result", {})
-        raise RuntimeError(f"No matching response for {method}.")
+        state = f"process exited with {proc.returncode}" if proc.poll() is not None else "process still running"
+        diagnostic = " | stderr tail: " + " / ".join(stderr_lines) if stderr_lines else " | no stderr captured"
+        raise RuntimeError(
+            f"MCP {method} timed out ({state}). "
+            "This is a server startup/transport issue, not proof of a Word COM failure."
+            + diagnostic)
 
     def call_tool(name: str, arguments: dict) -> dict:
         return message_text(request("tools/call", {"name": name,
