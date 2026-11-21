@@ -12,3 +12,6 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Local Word MCP qualification exam evidence and generated fixtures
+.word-exam/

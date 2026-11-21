@@ -17,11 +17,21 @@
 | No automatic Save/SaveAs | Implemented |
 | Local PowerShell + Python protocol test | Implemented; execution pending |
 | Open-source README, MIT license, security policy | Implemented |
-| GitHub Actions workflows | **Prohibited; never use** |
+| GitHub Actions workflows | **No recurring CI. One manually authorized, single-run Windows build exception on main only** |
 | Stable v1.0 tag/public binary release | **Blocked on real Windows acceptance** |
 
 This first public-source candidate is not a guaranteed supported production
 release and not a feature-complete cross-Office orchestration engine.
+
+## Word coverage expansion (in separate development PR)
+
+- 280 atomic Word capability records across 16 categories.
+- 280/280 curated Word capabilities have source-only mappings; **none verified on real Word yet**.
+- 0 curated capabilities remain not implemented; do not claim full Word parity.
+- 313 Word-specific MCP tool definitions exist, beyond 7 baseline Office tools; compile and live acceptance still pending.
+- Run scripts/word-midday-preflight.ps1 locally and follow docs/WORD_MIDDAY_CHECKLIST.md.
+- Dedicated local Word acceptance protocol and source-level catalog audit.
+- Existing non-Word Office functionality remains unchanged.
 
 ## v1.x — after Windows acceptance
 
@@ -42,8 +52,7 @@ release and not a feature-complete cross-Office orchestration engine.
 
 ## Non-negotiable
 
-**No GitHub Actions.** Do not add .github/workflows, use hosted Actions
-CI/release automation, or treat missing GitHub status checks as a blocker.
+**No recurring GitHub Actions.** The user explicitly authorized one manual Windows build on main; do not create other `.github/workflows` files or use hosted CI/release automation after that single run. Missing GitHub checks must not be treated as a blocker.
 Use only local/manual verification.
 
 See docs/RELEASE_CHECKLIST.md for authoritative acceptance gates.

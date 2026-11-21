@@ -34,7 +34,7 @@ public static class OfficeEditTools
         int documentIndex, string expectedDocumentName, string worksheetName,
         string cellAddress, string expectedFormula, string replacementFormula)
     {
-        if (!Regex.IsMatch(cellAddress ?? "", @"^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$",
+        if (string.IsNullOrWhiteSpace(cellAddress) || !Regex.IsMatch(cellAddress, @"^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}$",
             RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1)))
             return Error("invalid_selection", "Provide a single Excel A1 cell reference.");
         if (string.IsNullOrWhiteSpace(worksheetName))
@@ -55,7 +55,7 @@ public static class OfficeEditTools
     {
         if (paragraphIndex < 1 || paragraphIndex > 10000)
             return Error("invalid_selection", "Paragraph index must be 1–10000.");
-        if ((replacementText ?? "").Contains('\r') || (replacementText ?? "").Contains('\n'))
+        if (replacementText is null || replacementText.Contains('\r') || replacementText.Contains('\n'))
             return Error("invalid_content", "Paragraph replacement must be one line.");
         return Perform(new EditRequest("word", documentIndex,
             expectedDocumentName, "", "", paragraphIndex, 0,

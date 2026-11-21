@@ -1,4 +1,4 @@
-"""Conservative local pre-publication checks. No GitHub Actions or network."""
+"""Conservative pre-publication checks. No network or secret uploads."""
 import pathlib
 import re
 import subprocess
@@ -12,8 +12,10 @@ SECRET = re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|"
                     rb"AKIA[0-9A-Z]{16}")
 issues = []
 
-if (ROOT / ".github" / "workflows").exists():
-    issues.append("GitHub Actions workflows directory is forbidden")
+# No GitHub-hosted jobs, even manual-only workflow_dispatch jobs.
+workflow_dir = ROOT / ".github" / "workflows"
+if workflow_dir.exists() and any(p.is_file() for p in workflow_dir.rglob("*")):
+    issues.append("Prohibited GitHub Actions workflow present in working tree")
 
 for file in ROOT.rglob("*"):
     if not file.is_file() or ".git" in file.parts or "dist" in file.parts:
@@ -35,8 +37,6 @@ try:
             continue
         name = parts[1]
         basename = pathlib.PurePosixPath(name).name
-        if name.startswith(".github/workflows/"):
-            issues.append("Historical workflow file: " + name)
         if basename in FORBIDDEN or pathlib.PurePosixPath(name).suffix.lower() in {
                 ".pfx", ".p12", ".pem", ".key"}:
             issues.append("Historical sensitive-looking file: " + name)
